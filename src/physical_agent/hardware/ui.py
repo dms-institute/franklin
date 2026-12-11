@@ -6402,6 +6402,23 @@ function syncWelcome() {
   }
 }
 
+// Watching Jarvis (/jarvis puts this browser on Jarvis's session and adds ?watch=1): pick up its edits
+// without a reload. Nothing runs without ?watch=1.
+(function watchJarvis() {
+  if (new URLSearchParams(location.search).get("watch") !== "1") return;
+  let seen = null, busy = false;
+  setInterval(async () => {
+    if (busy || document.hidden) return;
+    busy = true;
+    try {
+      const now = await api("/scene");
+      if (seen !== null && now.revision !== seen) await refresh(false);
+      seen = now.revision;
+    } catch (err) { /* Studio restarting: try again next tick */ }
+    finally { busy = false; }
+  }, 2000);
+})();
+
 // --------------------------------------------------------------- events
 async function refresh(reframe) {
   if (sim) closeSim();   // geometry changed, so the recording no longer matches

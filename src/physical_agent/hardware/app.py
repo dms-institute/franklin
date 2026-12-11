@@ -17,10 +17,12 @@ from ..harness_gate import gated
 import gzip
 import hashlib
 import html
+import io
 import json
 import math
 import mimetypes
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -864,6 +866,48 @@ class _Handler(BaseHTTPRequestHandler):
         self._studio().pending_proposal = value
 
     # -- plumbing ------------------------------------------------------- #
+
+    def _join_jarvis_session(self) -> None:
+        """Put this browser on Jarvis's Studio session, so the user watches what Jarvis does.
+
+        Only on the user's own PC: Jarvis's launch sets FRANKLIN_JARVIS=1, the client must be loopback and
+        the Host 127.0.0.1 or localhost. Hosted behind a tunnel the client is loopback but the Host is public,
+        so it is a 404 there and nobody can join someone else's session.
+        """
+        host_ok = request_hostname(self.headers.get("Host")) in {"127.0.0.1", "localhost"}
+        if (os.environ.get("FRANKLIN_JARVIS") != "1" or not host_ok
+                or self.client_address[0] not in {"127.0.0.1", "::1"}):
+            return self._send(b"Not found", "text/plain", 404)
+        sid = (os.environ.get("FRANKLIN_JARVIS_SID") or "").strip()
+        if not sid:
+            try:
+                sid = (self.studio_root / ".studio" / "jarvis-sid").read_text(encoding="utf-8").strip()
+            except OSError:
+                sid = ""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", sid):
+            return self._send(b"Jarvis has no Studio session yet", "text/plain", 404)
+        if self.runtime.get(sid) is None:
+            self.runtime.create(sid)
+        self.send_response(HTTPStatus.FOUND)
+        self.send_header("Location", "/studio?watch=1")
+        self.send_header("Set-Cookie", self.runtime.set_cookie_header(sid))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _send_thumbnail(self, query: dict) -> None:
+        """A PNG of this session's current design (size clamped to 128..1024 px)."""
+        from .thumbnails import render_assembly_thumbnail
+
+        try:
+            size = int((query.get("size") or ["640"])[0])
+        except ValueError:
+            size = 640
+        size = max(128, min(1024, size))
+        image = render_assembly_thumbnail(self.session.assembly, size=size)
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG")
+        return self._send_binary(buffer.getvalue(), "image/png")
 
     def _send(self, payload: bytes, kind: str = "text/html", status: int = 200) -> None:
         payload = hwr_reputation.decorate(
@@ -1969,6 +2013,10 @@ class _Handler(BaseHTTPRequestHandler):
                               f'<script src="/static/claude/claude.js" data-socket="{html.escape(socket, quote=True)}"></script>')
                     page = page.replace("</body>", assets + "</body>")
                 return self._send(page.encode())
+            if route == "/jarvis":
+                return self._join_jarvis_session()
+            if route == "/api/thumbnail":
+                return self._send_thumbnail(parse_qs(parsed.query))
             if route.startswith("/static/"):
                 return self._serve_static(route)
             if route == "/api/meta":
