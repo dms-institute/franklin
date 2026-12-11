@@ -875,7 +875,11 @@ class _Handler(BaseHTTPRequestHandler):
         so it is a 404 there and nobody can join someone else's session.
         """
         host_ok = request_hostname(self.headers.get("Host")) in {"127.0.0.1", "localhost"}
-        if (os.environ.get("FRANKLIN_JARVIS") != "1" or not host_ok
+        # A tunnel or reverse proxy can rewrite Host to 127.0.0.1, but it adds a forwarding header; a browser on
+        # this PC never sends one.
+        proxied = any(self.headers.get(h) for h in ("X-Forwarded-For", "X-Forwarded-Host", "Forwarded",
+                                                     "X-Real-IP", "CF-Connecting-IP", "CF-Ray"))
+        if (os.environ.get("FRANKLIN_JARVIS") != "1" or not host_ok or proxied
                 or self.client_address[0] not in {"127.0.0.1", "::1"}):
             return self._send(b"Not found", "text/plain", 404)
         sid = (os.environ.get("FRANKLIN_JARVIS_SID") or "").strip()

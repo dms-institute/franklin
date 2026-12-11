@@ -27,9 +27,9 @@ class _Studio:
         self.server.server_close()
         self.tmp.cleanup()
 
-    def request(self, method, path, body=None, cookie=None, host=None):
+    def request(self, method, path, body=None, cookie=None, host=None, extra=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=60)
-        headers = {"Host": host or f"127.0.0.1:{self.port}"}
+        headers = {"Host": host or f"127.0.0.1:{self.port}", **(extra or {})}
         if cookie:
             headers["Cookie"] = cookie
         data = None
@@ -105,6 +105,14 @@ class JarvisRouteTests(unittest.TestCase):
             resp, _ = self.studio.request("GET", "/jarvis")
         self.assertEqual(resp.status, 302)
         self.assertIn("franklin_sid=filesid9", resp.getheader("Set-Cookie") or "")
+
+    def test_jarvis_route_refuses_proxied_requests(self):
+        # A tunnel or reverse proxy that rewrites Host to 127.0.0.1 still adds these; a local browser never does.
+        for header in ("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP", "CF-Ray",
+                       "X-Forwarded-Host"):
+            with mock.patch.dict(os.environ, {"FRANKLIN_JARVIS": "1", "FRANKLIN_JARVIS_SID": "abc123"}):
+                resp, _ = self.studio.request("GET", "/jarvis", extra={header: "203.0.113.9"})
+            self.assertEqual(resp.status, 404, header)
 
     def test_jarvis_route_refuses_public_host(self):
         with mock.patch.dict(os.environ, {"FRANKLIN_JARVIS": "1", "FRANKLIN_JARVIS_SID": "abc123"}):
