@@ -1,0 +1,87 @@
+name: Verify and deploy Franklin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: franklin-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: modules/nano:modules/bio:modules/neuro:modules/interface
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install headless graphics dependencies
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libglx-mesa0 libosmesa6 xvfb xauth
+      - name: Validate deployment script
+        run: bash -n scripts/deploy-physide.sh
+      - name: Install locked test dependencies
+        run: |
+          python -m pip install uv==0.13.13
+          uv sync --locked --all-extras
+      - name: Run public test suite
+        # These six test files depend on intentionally unpublished optional
+        # source. They remain in the repo and run on-host before deployment.
+        run: |
+          xvfb-run -a .venv/bin/python -m pytest \
+            --ignore=tests/unit/test_bio_scale_layers.py \
+            --ignore=tests/unit/test_bio_v05.py \
+            --ignore=tests/unit/test_bio_whole_cell.py \
+            --ignore=tests/unit/test_nano_coupling.py \
+            --ignore=tests/unit/test_nano_molecular.py \
+            --ignore=tests/unit/test_nano_reduced_and_surrogate.py
+      - name: Verify CLI
+        run: .venv/bin/python -m physical_agent --help
+
+  deploy:
+    needs: verify
+    if: github.repository == 'dmsinstitute/franklin' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: physide-production
+      cancel-in-progress: false
+    env:
+      AWS_REGION: us-east-2
+      AWS_DEFAULT_REGION: us-east-2
+      AWS_ROLE_ARN: arn:aws:iam::862087104443:role/github-franklin-physide-production
+      AWS_ROLE_SESSION_NAME: physide-deploy
+      AWS_PAGER: ""
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Deploy the tested commit via short-lived Lightsail SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          export AWS_WEB_IDENTITY_TOKEN_FILE="$tmp/oidc"
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -er .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          aws lightsail get-instance-access-details --instance-name physide-studio-mvp --protocol ssh --output json > "$tmp/access.json"
+          jq -er '.accessDetails.privateKey' "$tmp/access.json" > "$tmp/tempkey"
+          jq -er '.accessDetails.certKey' "$tmp/access.json" > "$tmp/tempkey-cert.pub"
+          host="$(jq -er '.accessDetails.ipAddress' "$tmp/access.json")"
+          user="$(jq -er '.accessDetails.username' "$tmp/access.json")"
+          jq -er --arg host "$host" '.accessDetails.hostKeys[] | [$host,.algorithm,.publicKey] | join(" ")' "$tmp/access.json" > "$tmp/known_hosts"
+          test -s "$tmp/known_hosts"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/known_hosts" -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -i "$tmp/tempkey" "$user@$host" bash -s -- "$GITHUB_SHA" < scripts/deploy-physide.sh
