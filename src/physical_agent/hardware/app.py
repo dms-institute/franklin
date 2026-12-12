@@ -390,6 +390,11 @@ def _hosted_shared_secret() -> str:
     return value
 
 
+# Headers a tunnel or reverse proxy adds; /jarvis refuses any request that carries one.
+_FORWARDING_HEADERS = ("X-Forwarded-For", "X-Forwarded-Host", "Forwarded", "X-Real-IP",
+                       "CF-Connecting-IP", "CF-Ray", "Via")
+
+
 class _Handler(BaseHTTPRequestHandler):
     """HTTP handler. Browser sessions resolve from cookie via ``runtime``."""
 
@@ -870,22 +875,22 @@ class _Handler(BaseHTTPRequestHandler):
     def _join_jarvis_session(self) -> None:
         """Put this browser on Jarvis's Studio session, so the user watches what Jarvis does.
 
-        Only on the user's own PC: Jarvis's launch sets FRANKLIN_JARVIS=1, the client must be loopback and
-        the Host 127.0.0.1 or localhost. Hosted behind a tunnel the client is loopback but the Host is public,
-        so it is a 404 there and nobody can join someone else's session.
+        Only on the user's own PC: Jarvis's launch sets FRANKLIN_JARVIS=1, the client must be
+        loopback and the Host 127.0.0.1 or localhost. Hosted behind a tunnel the client is loopback
+        but the Host is public, so it is a 404 there and nobody can join someone else's session.
         """
         host_ok = request_hostname(self.headers.get("Host")) in {"127.0.0.1", "localhost"}
-        # A tunnel or reverse proxy can rewrite Host to 127.0.0.1, but it adds a forwarding header; a browser on
-        # this PC never sends one.
-        proxied = any(self.headers.get(h) for h in ("X-Forwarded-For", "X-Forwarded-Host", "Forwarded",
-                                                     "X-Real-IP", "CF-Connecting-IP", "CF-Ray"))
+        # A tunnel or reverse proxy can rewrite Host to 127.0.0.1, but it adds a forwarding
+        # header; a browser on this PC never sends one.
+        proxied = any(self.headers.get(h) for h in _FORWARDING_HEADERS)
         if (os.environ.get("FRANKLIN_JARVIS") != "1" or not host_ok or proxied
                 or self.client_address[0] not in {"127.0.0.1", "::1"}):
             return self._send(b"Not found", "text/plain", 404)
         sid = (os.environ.get("FRANKLIN_JARVIS_SID") or "").strip()
         if not sid:
+            marker = self.studio_root / ".studio" / "jarvis-sid"
             try:
-                sid = (self.studio_root / ".studio" / "jarvis-sid").read_text(encoding="utf-8").strip()
+                sid = marker.read_text(encoding="utf-8").strip()
             except OSError:
                 sid = ""
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", sid):

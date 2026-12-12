@@ -1,4 +1,5 @@
-"""Routes added for Jarvis: a PNG of the current design, and a local-only link that joins Jarvis's session."""
+"""Routes added for Jarvis: a PNG of the current design, and a local-only link that joins
+Jarvis's session."""
 import http.client
 import io
 import json
@@ -57,7 +58,9 @@ class ThumbnailTests(unittest.TestCase):
 
     def test_thumbnail_is_png(self):
         cookie = self.studio.sid_cookie()
-        resp, _ = self.studio.request("POST", "/api/load-sample", {"name": "robot-arm"}, cookie=cookie)
+        resp, _ = self.studio.request(
+            "POST", "/api/load-sample", {"name": "robot-arm"}, cookie=cookie
+        )
         self.assertEqual(resp.status, 200)
         resp, body = self.studio.request("GET", "/api/thumbnail?size=300", cookie=cookie)
         self.assertEqual(resp.status, 200)
@@ -107,10 +110,12 @@ class JarvisRouteTests(unittest.TestCase):
         self.assertIn("franklin_sid=filesid9", resp.getheader("Set-Cookie") or "")
 
     def test_jarvis_route_refuses_proxied_requests(self):
-        # A tunnel or reverse proxy that rewrites Host to 127.0.0.1 still adds these; a local browser never does.
+        # A tunnel or reverse proxy that rewrites Host to 127.0.0.1 still adds these; a local
+        # browser never does.
+        env = {"FRANKLIN_JARVIS": "1", "FRANKLIN_JARVIS_SID": "abc123"}
         for header in ("X-Forwarded-For", "Forwarded", "X-Real-IP", "CF-Connecting-IP", "CF-Ray",
-                       "X-Forwarded-Host"):
-            with mock.patch.dict(os.environ, {"FRANKLIN_JARVIS": "1", "FRANKLIN_JARVIS_SID": "abc123"}):
+                       "X-Forwarded-Host", "Via"):
+            with mock.patch.dict(os.environ, env):
                 resp, _ = self.studio.request("GET", "/jarvis", extra={header: "203.0.113.9"})
             self.assertEqual(resp.status, 404, header)
 

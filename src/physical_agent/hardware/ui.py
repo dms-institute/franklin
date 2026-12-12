@@ -6402,8 +6402,8 @@ function syncWelcome() {
   }
 }
 
-// Watching Jarvis (/jarvis puts this browser on Jarvis's session and adds ?watch=1): pick up its edits
-// without a reload. Nothing runs without ?watch=1.
+// Watching Jarvis (/jarvis puts this browser on Jarvis's session and adds ?watch=1):
+// pick up its edits without a reload. Nothing runs without ?watch=1.
 (function watchJarvis() {
   if (new URLSearchParams(location.search).get("watch") !== "1") return;
   let seen = null, busy = false;
