@@ -4389,8 +4389,19 @@ class _Handler(BaseHTTPRequestHandler):
         return _simple_page(
             "Shopping list",
             f"<h1>Shopping list</h1>"
-            f"<p class='lede'>Type these into McMaster, MISUMI, or an "
-            f"equivalent search. No prices or checkout.</p>"
+            "<p class='lede'>Find direct merchant links and compare delivered prices "
+            "with the AI procurement prompt below. Franklin does not place orders.</p>"
+            "<section aria-label='FPV sourcing provider'>"
+            "<h2>FPV price comparison: DIYFPV.COM</h2>"
+            "<p>Optional on-demand source: <a href='https://www.diyfpv.com/ai' "
+            "target='_blank' rel='noopener noreferrer'>DIYFPV.COM MCP</a>. "
+            "Connect it to your AI assistant to look up FPV prices, variants and stock. "
+            "When used, attribute results to DIYFPV.COM. No provider data has been "
+            "fetched on this page.</p>"
+            "<p>Local Franklin users can discover provider tools with "
+            "<code>python -m physical_agent.hardware.diyfpv_mcp</code> "
+            "after installing the agent extra. Queries are personal, on demand; "
+            "verify prices and stock with the merchant.</p></section>"
             f"<pre>{html.escape(text)}</pre>",
         )
 
