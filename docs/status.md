@@ -2466,3 +2466,7 @@ Drones supports profile swaps, mount and tray checks, mass comparisons and parts
 ## Local AI timeout
 
 `--ai-timeout SECONDS` (10-900) gives a slow local model longer to answer; it sets `FRANKLIN_LLM_TIMEOUT` for the launch, which the local and OpenAI-compatible chat paths read per request. Without it the usual wait is unchanged. Tests cover the flag, its range and both paths.
+
+## Local assistant routes
+
+`GET /api/thumbnail?size=N` returns a PNG of the session's design (128-1024 px). `GET /jarvis` puts a browser on a local assistant's Studio session and opens `/studio?watch=1`, which refreshes when the design changes. `/jarvis` answers 404 unless `FRANKLIN_JARVIS=1`, the client is loopback, `Host` is 127.0.0.1 or localhost and no forwarding header is present, so it never works through a tunnel or on hosted Studio. Both routes sit behind the usual Studio access check.
