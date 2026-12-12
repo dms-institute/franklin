@@ -60,8 +60,11 @@ python3 -m physical_agent design-studio --local-ai "your-model-id" --ai-port 808
 ```
 
 All three options accept `--ai-port`. The separate `--port` flag controls
-Studio itself. If your server requires a bearer token, set
-`FRANKLIN_LOCAL_API_KEY` in the launching environment. Franklin ignores
+Studio itself. A large model on a desktop can take minutes to answer Studio's
+prompt; give it longer with `--ai-timeout SECONDS` (10 to 900), for example
+`--ai-timeout 300`. Without it Studio keeps its usual wait. If your server
+requires a bearer token, set `FRANKLIN_LOCAL_API_KEY` in the launching
+environment. Franklin ignores
 `FRANKLIN_LLM_API_KEY` and existing CLI provider selections during this launch.
 
 ## 3. Verify the connection
@@ -77,7 +80,7 @@ offline proposals even when the server fails.
 - **401** — Check the local token and restart Studio.
 - **404 or unknown model** — Check the server's model ID and API path.
 - **Tool errors** — Enable function calling or switch to a tool-capable model.
-- **Timeout** — Preload the model or try a smaller one.
+- **Timeout** — Raise `--ai-timeout`, preload the model or try a smaller one.
 
 Stop Studio with Ctrl+C. Launch without the local flags to restore your usual
 provider settings. Franklin leaves your model server running.

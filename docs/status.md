@@ -2462,3 +2462,7 @@ promotes a simulator result to ``physical_validation``.
 ## Drones component profiles
 
 Drones supports profile swaps, mount and tray checks, mass comparisons and parts-list export on all three airframes. Electrical compatibility and flight performance still require independent validation.
+
+## Local AI timeout
+
+`--ai-timeout SECONDS` (10-900) gives a slow local model longer to answer; it sets `FRANKLIN_LLM_TIMEOUT` for the launch, which the local and OpenAI-compatible chat paths read per request. Without it the usual wait is unchanged. Tests cover the flag, its range and both paths.

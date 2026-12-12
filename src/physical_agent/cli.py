@@ -48,8 +48,10 @@ def _studio_model(args: argparse.Namespace) -> Iterator[None]:
         if model is not None:
             break
     else:
-        if args.ai_port is not None:
-            raise CliUsageError("--ai-port requires --ollama, --lm-studio or --local-ai")
+        if args.ai_port is not None or args.ai_timeout is not None:
+            raise CliUsageError(
+                "--ai-port and --ai-timeout require --ollama, --lm-studio or --local-ai"
+            )
         yield
         return
 
@@ -57,12 +59,17 @@ def _studio_model(args: argparse.Namespace) -> Iterator[None]:
         port = args.ai_port
     if not model.strip() or not 1 <= port <= 65535:
         raise CliUsageError("Provide a model name and an AI port between 1 and 65535")
+    if args.ai_timeout is not None and not 10 <= args.ai_timeout <= 900:
+        raise CliUsageError("--ai-timeout takes 10 to 900 seconds")
     overrides = {
         "FRANKLIN_LLM_URL": f"http://127.0.0.1:{port}/v1",
         "FRANKLIN_LLM_MODEL": model.strip(),
         "FRANKLIN_LLM_API_KEY": os.getenv("FRANKLIN_LOCAL_API_KEY", ""),
         "FRANKLIN_CHAT_PROVIDER": "local",
     }
+    if args.ai_timeout is not None:
+        # A local model can take minutes on a desktop; FRANKLIN_LLM_TIMEOUT is read per request.
+        overrides["FRANKLIN_LLM_TIMEOUT"] = str(args.ai_timeout)
     previous = {key: os.getenv(key) for key in overrides}
     try:
         os.environ.update(overrides)
@@ -184,6 +191,10 @@ def build_parser() -> argparse.ArgumentParser:
     models.add_argument("--lm-studio", metavar="MODEL", help="use local LM Studio on port 1234")
     models.add_argument("--local-ai", metavar="MODEL", help="use a local OpenAI-compatible server on port 8000")
     design_studio.add_argument("--ai-port", type=int, help="override the local model server port")
+    design_studio.add_argument(
+        "--ai-timeout", type=int, metavar="SECONDS",
+        help="wait this long for each local model reply (10-900; default: Studio's usual wait)",
+    )
     design_studio.add_argument("--port", type=int, default=8788)
     design_studio.add_argument(
         "--host",

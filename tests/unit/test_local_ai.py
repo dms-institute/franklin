@@ -24,6 +24,30 @@ def test_bad_options(options):
     assert run_cli(["design-studio", *options]) == 2
 
 
+def test_ai_timeout_sets_and_restores_the_wait(monkeypatch):
+    monkeypatch.delenv("FRANKLIN_LLM_TIMEOUT", raising=False)
+    args = build_parser().parse_args(["design-studio", "--local-ai", "mine", "--ai-timeout", "300"])
+    with _studio_model(args):
+        assert os.environ["FRANKLIN_LLM_TIMEOUT"] == "300"
+        assert mode._llm_timeout(60) == 300.0
+    assert "FRANKLIN_LLM_TIMEOUT" not in os.environ
+
+
+def test_without_ai_timeout_an_existing_wait_is_kept(monkeypatch):
+    monkeypatch.setenv("FRANKLIN_LLM_TIMEOUT", "240")
+    args = build_parser().parse_args(["design-studio", "--ollama", "qwen2.5:7b"])
+    with _studio_model(args):
+        assert mode._llm_timeout(60) == 240.0
+
+
+@pytest.mark.parametrize("options", [
+    ["--ai-timeout", "300"], ["--local-ai", "test", "--ai-timeout", "5"],
+    ["--local-ai", "test", "--ai-timeout", "901"],
+])
+def test_bad_timeouts(options):
+    assert run_cli(["design-studio", *options]) == 2
+
+
 def test_local_chat(monkeypatch):
     seen = []
 

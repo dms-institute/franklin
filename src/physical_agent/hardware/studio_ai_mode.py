@@ -149,6 +149,21 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _llm_timeout(default):
+    """Seconds to wait for a chat model: FRANKLIN_LLM_TIMEOUT (10..900) if set, else ``default``.
+
+    A local model can need far longer than a hosted API: a 35B model on a desktop takes
+    ~43 s just to read Studio's prompt, so the default wait cancelled it mid-answer.
+    """
+    try:
+        value = float(os.environ.get("FRANKLIN_LLM_TIMEOUT", "") or "nan")
+    except ValueError:
+        return default
+    if not value > 0:
+        return default
+    return max(10.0, min(900.0, value))
+
+
 def _completion(request, timeout):
     provider = os.environ.get("FRANKLIN_CHAT_PROVIDER")
     if provider == "local":
@@ -156,10 +171,10 @@ def _completion(request, timeout):
         opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({}), _NoRedirect()
         )
-        with opener.open(request, timeout=timeout) as response:
+        with opener.open(request, timeout=_llm_timeout(timeout)) as response:
             return json.load(response)
     if provider not in {"codex", "claude-code"}:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=_llm_timeout(timeout)) as response:
             return json.load(response)
 
     payload = json.loads(request.data)
