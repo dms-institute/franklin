@@ -636,6 +636,13 @@ def shopping_list_markdown(assembly: Any) -> str:
         "",
         result["note"],
         "",
+        "## Find live prices and prepare a cart with an AI agent",
+        "",
+        "Copy the prompt below into ChatGPT, Grok/Grokbot or another browsing agent. "
+        "The external agent must verify offers and obtain explicit approval before checkout.",
+        "",
+        result["procurement"]["prompt"],
+        "",
     ]
     return "\n".join(lines)
 
