@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import {FlightSim,renderCamera,MODEL} from "../../src/physical_agent/hardware/static/drones/flight-core.mjs";
+const neutral={throttle:.5,roll:0,pitch:0,yaw:0};
+const a=new FlightSim(7),b=new FlightSim(7);
+for(let i=0;i<40;i++){a.step(neutral);b.step(neutral);}
+assert.deepEqual(a.observe(),b.observe());
+assert.ok(Math.abs(a.position[2]-1.2)<1e-9);
+assert.ok(Math.abs(Math.hypot(...a.q)-1)<1e-10);
+const obs=a.observe(), f=renderCamera(obs,64,36), g=renderCamera(b.observe(),64,36);
+assert.equal(f.pixels.length,64*36*3);assert.deepEqual(f.pixels,g.pixels);
+assert.notDeepEqual(f.pixels,renderCamera(new FlightSim(8).observe(),64,36).pixels);
+a.step({...neutral,roll:.5},24);
+assert.ok(a.q[1]>0);
+assert.notDeepEqual(f.pixels,renderCamera(a.observe(),64,36).pixels);
+const fall=new FlightSim();for(let i=0;i<200&&!fall.done;i++)fall.step({...neutral,throttle:0});
+assert.ok(fall.position[2]>=MODEL.groundClearanceM);assert.equal(fall.done,true);
+assert.equal(fall.reason,"ground_impact");
+assert.throws(()=>a.step({...neutral,throttle:NaN}));assert.throws(()=>a.step(neutral,25));
+assert.throws(()=>a.reset(-1));assert.throws(()=>renderCamera(obs,1000,50));
+const runner=new URL("../../src/physical_agent/hardware/static/drones/flight-jsonl.mjs",import.meta.url);
+const req=[{id:1,op:"reset",seed:7,width:64,height:36},{id:2,op:"step",action:neutral,camera:false},{id:3,op:"step",action:{...neutral,yaw:2}},{id:4,op:"observe",camera:false}];
+const proc=spawnSync(process.execPath,[runner.pathname],{input:req.map(x=>JSON.stringify(x)).join("\n")+"\n",encoding:"utf8"});
+assert.equal(proc.status,0,proc.stderr);
+const res=proc.stdout.trim().split("\n").map(JSON.parse);
+assert.equal(res.length,4);assert.equal(res[0].ok,true);assert.equal(Buffer.from(res[0].camera.data,"base64").length,64*36*3);
+assert.equal(res[1].observation.tick,6);assert.equal(res[2].ok,false);assert.equal(res[3].observation.tick,6);
+console.log("Drone flight simulator tests passed.");

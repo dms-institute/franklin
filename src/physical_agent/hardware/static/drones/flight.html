@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhysIDE · Flight simulator</title><link rel="stylesheet" href="./flight.css">
+<script type="module" src="./flight-ui.mjs"></script></head>
+<body><header><a href="/drones">← Airframe configurator</a><h1>Drone flight laboratory</h1><p>Simulated quadcopter · deterministic physics · procedural FPV camera</p></header>
+<main><section class="screen"><div class="bar"><span>FPV CAMERA</span><span id="status" role="status">Ready</span></div><canvas id="camera" width="320" height="180" aria-label="Simulated drone first-person camera"></canvas><div class="bar"><span id="telemetry"></span><span>90° horizontal FOV</span></div></section>
+<aside><h2>Flight controls</h2><p>Simulation only. Starts in a level hover. Use the sliders or keyboard while flying.</p>
+<label for="throttle">Throttle (W / S)<output id="throttle-out"></output></label><input id="throttle" type="range" min="0" max="1" step=".01" value=".5">
+<label for="roll">Roll (A / D)<output id="roll-out"></output></label><input id="roll" type="range" min="-1" max="1" step=".01" value="0">
+<label for="pitch">Pitch (↑ / ↓)<output id="pitch-out"></output></label><input id="pitch" type="range" min="-1" max="1" step=".01" value="0">
+<label for="yaw">Yaw (Q / E)<output id="yaw-out"></output></label><input id="yaw" type="range" min="-1" max="1" step=".01" value="0">
+<div class="actions"><button id="play">Start</button><button id="reset">Reset</button><button id="record">Export trace</button></div>
+<label for="seed">Scene seed</label><input id="seed" type="number" min="0" max="2147483647" value="42">
+<h2>AI connection</h2><p>Use the local JSON-lines simulator to feed camera frames and telemetry into your own controller. See the repository's <a href="https://github.com/dmsinstitute/franklin/blob/main/docs/drone-flight-simulator.md">API guide</a>.</p>
+<p class="note">Generic estimated model, not tied to the current airframe. Flat procedural grass, no buildings, sensor calibration, or physical flight qualification.</p></aside></main></body></html>
