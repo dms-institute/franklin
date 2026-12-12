@@ -1,0 +1,17 @@
+{
+  "steps": [
+    {
+      "command": "status"
+    },
+    {
+      "command": "parts",
+      "query": "plate"
+    },
+    {
+      "command": "open"
+    },
+    {
+      "command": "inspect"
+    }
+  ]
+}
