@@ -6,7 +6,7 @@
   <meta name="description" content="Customize hobby and classroom airframes, compare geometry, and export parts for your slicer.">
   <title>PhysIDE Drones · Airframe configurator</title>
   <link rel="stylesheet" href="/static/drones/workspace.css?v=3">
-  <script type="module" src="/static/drones/workspace.mjs?v=3"></script>
+  <script type="module" src="/static/drones/workspace.mjs?v=4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -82,7 +82,7 @@
         <div id="estimates"></div>
         <details class="assumptions">
           <summary>Model assumptions</summary>
-          <p>Uses a steady level-flight drag polar, air density of 1.225 kg/m³, and a span efficiency estimate of 0.75. Hover uses ideal actuator-disc power. Comparisons hold the entered mass and powertrain data constant. Speed sweeps exclude stall, stability, transition, losses, and prop–wing effects.</p>
+          <p>Uses a steady level-flight drag polar, air density of 1.225 kg/m³, and a span efficiency estimate of 0.75. Hover uses ideal actuator-disc power. Selected profile masses are added to the remaining mass. Swaps compare weight effects only. Motor efficiency, voltage compatibility and endurance are unverified. Speed sweeps exclude stall, stability, transition, losses, and prop–wing effects.</p>
         </details>
         <button id="compare" type="button" class="secondary">Compare revisions</button>
         <div id="comparison" aria-live="polite"></div>

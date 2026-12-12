@@ -2822,3 +2822,7 @@ Franklin cannot invent that consent.
 ## Local AI configuration
 
 Studio uses launch-scoped loopback settings and a dedicated local token to avoid forwarding existing provider credentials. See [local AI](local-ai.md).
+
+## Drones component profiles
+
+Use explicit illustrative profiles and residual mass so that swaps account for part quantities without double counting. Clear measured thrust after a propulsion change. KV alone does not determine thrust.

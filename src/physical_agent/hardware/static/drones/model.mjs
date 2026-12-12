@@ -70,9 +70,65 @@ const presets = {
   quad: {trainer: {}, compact: {wheelbase: 160, bodyWidth: 52, motor: "12", prop: 3, arm: 14}, glide: {wheelbase: 310, bodyWidth: 82, motor: "19", prop: 6, arm: 25, frame: "wide"}},
 };
 
+// Illustrative design inputs, not manufacturer data. Mass is per item in grams.
+const lift = {
+  micro: {name: "1404 · 3800 KV", grams: 10, motor: "9"},
+  light: {name: "1806 · 2300 KV", grams: 18, motor: "12"},
+  sport: {name: "2207 · 1750 KV", grams: 32, motor: "16"},
+  heavy: {name: "2806 · 1300 KV", grams: 52, motor: "19"},
+};
+const forward = {
+  light: {name: "2212 · 1000 KV", grams: 55, noseMotor: "16"},
+  sport: {name: "2814 · 900 KV", grams: 105, noseMotor: "19"},
+  heavy: {name: "3520 · 700 KV", grams: 200, noseMotor: "25"},
+};
+const packs = {
+  compact: {name: "3S · 850 mAh", grams: 75, length: 58, width: 28},
+  standard: {name: "4S · 1500 mAh", grams: 180, length: 76, width: 36},
+  large: {name: "4S · 2200 mAh", grams: 245, length: 106, width: 36},
+};
+const controllers = {
+  light: {name: "20 A ESC", grams: 8},
+  sport: {name: "35 A ESC", grams: 15},
+  heavy: {name: "50 A ESC", grams: 26},
+};
+
+export function componentSlots(type) {
+  const slots = {};
+  if (type !== "quad") slots.forward = {label: "Forward motor", count: 1, options: forward};
+  if (type !== "fixed") slots.lift = {label: "Lift motors", count: 4, options: lift};
+  slots.pack = {label: "Battery", count: 1, options: packs};
+  slots.esc = {label: "ESCs", count: type === "fixed" ? 1 : type === "quad" ? 4 : 5, options: controllers};
+  return slots;
+}
+
+export function revise(project, settings, components = project.components) {
+  const inputs = {...project.inputs};
+  if (components !== project.components || settings.prop !== undefined) delete inputs.thrust;
+  return {...project, inputs, components, values: {...project.values, ...settings}};
+}
+
+export function swap(project, slot, key) {
+  const components = {...project.components};
+  const option = componentSlots(project.type)[slot].options[key];
+  if (option) components[slot] = key;
+  else delete components[slot];
+  const settings = {};
+  if (option?.motor) settings.motor = option.motor;
+  if (option?.noseMotor) settings.noseMotor = option.noseMotor;
+  if (option?.length && project.type !== "quad") {
+    settings.trayLength = option.length;
+    settings.trayWidth = option.width;
+  }
+  const next = revise(project, settings, components);
+  // The residual mass includes every part without a profile.
+  if (Boolean(project.components[slot]) !== Boolean(key)) delete next.inputs.mass;
+  return next;
+}
+
 export function design(type = "fixed", preset = "trainer") {
   const values = Object.fromEntries(Object.entries(fieldsFor(type)).map(([key, spec]) => [key, spec.value]));
-  return {schema: "physide.drones.v1", type, preset, values: {...values, ...presets[type][preset]}, inputs: {}};
+  return {schema: "physide.drones.v1", type, preset, values: {...values, ...presets[type][preset]}, inputs: {}, components: {}};
 }
 
 export const analysisFields = {
@@ -105,6 +161,13 @@ export function readDesign(raw) {
       throw new Error("Invalid analysis input: " + spec.label);
     }
     next.inputs[key] = value;
+  }
+  const slots = componentSlots(raw.type);
+  for (const [slot, key] of Object.entries(raw.components ?? {})) {
+    if (!Object.hasOwn(slots, slot) || typeof key !== "string" || !Object.hasOwn(slots[slot].options, key)) {
+      throw new Error("Invalid component selection.");
+    }
+    next.components[slot] = key;
   }
   return next;
 }
@@ -382,7 +445,7 @@ export function build(project) {
     checks.push({label: "Battery tray width", pass: trayClearance >= 2, detail:
       `${trayClearance.toFixed(1)} mm total clearance across the modeled inner fuselage at the tray ends.`});
     bom.push(["Forward motor", 1, `${nosePitch} mm square mounting pattern`],
-      ["Forward propeller, ESC and servos", 1, "Choose compatible electronics and control hardware"],
+      [project.components?.esc ? "Forward propeller and servos" : "Forward propeller, ESC and servos", 1, "Choose compatible electronics and control hardware"],
       ["Wing and fuselage joinery", 1, "Specify spars, couplers, hinges and fasteners for this design"]);
     const wingBack = wingX + Math.max(v.chord, half * Math.tan(radians(sweep)) + v.chord * taper);
     checks.push({label: "Wing and tail separation", pass: wingBack < tailStart[0],
@@ -403,10 +466,34 @@ export function build(project) {
       detail: `${diskToBody.toFixed(1)} mm edge gap to the body envelope.`});
     bom.push(["Lift motors", 4, `${frame.pitch} mm square mounting pattern`],
       ["Lift propellers", 4, `${v.prop} in nominal diameter`],
-      ["Lift ESCs", 4, "Match to selected motors and battery"],
+      ...project.components?.esc ? [] : [["Lift ESCs", 4, "Match to selected motors and battery"]],
       ["Frame joinery", 1, "Specify motor plate and arm attachment hardware; verify fit on a dry assembly"]);
   }
-  bom.push(["Battery, receiver and flight controller", 1, "Select components and check their mass, fit and ratings"]);
+  bom.push([project.components?.pack ? "Receiver and flight controller" : "Battery, receiver and flight controller", 1, "Select components and check their mass, fit and ratings"]);
+  let componentMass = 0;
+  const selected = project.components ?? {};
+  for (const [slot, {label, count, options}] of Object.entries(componentSlots(type))) {
+    const item = options[selected[slot]];
+    if (!item) continue;
+    componentMass += count * item.grams;
+    let detail = item.name + " · " + item.grams + " g each (example)";
+    const pitch = item.motor ?? item.noseMotor;
+    if (pitch) {
+      const actual = slot === "lift" ? v.motor : v.noseMotor;
+      checks.push({label: label + " mount", pass: actual === pitch,
+        detail: "Profile requires " + pitch + " mm square. Design uses " + actual + " mm."});
+      detail += " · " + pitch + " mm square";
+    }
+    if (item.length) {
+      detail += " · " + item.length + " × " + item.width + " mm";
+      if (wing) checks.push({label: "Battery footprint",
+        pass: v.trayLength >= item.length && v.trayWidth >= item.width,
+        detail: "Check tray against " + item.length + " × " + item.width + " mm. Height and straps unverified."});
+    }
+    const existing = bom.find((row) => row[0] === label);
+    if (existing) existing[2] = detail;
+    else bom.push([label, count, detail]);
+  }
   const packed = parts.map((item) => ({...item, printSize: bounds(printMesh(item)).size}));
   const oversize = packed.filter(({printSize: [x, y, z]}) => {
     const fitsBed = (x <= v.bedX && y <= v.bedY) || (y <= v.bedX && x <= v.bedY);
@@ -415,14 +502,15 @@ export function build(project) {
   checks.unshift({label: "Individual part fit", pass: !oversize.length,
     detail: oversize.length ? `Exceeds build volume: ${oversize.map(({name}) => name).join(", ")}.` :
       `All ${parts.length} parts fit individually in the modeled orientations.`});
-  return {parts: packed, wing, rotors, rotorGap, battery, checks, bom, physical_validation: false};
+  return {parts: packed, wing, rotors, rotorGap, battery, checks, bom, componentMass, physical_validation: false};
 }
 
 export function simulate(project, model = build(project)) {
   const {mass, speed, cd0, thrust} = project.inputs;
-  const weight = mass ? mass * 0.00980665 : null;
+  const totalMass = mass ? mass + model.componentMass : null;
+  const weight = totalMass ? totalMass * 0.00980665 : null;
   const rho = 1.225;
-  const result = {weight, wingLoading: null, liftCoefficient: null, drag: null, hoverPower: null,
+  const result = {totalMass, weight, wingLoading: null, liftCoefficient: null, drag: null, hoverPower: null,
     thrustRatio: null, sweep: [], evidence: "estimated", physical_validation: false};
   if (weight && model.wing) {
     const {area, aspect} = model.wing;
@@ -459,8 +547,22 @@ export function alternatives(project) {
     ["Wider lift motor track", {rotorTrack: Math.min(650, project.values.rotorTrack + 50)}]);
   return alternatives.filter(([, settings]) => Object.entries(settings).some(([key, value]) => value !== project.values[key]))
     .map(([label, settings]) => {
-      const candidate = {...project, values: {...project.values, ...settings}};
+      const candidate = revise(project, settings);
       const model = build(candidate);
-      return {label, settings, model, estimate: simulate(candidate, model)};
+      return {label, settings, candidate, model, estimate: simulate(candidate, model)};
     });
+}
+
+export function componentAlternatives(project) {
+  const results = [];
+  for (const [slot, key] of Object.entries(project.components)) {
+    const {label, options} = componentSlots(project.type)[slot];
+    for (const [other, item] of Object.entries(options)) {
+      if (other === key) continue;
+      const candidate = swap(project, slot, other);
+      const model = build(candidate);
+      results.push({label: label + " · " + item.name, candidate, model, estimate: simulate(candidate, model)});
+    }
+  }
+  return results.sort((a, b) => a.model.componentMass - b.model.componentMass);
 }

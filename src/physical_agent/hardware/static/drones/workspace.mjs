@@ -1,5 +1,5 @@
-import {analysisFields, alternatives, bounds, build, categories, design, fieldsFor, readDesign, simulate} from "./model.mjs?v=3";
-import {makePackage, stl} from "./export.mjs?v=3";
+import {componentSlots, componentAlternatives, swap, analysisFields, alternatives, bounds, build, categories, design, fieldsFor, readDesign, simulate} from "./model.mjs?v=4";
+import {makePackage, stl} from "./export.mjs?v=4";
 import {Viewport} from "./viewport.mjs?v=3";
 
 const $ = (id) => document.getElementById(id);
@@ -107,7 +107,14 @@ function inputs() {
         control.step = spec.step;
         control.value = project.values[key];
       }
+      function invalidateThrust() {
+        if (key === "prop" && project.inputs.thrust !== undefined) {
+          delete project.inputs.thrust;
+          $("analysis-thrust").value = "";
+        }
+      }
       slider.addEventListener("input", () => {
+        invalidateThrust();
         number.value = slider.value;
         project.values[key] = slider.valueAsNumber;
         redrawSoon();
@@ -116,7 +123,10 @@ function inputs() {
         const raw = number.valueAsNumber;
         const clamped = Math.min(spec.max, Math.max(spec.min, raw));
         const stepped = Number((spec.min + spec.step * Math.round((clamped - spec.min) / spec.step)).toFixed(4));
-        if (Number.isFinite(stepped)) project.values[key] = stepped;
+        if (Number.isFinite(stepped) && stepped !== project.values[key]) {
+          invalidateThrust();
+          project.values[key] = stepped;
+        }
         number.value = slider.value = project.values[key];
         redrawSoon();
       });
@@ -125,7 +135,31 @@ function inputs() {
     }
     groups.get(spec.group).container.append(field);
   }
-  $("settings").replaceChildren(...[...groups.values()].map(({details}) => details));
+  const components = document.createElement("details");
+  components.dataset.group = "Components";
+  components.open = open.has("Components") || !$("settings").children.length;
+  const choices = text("div", "", "settings-group");
+  components.append(text("summary", "Components"), choices);
+  choices.append(text("p", "Example profiles resize mounts or trays. Verify ratings, fit and thrust separately. Select a profile to compare swaps.", "subtle"));
+  for (const [slot, {label, count, options}] of Object.entries(componentSlots(project.type))) {
+    const field = text("div", "", "setting");
+    const title = text("label", label + (count > 1 ? " × " + count : ""));
+    const select = document.createElement("select");
+    select.id = title.htmlFor = "component-" + slot;
+    select.add(new Option("Custom / included in mass", ""));
+    for (const [key, item] of Object.entries(options)) {
+      select.add(new Option(item.name + " · " + item.grams + " g", key));
+    }
+    select.value = project.components[slot] ?? "";
+    select.addEventListener("change", () => {
+      const next = swap(project, slot, select.value);
+      setProject(next, "Components updated. Check remaining mass and re-enter measured thrust if applicable.");
+      $(select.id).focus({preventScroll: true});
+    });
+    field.append(title, select);
+    choices.append(field);
+  }
+  $("settings").replaceChildren(components, ...[...groups.values()].map(({details}) => details));
   const analysisInputs = Object.entries(analysisFields).filter(([, spec]) =>
     !spec.mode || (spec.mode === "wing" ? project.type !== "quad" : project.type !== "fixed"));
   $("analysis-inputs").replaceChildren(...analysisInputs.map(([key, spec]) => {
@@ -146,7 +180,9 @@ function inputs() {
       $("comparison").replaceChildren();
       $("review-status").replaceChildren();
     });
-    item.append(text("span", spec.label), field, text("span", spec.unit, "unit"));
+    const label = key === "mass" && Object.keys(project.components).length ?
+      "Mass excluding selected profiles" : spec.label;
+    item.append(text("span", label), field, text("span", spec.unit, "unit"));
     return item;
   }));
 }
@@ -169,6 +205,8 @@ function format(value, unit, digits) {
 function renderEstimates() {
   const estimate = simulate(project, model);
   const values = [];
+  if (model.componentMass) values.push(["Selected components", format(model.componentMass, "g", 0)],
+    ["Estimated all-up mass", format(estimate.totalMass, "g", 1)]);
   if (model.wing) {
     values.push(["Projected wing area", format(model.wing.area * 100, "dm²", 1)],
       ["Wing loading", format(estimate.wingLoading, "N/m²", 1)],
@@ -250,21 +288,21 @@ function comparison() {
   const output = $("comparison");
   const baseline = simulate(project, model);
   const getMetric = (entry, estimate) => {
-    if (project.type === "quad") return `Rotor gap ${format(entry.rotorGap, "mm", 1)} · hover ${format(estimate.hoverPower, "W", 1)}`;
-    const wingMetric = `Wing area ${format(entry.wing.area * 100, "dm²", 1)} · cruise drag ${format(estimate.drag, "N", 2)}`;
+    const mass = entry.componentMass ? entry.componentMass + " g components · " : "";
+    if (project.type === "quad") return mass + `Rotor gap ${format(entry.rotorGap, "mm", 1)} · hover ${format(estimate.hoverPower, "W", 1)}`;
+    const wingMetric = mass + `Wing area ${format(entry.wing.area * 100, "dm²", 1)} · cruise drag ${format(estimate.drag, "N", 2)}`;
     return project.type === "hybrid" ? wingMetric + ` · rotor gap ${format(entry.rotorGap, "mm", 1)}` : wingMetric;
   };
   const current = text("div", "", "candidate");
   current.append(text("h3", "Current design"), text("p", getMetric(model, baseline)));
   output.replaceChildren(current);
-  const candidates = alternatives(project);
+  const candidates = [...componentAlternatives(project), ...alternatives(project)];
   for (const candidate of candidates) {
     const block = text("div", "", "candidate");
     const review = candidate.model.checks.filter(({pass}) => !pass).map(({label}) => label);
     const button = text("button", "Apply revision");
     button.type = "button";
-    button.addEventListener("click", () => setProject({...project,
-      values: {...project.values, ...candidate.settings}}, `Applied ${candidate.label.toLowerCase()}.`));
+    button.addEventListener("click", () => setProject(candidate.candidate, `Applied ${candidate.label.toLowerCase()}.`));
     block.append(text("h3", candidate.label), text("p", getMetric(candidate.model, candidate.estimate)));
     if (review.length) block.append(text("p", "Review: " + review.join(", ")));
     block.append(button);

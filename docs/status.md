@@ -2458,3 +2458,7 @@ promotes a simulator result to ``physical_validation``.
 ## Local AI
 
 [Local model launches](local-ai.md) support Ollama, LM Studio and custom compatible servers. Automated tests use a loopback HTTP fixture. Model compatibility varies.
+
+## Drones component profiles
+
+Drones supports profile swaps, mount and tray checks, mass comparisons and parts-list export on all three airframes. Electrical compatibility and flight performance still require independent validation.

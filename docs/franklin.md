@@ -88,8 +88,10 @@ The [airframe configurator](https://physide.org/drones) offers fixed-wing,
 lift-and-cruise hybrid, and quadcopter projects. Adjust settings in the left
 panel and inspect the assembly or an individual part on the print bed. The
 fixed-wing and hybrid models include separate control surfaces and an adjustable
-battery tray. Save
-or reopen the parameter project as JSON. The export ZIP contains both part
+battery tray. In Components, select example motor, battery and ESC profiles.
+Enter the remaining mass excluding those profiles. Compare revisions lists
+single-component swaps by mass, alongside geometry changes. Changing a
+motor or pack updates its mount or tray. Save or reopen the parameter project as JSON. The export ZIP contains both part
 STLs in print orientation and an assembled reference mesh for Franklin Studio,
 a preliminary parts list, geometry checks, estimates, and SHA-256 hashes.
 

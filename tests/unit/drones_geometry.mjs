@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {webcrypto} from "node:crypto";
 
-import {alternatives, build, design, printMesh, readDesign, simulate} from "../../src/physical_agent/hardware/static/drones/model.mjs";
+import {alternatives, build, componentAlternatives, swap, design, printMesh, readDesign, simulate} from "../../src/physical_agent/hardware/static/drones/model.mjs";
 import {makePackage, stl} from "../../src/physical_agent/hardware/static/drones/export.mjs";
 
 globalThis.crypto ??= webcrypto;
@@ -40,6 +40,31 @@ for (const type of ["fixed", "hybrid", "quad"]) {
     assert(alternatives(project).length >= 2);
     for (const item of model.parts) assertOrientedClosedMesh(item);
   }
+}
+
+const legacy = design("quad");
+delete legacy.components;
+assert.deepEqual(readDesign(legacy).components, {});
+assert.throws(() => readDesign({...legacy, components: {lift: "unknown"}}), /component/);
+let configured = swap(design("hybrid"), "lift", "sport");
+configured = swap(configured, "forward", "heavy");
+configured = swap(configured, "pack", "standard");
+configured = swap(configured, "esc", "light");
+configured.inputs = {mass: 400, thrust: 4};
+assert.deepEqual(readDesign(JSON.parse(JSON.stringify(configured))), configured);
+assert.equal(simulate(configured).totalMass, 400 + 4 * 32 + 200 + 180 + 5 * 8);
+const lighter = swap(configured, "lift", "micro");
+assert.equal(lighter.values.motor, "9");
+assert.equal(lighter.values.noseMotor, "25");
+assert.equal(lighter.inputs.thrust, undefined);
+assert(simulate(lighter).hoverPower < simulate(configured).hoverPower);
+assert.equal(swap(lighter, "pack", "").inputs.mass, undefined);
+assert(componentAlternatives(configured).some(row => row.candidate.components.lift === "micro"));
+lighter.values.motor = "19";
+lighter.values.trayWidth = 22;
+const mismatch = build(lighter);
+for (const label of ["Lift motors mount", "Battery footprint"]) {
+  assert.equal(mismatch.checks.find(check => check.label === label).pass, false);
 }
 
 const badQuad = design("quad");

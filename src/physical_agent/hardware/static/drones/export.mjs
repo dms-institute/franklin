@@ -1,4 +1,4 @@
-import {printMesh, simulate} from "./model.mjs?v=3";
+import {printMesh, simulate} from "./model.mjs?v=4";
 
 const utf8 = new TextEncoder();
 
