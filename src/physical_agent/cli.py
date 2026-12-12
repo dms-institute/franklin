@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from collections.abc import Sequence
+import os
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +40,39 @@ def _add_aerial_requirement_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--motor", dest="motor_part_number")
     parser.add_argument("--esc", dest="esc_part_number")
     parser.add_argument("--propeller", dest="propeller_part_number")
+
+
+@contextmanager
+def _studio_model(args: argparse.Namespace) -> Iterator[None]:
+    for model, port in ((args.ollama, 11434), (args.lm_studio, 1234), (args.local_ai, 8000)):
+        if model is not None:
+            break
+    else:
+        if args.ai_port is not None:
+            raise CliUsageError("--ai-port requires --ollama, --lm-studio or --local-ai")
+        yield
+        return
+
+    if args.ai_port is not None:
+        port = args.ai_port
+    if not model.strip() or not 1 <= port <= 65535:
+        raise CliUsageError("Provide a model name and an AI port between 1 and 65535")
+    overrides = {
+        "FRANKLIN_LLM_URL": f"http://127.0.0.1:{port}/v1",
+        "FRANKLIN_LLM_MODEL": model.strip(),
+        "FRANKLIN_LLM_API_KEY": os.getenv("FRANKLIN_LOCAL_API_KEY", ""),
+        "FRANKLIN_CHAT_PROVIDER": "local",
+    }
+    previous = {key: os.getenv(key) for key in overrides}
+    try:
+        os.environ.update(overrides)
+        yield
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -144,6 +179,11 @@ def build_parser() -> argparse.ArgumentParser:
         "design-studio",
         help="serve the local design workspace (catalogue, rules, build guides)",
     )
+    models = design_studio.add_mutually_exclusive_group()
+    models.add_argument("--ollama", metavar="MODEL", help="use local Ollama on port 11434")
+    models.add_argument("--lm-studio", metavar="MODEL", help="use local LM Studio on port 1234")
+    models.add_argument("--local-ai", metavar="MODEL", help="use a local OpenAI-compatible server on port 8000")
+    design_studio.add_argument("--ai-port", type=int, help="override the local model server port")
     design_studio.add_argument("--port", type=int, default=8788)
     design_studio.add_argument(
         "--host",
@@ -808,16 +848,17 @@ def _execute(args: argparse.Namespace) -> dict[str, Any]:
     if args.command == "design-studio":
         from physical_agent.hardware.app import run_studio as run_design_studio
 
-        return run_design_studio(
-            args.workspace,
-            port=args.port,
-            host=args.host,
-            open_browser=not args.no_browser,
-            block=not args.once,
-            sample=args.sample,
-            document=args.document,
-            empty=args.empty,
-        )
+        with _studio_model(args):
+            return run_design_studio(
+                args.workspace,
+                port=args.port,
+                host=args.host,
+                open_browser=not args.no_browser,
+                block=not args.once,
+                sample=args.sample,
+                document=args.document,
+                empty=args.empty,
+            )
     if args.command == "analyse":
         return _analyse(args)
     if args.command == "sim-assembly":

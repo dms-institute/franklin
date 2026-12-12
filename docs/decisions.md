@@ -2818,3 +2818,7 @@ Franklin cannot invent that consent.
 
 `physical_validation` stays false.
 
+
+## Local AI configuration
+
+Studio uses launch-scoped loopback settings and a dedicated local token to avoid forwarding existing provider credentials. See [local AI](local-ai.md).

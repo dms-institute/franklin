@@ -144,8 +144,20 @@ def _llm_rate_limit_record() -> None:
         _LLM_CALL_TIMES.append(time.time())
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def _completion(request, timeout):
     provider = os.environ.get("FRANKLIN_CHAT_PROVIDER")
+    if provider == "local":
+        # Keep prompts and optional local credentials on loopback.
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _NoRedirect()
+        )
+        with opener.open(request, timeout=timeout) as response:
+            return json.load(response)
     if provider not in {"codex", "claude-code"}:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)
@@ -228,9 +240,9 @@ def llm_status() -> dict[str, Any]:
             "max_per_hour": per_hour,
             "max_per_day": per_day,
             "note": (
-                "Local Studio: launch with --claude, --chatgpt, --ollama MODEL or --lm-studio MODEL for model "
+                "Local Studio: launch with --ollama MODEL, --lm-studio MODEL or --local-ai MODEL for model "
                 "commentary. Morphology proposals still run offline via "
-                "morphology_brief."
+                "morphology_brief. Alternatively set FRANKLIN_LLM_URL."
             ),
             "physical_validation": False,
         }
@@ -246,8 +258,7 @@ def llm_status() -> dict[str, Any]:
         "note": (
             "LLM commentary is provisional and rate-limited on this host. "
             "Deterministic Franklin verifiers decide; chat never claims "
-            "physical_validation. Google free-tier keys are not a blank check — "
-            "set a budget alert in AI Studio / Cloud if billing is linked."
+            "physical_validation."
         ),
         "physical_validation": False,
     }

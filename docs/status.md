@@ -2454,3 +2454,7 @@ parameters from representative hardware, a whole-body torque-level gait
 controller, reviewed manufacturing drawings and inspected parts, authorised
 external-HIL traces, and physical safety validation. None of the new adapters
 promotes a simulator result to ``physical_validation``.
+
+## Local AI
+
+[Local model launches](local-ai.md) support Ollama, LM Studio and custom compatible servers. Automated tests use a loopback HTTP fixture. Model compatibility varies.

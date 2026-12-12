@@ -34,6 +34,8 @@ Launch local Design Studio:
 python3 -m physical_agent design-studio
 ```
 
+To use your own model, follow the [local AI setup guide](docs/local-ai.md) for Ollama, LM Studio or another OpenAI-compatible server.
+
 Run the Model Discovery benchmarks:
 
 ```bash

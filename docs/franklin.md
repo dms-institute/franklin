@@ -1111,3 +1111,5 @@ the machine is safe, certified, or physically validated.
 
 For a longer map and how to extend Franklin without lying about fidelity, see
 `docs/development.md`.
+
+Design Studio supports [local AI servers](local-ai.md) for model commentary and tool-assisted proposals.

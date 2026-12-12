@@ -25,8 +25,8 @@ def test_llm_status_configured(monkeypatch) -> None:
     assert status["physical_validation"] is False
 
 
-def test_llm_status_needs_api_key(monkeypatch) -> None:
-    monkeypatch.setenv("FRANKLIN_LLM_URL", "http://127.0.0.1:9/v1")
+def test_remote_llm_status_needs_api_key(monkeypatch) -> None:
+    monkeypatch.setenv("FRANKLIN_LLM_URL", "https://example.invalid/v1")
     monkeypatch.setenv("FRANKLIN_LLM_API_KEY", "unset")
     status = llm_status()
     assert status["configured"] is False
