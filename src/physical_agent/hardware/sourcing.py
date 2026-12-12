@@ -541,7 +541,7 @@ def shopping_list(assembly: Any) -> dict[str, Any]:
     ]
     order.extend(_fastener_order_lines(assembly))
     _stamp_supply_status(assembly, order)
-    return {
+    result = {
         "order": order,
         "fabricate": [
             {
@@ -573,6 +573,10 @@ def shopping_list(assembly: Any) -> dict[str, Any]:
             "no prices, availability, lead times, or vendor links are asserted"
         ),
     }
+    from .procurement import procurement_handoff
+
+    result["procurement"] = procurement_handoff(result, getattr(assembly, "name", "") or assembly.id)
+    return result
 
 
 def shopping_list_markdown(assembly: Any) -> str:
