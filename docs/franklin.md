@@ -1127,7 +1127,9 @@ Never use that envelope as a mounting surface.
 
 For a console tray, liner, trim insert or cover, measure the opening or trim.
 Fit applies the selected clearance on each side. Check the resulting dimensions
-and use Open in Print in the same tab. Cosmetic accessories only.
+and use Open in Print in the same tab to review the accessory on a build plate.
+Search filters the list without changing the vehicle until you choose a reference.
+Cosmetic accessories only.
 
 In /print use Create to choose a preset or enter a named starting shape and
 dimensions, for example 'Organizer 120 x 80 x 24 mm with 2 mm walls'. This
@@ -1163,6 +1165,13 @@ rejects scale ratios differing by over 8%. Meshes stay in IndexedDB by vehicle
 identity. Reattach them on another device. Paint and body styles change the
 illustrative presentation only. No licensed manufacturer CAD library is bundled.
 
+For a repair or replica, describe the problem in Print and select Generate
+with AI. The assistant can ask for one view at a time and explain how to
+frame it. Use Photo & video and opt in to send the selected frame to a
+vision-capable Ollama model. The browser model receives text only. Keep
+the brief unchanged between photos to retain inspection notes. Editing
+the brief clears those notes. A request for evidence leaves the design intact.
+
 For Print turntable reconstruction, film one steady clockwise revolution
 from a fixed side view against a contrasting background. Keep the object
 centered and the turntable out of frame. Enter measured height in mm.
@@ -1184,3 +1193,87 @@ Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
 ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
 slicer settings independently. This editor neither verifies physical fit nor
 sends jobs to printers.
+
+## Build tutorials
+
+Franklin asks the agent to prepare matching written and video guides for
+each design revision after its assembly trace passes the final acceptance
+test. Studio proposals preserve part identifiers and assembly dependencies.
+The benchmark and `render-tutorial` command write Markdown and interactive
+HTML. With the `video` extra (Pillow) and FFmpeg with libx264, they also
+write a 720p MP4 with embedded subtitles and a separate SRT file. Install
+eSpeak NG for optional offline English narration. Without a voice engine
+the video uses on-screen text. The manifest records video availability,
+chapter times, narration status and file hashes.
+
+Open the HTML guide beside the MP4. Previous and Next seek to the matching
+operation. When scene bounds are available, the diagram highlights the parts
+named in the operation. These are schematic locations, not measured motion.
+Generated guides require human review.
+
+### Generate a 3D tutorial from a scene
+
+Run `uv run --extra video python -m physical_agent.tutorials examples/tutorials/roller.json runs/roller`
+with FFmpeg and EGL OpenGL 3.3. The output includes a written preview, MP4,
+SRT and a JSON manifest with the planned movements and camera choices.
+Supply `--trace path/to/trace.json` to use an accepted operation trace instead.
+Python callers can pass `include_tutorial=True` to the assembly build function
+and supply per-instance motions in `parameter_records["tutorial_motions"]`.
+
+Use world-space geometry in metres. Each part has an ID, display geometry,
+optional label, and a list of prerequisite IDs in `requires`. The motion axis
+points from the installed pose toward the starting pose. With no specified
+axis, ordinary placement tries six directions. For slide, insert, snap and
+press_fit, specify an axis. For screw and bolt, also give pivot_m, pitch_m
+and engagement_m. Set travel_m to include both approach and engagement.
+For wire, give a polyline path_m and radius_m.
+
+The planner checks swept bounds against previously placed geometry. It shows
+only the end position when clearance or connection data is unresolved.
+The preview does not verify tool access, deformation, thread fit or forces.
+
+### 3D screw joint example
+
+Run `uv run --extra video python -m physical_agent.tutorials.screw_joint runs/screw-joint`
+with FFmpeg and an EGL-capable OpenGL 3.3 driver. The example shows a plastic
+cover with a clearance hole, a plastic base with a preinstalled threaded
+insert, an M4 × 8 mm screw and a hex key. During the cutaway, the screw
+advances 0.7 mm per clockwise revolution until its head contacts the cover.
+The example checks modeled travel and seating. It does not predict preload,
+thread strength or tightening torque. Other designs still use schematic
+guides unless a matching motion template is available.
+
+### Compare build and repair effort
+
+Use the MCP tool `analyze_serviceability` with a design session, a list of
+replacement instance IDs in `targets`, and optional `compare_sessions`.
+Compare revisions that meet the same engineering requirements. The tool
+leaves sessions untouched. Set `parameter_records.repair_targets` for live
+assembly previews or `repair_targets` for standalone scenes. Rendered preview
+manifests include a service report. Per-part motion metadata can include a
+`tool`, a `reversible` boolean and an `access` envelope with world-space
+`start_m`, outward `axis`, `radius_m` and `reach_m`.
+
+Try two permitted bridge positions in a simplified layout with the video extra.
+
+```sh
+python -m physical_agent.tutorials.service examples/tutorials/service-bay.json module \
+  --move bridge --offset 0.032 0 0 --offset 0.05 0 0
+```
+
+Offsets are metres relative to the original layout. Repeat `--move` to move
+a rigid group. Without move flags the command analyzes the input. The search
+returns the preferred scene and the evidence for every candidate. Python
+callers can use `search_mounts(..., check=predicate)` to reject layouts that
+fail other constraints or `optimize(scenes, targets, eligible=verdicts)` to
+rank existing revisions. Re-solve mates and recheck the proposed geometry
+before adopting any change.
+
+Lower effort wins. Count one point per part, fastener, declared tool change
+and approach direction change. Add two points per extra part removed and
+reinstalled per target, multiplied by `repair_weight` (default 1). These
+weights are heuristics. Unresolved paths, unknown fastener tools and rejected
+candidates receive no score. Missing access envelopes are listed separately.
+The search tests straight extraction through conservative bounds and treats
+dependencies as requiring removal. Estimated orders can miss alternate routes.
+They do not establish actual repair time, physical access or safe procedures.

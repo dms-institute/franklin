@@ -4851,13 +4851,14 @@ class DesignSession:
         path: str,
         *,
         include_balance: bool = True,
+        include_tutorial: bool = True,
     ) -> dict[str, Any]:
         """Write a hashed shop package for the live assembly."""
 
         from .assembly_build import write_assembly_build_package
         from .requirements import check_requirements, get_requirements
 
-        args = {"path": path, "include_balance": include_balance}
+        args = {"path": path, "include_balance": include_balance, "include_tutorial": include_tutorial}
 
         def _run() -> dict[str, Any]:
             balance = None
@@ -4871,6 +4872,7 @@ class DesignSession:
                 path,
                 balance=balance,
                 requirements=requirements,
+                include_tutorial=include_tutorial,
             )
             result["ok"] = True
             result["session_id"] = self.session_id
@@ -6790,6 +6792,7 @@ def _dispatch_design_call(session: DesignSession, call: DesignToolCall) -> None:
         session.export_assembly_build_package(
             args["path"],
             include_balance=bool(args["include_balance"]) if "include_balance" in args else True,
+            include_tutorial=bool(args.get("include_tutorial", False)),
         )
     elif tool == "check_fabrication_readiness":
         session.check_fabrication_readiness(

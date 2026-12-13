@@ -1,0 +1,38 @@
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/unit/test_nano_coupling.py _______________
+ImportError while importing test module '/home/david/Projects/Franklin-Dev/tests/unit/test_nano_coupling.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_nano_coupling.py:19: in <module>
+    from franklin_nano.neural_field.coupling import (  # noqa: E402
+E   ModuleNotFoundError: No module named 'franklin_nano.neural_field'
+______________ ERROR collecting tests/unit/test_nano_molecular.py ______________
+ImportError while importing test module '/home/david/Projects/Franklin-Dev/tests/unit/test_nano_molecular.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_nano_molecular.py:19: in <module>
+    from franklin_nano.compatibility.medium import (  # noqa: E402
+E   ModuleNotFoundError: No module named 'franklin_nano.compatibility.medium'
+________ ERROR collecting tests/unit/test_nano_reduced_and_surrogate.py ________
+ImportError while importing test module '/home/david/Projects/Franklin-Dev/tests/unit/test_nano_reduced_and_surrogate.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_nano_reduced_and_surrogate.py:22: in <module>
+    from franklin_nano.simulation.surrogate.model import (  # noqa: E402
+E   ModuleNotFoundError: No module named 'franklin_nano.simulation.surrogate.model'
+=========================== short test summary info ============================
+ERROR tests/unit/test_nano_coupling.py
+ERROR tests/unit/test_nano_molecular.py
+ERROR tests/unit/test_nano_reduced_and_surrogate.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!!
+3 errors in 12.39s

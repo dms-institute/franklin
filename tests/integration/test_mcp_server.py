@@ -607,6 +607,11 @@ async def test_resources_and_prompt_are_exposed() -> None:
         assert "block_move_task" in {item.name for item in prompts.prompts}
         assert "design_machine" in {item.name for item in prompts.prompts}
         assert "design_edit" in {item.name for item in prompts.prompts}
+        design = await client.get_prompt("design_machine", {"goal": "a desk organizer"})
+        workflow = " ".join(message.content.text for message in design.messages)
+        assert workflow.index("STEP 4") < workflow.index("STEP 5 — BUILD TUTORIALS")
+        assert "passed acceptance test" in workflow
+        assert "labeled storyboard" in workflow
 
         catalogue = await client.read_resource("franklin://capabilities")
         names = {item["name"] for item in json.loads(catalogue.contents[0].text)}
@@ -837,3 +842,19 @@ async def test_fel_compiles_codesign_into_the_same_live_design_session(tmp_path)
     assert compiled["session_commit"]["scene_changed"] is True
     assert len(compiled["compiler_evidence"]) == 3
     assert compiled["physical_validation"] is False
+
+
+@pytest.mark.anyio
+async def test_serviceability_reports_missing_fastener_data_over_transport() -> None:
+    async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
+        opened = await _call(client, "open_design_session", {"sample": "desk"})
+        key = opened["session_id"]
+        result = await _call(
+            client, "analyze_serviceability",
+            {"session_id": key, "targets": ["screw_back_left_0"]},
+        )
+    assert result["preferred"] is None
+    report = result["candidates"][key]
+    assert report["build"]["fasteners"] > 0
+    assert "Thread motion unspecified" in report["repairs"][0]["review"]

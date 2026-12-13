@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 
+from physical_agent.design_guidance import BUILD_TUTORIALS
 from physical_agent.hardware.design_session import DesignSessionRegistry
 from physical_agent.sim.scene import BlockMoveScene
 from physical_agent.task.agent_session import SessionRegistry
@@ -356,7 +357,7 @@ world-model facts. Geometry: after proposing an assembly, call
 judge_geometry on the live session (or rely on Studio Propose, which runs
 it). A connected mate graph is not geometric correctness — typed AABB
 residuals are. physical_validation stays false.
-"""
+""" + "\n" + BUILD_TUTORIALS
 
 
 _SUBMODULE_TEMPLATES: dict[str, list[dict[str, Any]]] = {
@@ -5053,12 +5054,45 @@ def build_server(
         )
 
     @server.tool(structured_output=False)
+    def analyze_serviceability(
+        session_id: str,
+        targets: list[str],
+        compare_sessions: list[str] | None = None,
+        repair_weight: float = 1.0,
+    ) -> str:
+        """Rank equivalent live layouts by estimated effort for the same target IDs.
+
+        Pass only revisions that meet the other design constraints. No session is edited.
+        """
+        from physical_agent.tutorials.service import rank_reports
+
+        def analyze(session: Any) -> dict[str, Any]:
+            from physical_agent.tutorials.preview import assembly_inputs
+            from physical_agent.tutorials.service import assess
+
+            scene, records, sequence = assembly_inputs(session.assembly)
+            report = assess(scene, targets, records)
+            report["sequence"] = sequence
+            return report
+
+        def compare(session: Any) -> dict[str, Any]:
+            reports = {session_id: analyze(session)}
+            for other in compare_sessions or []:
+                reports[other] = analyze(designs.get(other))
+            return rank_reports(reports, repair_weight=repair_weight)
+
+        return _guard_design(designs, session_id, compare)
+
+    @server.tool(structured_output=False)
     def export_assembly_build_package(
         session_id: str,
         path: str,
         include_balance: bool = True,
+        include_tutorial: bool = True,
     ) -> str:
-        """Write a hashed shop BOM package for the live assembly.
+        """Write a hashed shop BOM package with an optional 3D design preview.
+
+        The preview uses the mate graph and solved meshes. It does not certify assembly.
 
         Manifest includes both ``build_ready`` (kit) and ``fab_ready`` (Part-0
         gates). Kit completeness alone never implies fab_ready.
@@ -5067,7 +5101,9 @@ def build_server(
         return _guard_design(
             designs,
             session_id,
-            lambda s: s.export_assembly_build_package(path, include_balance=include_balance),
+            lambda s: s.export_assembly_build_package(
+                path, include_balance=include_balance, include_tutorial=include_tutorial
+            ),
         )
 
     def _resolve_device_package_output(raw_path: str, default_stem: str) -> Any:
@@ -11158,6 +11194,7 @@ def build_server(
             "  combined assembly. Fix any failures by editing the relevant\n"
             "  sub-module (enter_subassembly), not by starting over.\n"
             "  save_design_transcript when done.\n\n"
+            f"STEP 5 — BUILD TUTORIALS:\n{BUILD_TUTORIALS}\n\n"
             "Saying the machine works does not make it so. check_motion and "
             "judge_geometry decide."
         )

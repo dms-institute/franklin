@@ -180,6 +180,19 @@ assert.deepEqual(
 );
 const fetchBefore = globalThis.fetch;
 try {
+  const step = { guidance: "Show the whole object.", observations: "Unknown scale" };
+  globalThis.fetch = async (_, options) => {
+    const body = JSON.parse(options.body);
+    assert.match(body.system, /one useful photo at a time/);
+    if (body.images) assert.match(body.prompt, /Unknown scale/);
+    return { ok: true, json: async () => ({
+      response: JSON.stringify(body.images ? base : step),
+    }) };
+  };
+  const request = { print: true, prompt: "It broke", verify: build };
+  const first = await propose(request);
+  assert.deepEqual(first, step);
+  await propose({ ...request, history: [first], image: "frame" });
   let count = 0;
   globalThis.fetch = async () => ({
     ok: true,

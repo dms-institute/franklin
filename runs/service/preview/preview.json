@@ -1,0 +1,267 @@
+{
+  "files": {
+    "preview.md": "2d77db36f20166cf17a1dce30847600798aae131b899ee85fe5c02a546ece4eb",
+    "tutorial-preview.mp4": "91f3a81aa988c10baf392fc99fe7b21a11e7d78582cb680d69f1702919f1cb2c",
+    "tutorial-preview.srt": "f755eba1e7ce097293aa20afdc6a553342a900038850dee9de318f499545155e"
+  },
+  "physical_validation": false,
+  "records": [
+    {
+      "description": "Service bay layout study",
+      "objects": [],
+      "operation_id": "overview"
+    },
+    {
+      "description": "tray",
+      "motions": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "kind": "place",
+          "object_id": "tray"
+        }
+      ],
+      "objects": [
+        "tray"
+      ],
+      "operation_id": "place_tray"
+    },
+    {
+      "description": "module",
+      "motions": [
+        {
+          "access": {
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.025,
+            "reach_m": 0.08,
+            "start_m": [
+              0,
+              0,
+              0.02
+            ]
+          },
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "kind": "insert",
+          "object_id": "module",
+          "travel_m": 0.04
+        }
+      ],
+      "objects": [
+        "module"
+      ],
+      "operation_id": "place_module"
+    },
+    {
+      "description": "bridge",
+      "motions": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "kind": "place",
+          "object_id": "bridge"
+        }
+      ],
+      "objects": [
+        "bridge"
+      ],
+      "operation_id": "place_bridge"
+    },
+    {
+      "description": "Review the assembly",
+      "objects": [],
+      "operation_id": "overview_end"
+    }
+  ],
+  "scene_sha256": "fbeb1dace3fc3336e0cfe436ecb9d3e995b08616c9352dc7c0f3b06bcdb74554",
+  "sequence": null,
+  "service": {
+    "build": {
+      "approach_changes": 0,
+      "fasteners": 0,
+      "missing_tools": [],
+      "parts": 3,
+      "review": {},
+      "tool_changes": 0,
+      "tools": [],
+      "unmodeled_access": [
+        "tray",
+        "bridge"
+      ]
+    },
+    "input_sha256": "92ba871919f688670b6967806ba97a0e4a340eb300b009381276a153c811b1f2",
+    "name": "Service bay layout study",
+    "physical_validation": false,
+    "repairs": [
+      {
+        "blockers": {},
+        "extra_parts": 0,
+        "reassembly_order": [
+          "module"
+        ],
+        "removal_order": [
+          "module"
+        ],
+        "review": null,
+        "target": "module"
+      }
+    ],
+    "suggestions": []
+  },
+  "type": "design_preview",
+  "video": {
+    "captions": "tutorial-preview.srt",
+    "chapters": [
+      {
+        "operation_id": "overview",
+        "start_ms": 0
+      },
+      {
+        "operation_id": "place_tray",
+        "start_ms": 3333
+      },
+      {
+        "operation_id": "place_module",
+        "start_ms": 6667
+      },
+      {
+        "operation_id": "place_bridge",
+        "start_ms": 10000
+      },
+      {
+        "operation_id": "overview_end",
+        "start_ms": 13333
+      }
+    ],
+    "duration_ms": 16667,
+    "file": "tutorial-preview.mp4",
+    "motion": "assembly_3d",
+    "narrated": true,
+    "physical_validation": false,
+    "plan": [
+      {
+        "focus": [],
+        "installed": [],
+        "operation_id": "overview",
+        "tracks": []
+      },
+      {
+        "focus": [
+          "tray"
+        ],
+        "installed": [
+          "tray"
+        ],
+        "operation_id": "place_tray",
+        "tracks": [
+          {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "azimuth_rad": 0.54,
+            "cutaway": false,
+            "end_ms": 6667,
+            "kind": "place",
+            "object_id": "tray",
+            "pivot_m": [
+              0.0,
+              0.0,
+              -0.003
+            ],
+            "start_ms": 3333,
+            "travel_m": 0.12270374892398359
+          }
+        ]
+      },
+      {
+        "focus": [
+          "module"
+        ],
+        "installed": [
+          "tray",
+          "module"
+        ],
+        "operation_id": "place_module",
+        "tracks": [
+          {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "azimuth_rad": 0.54,
+            "cutaway": true,
+            "end_ms": 10000,
+            "kind": "insert",
+            "object_id": "module",
+            "pivot_m": [
+              0.0,
+              0.0,
+              0.01
+            ],
+            "start_ms": 6667,
+            "travel_m": 0.04
+          }
+        ]
+      },
+      {
+        "focus": [
+          "bridge"
+        ],
+        "installed": [
+          "tray",
+          "module",
+          "bridge"
+        ],
+        "operation_id": "place_bridge",
+        "tracks": [
+          {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "azimuth_rad": 0.16,
+            "cutaway": false,
+            "end_ms": 13333,
+            "kind": "place",
+            "object_id": "bridge",
+            "pivot_m": [
+              0.05,
+              0.0,
+              0.019000000000000003
+            ],
+            "start_ms": 10000,
+            "travel_m": 0.06481774448405314
+          }
+        ]
+      },
+      {
+        "focus": [],
+        "installed": [
+          "tray",
+          "module",
+          "bridge"
+        ],
+        "operation_id": "overview_end",
+        "tracks": []
+      }
+    ],
+    "status": "rendered"
+  }
+}

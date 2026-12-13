@@ -1498,10 +1498,13 @@ class EngineeringWorkflow:
         context = load_data(run_dir / "context.json")
         trace = self._read_json_value(run_dir / "trace.json")
         target = run_dir / "tutorial" / mode
+        scene_path = run_dir / "scene" / "scene.json"
+        scene = load_data(scene_path) if scene_path.is_file() else {}
         render_tutorial(
             trace,
             target,
-            title="Verified printer-axis assembly",
+            title=str(context.get("title") or context["scenario_id"]).replace("_", " "),
+            scene_objects=scene.get("objects", []),
             mode=mode,
         )
         manifest = load_data(target / "manifest.json")
@@ -1517,6 +1520,7 @@ class EngineeringWorkflow:
             "output_dir": self._relative(target),
             "source_trace_sha256": manifest["source_trace_sha256"],
             "human_review_status": manifest["human_review_status"],
+            "video": manifest["video"],
         }
 
     def render_view(self, run: str | Path) -> dict[str, Any]:
@@ -1676,7 +1680,7 @@ class EngineeringWorkflow:
                 "accessibility": "analytic_capsule_sweep",
                 "reachability": "analytic_spherical_workspace",
                 "simulation": "analytic_trace_replay",
-                "tutorial": "verified_trace_html_v0",
+                "tutorial": "verified_trace_tutorial_v1",
                 "viewer": "native_webgl_solid_bench_v1",
             },
             "verification": {

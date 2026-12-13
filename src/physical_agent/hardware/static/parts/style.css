@@ -642,3 +642,37 @@ button.primary:hover {
     height: auto;
   }
 }
+#inspection,
+#shot,
+#measure,
+#matches:not(:empty) {
+  padding: 10px 12px;
+  background: #e7f5f2;
+  color: #134f49;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#matches:empty {
+  display: none;
+}
+#measure {
+  margin: 0 0 8px;
+}
+#referenceStage {
+  min-width: 0;
+}
+@media (max-width: 660px) {
+  #left {
+    scroll-margin-top: 12px;
+  }
+  #tools button,
+  #actions button,
+  #views button {
+    min-height: 42px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

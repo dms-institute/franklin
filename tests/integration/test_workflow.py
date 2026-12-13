@@ -113,5 +113,8 @@ def test_complete_workflow_repairs_and_exports(benchmark_workspace: Path) -> Non
     assert "contents/validation.json" in names
     assert "contents/dataset/lerobot/manifest.json" in names
     assert "contents/tutorial/beginner/tutorial-beginner.md" in names
+    if result["tutorial"]["video"]["status"] == "rendered":
+        assert "contents/tutorial/beginner/tutorial-beginner.mp4" in names
+        assert "contents/tutorial/beginner/tutorial-beginner.srt" in names
     assert "contents/viewer/viewer.html" in names
     assert "manifest.json" in names

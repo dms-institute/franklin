@@ -2502,3 +2502,25 @@ Auto gained styled vehicle previews, sourced record import and local STL
 references. Print gained a compartmented caddy, turntable scanning and local
 prompt assistance. Synthetic scan tests cover scale and mesh closure.
 Real footage accuracy and installed model quality remain unverified.
+
+## Print photo guidance
+
+Print can request targeted photos during AI-assisted repairs. Mocked provider tests cover a follow-up frame. Live vision behavior remains unverified.
+
+Browser QA covered Auto search, accessory sizing, transfer to Print and
+photo selection at phone and laptop widths. The guided follow-up used a
+simulated response. No physical fit or live vision validation was performed.
+
+## Build tutorials
+
+Studio and MCP prompts cover tutorial preparation. The trace renderer now supports captioned MP4 and optional local speech. Without FFmpeg or Pillow the written guide remains available.
+
+The screw-joint example renders continuous 3D motion with a cutaway. Only the matching modeled operation sequence can select this template.
+
+## Assembly and repair comparison
+
+Live sessions can compare modeled effort for common service targets.
+Standalone scenes support rigid-group searches over supplied offsets.
+The service bay fixture distinguishes module clearance from hand clearance.
+The model omits flexible disconnects, arbitrary release motions, actual
+labor times and automatic CAD remating. Physical validation remains open.

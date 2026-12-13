@@ -278,3 +278,15 @@ def test_context_pack_truncation_flag_when_capped() -> None:
     # Placeable builders remain fully listed under a dim-table id cap.
     assert catalogue["counts"]["builders_included"] == catalogue["counts"]["builders_total"]
     assert catalogue["counts"]["builders_included"] > 0
+
+
+def test_design_wide_tutorial_prompts() -> None:
+    from physical_agent.hardware.design_tree import design_tree_system_prompt
+    from physical_agent.mcp_server import SERVER_INSTRUCTIONS
+
+    for prompt in (design_tree_system_prompt(), design_batch_system_prompt(), SERVER_INSTRUCTIONS):
+        assert "For every design" in prompt
+        assert "video tutorial" in prompt
+    assert "passed acceptance test" in SERVER_INSTRUCTIONS
+    assert "labeled storyboard" in SERVER_INSTRUCTIONS
+    assert "verified video artifact" in SERVER_INSTRUCTIONS

@@ -161,3 +161,63 @@ def test_tutorial_requires_final_acceptance_test(tmp_path: Path) -> None:
     trace[-1].pop("acceptance_test")
     with pytest.raises(ValueError, match="acceptance test"):
         render_tutorial(trace, tmp_path, title="Incomplete trace")
+
+
+def test_tutorial_video_tracks_and_chapters(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    pytest.importorskip("PIL")
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("video integration requires FFmpeg and ffprobe")
+    trace = verified_trace()
+    render_tutorial(trace, tmp_path, title="Assembly")
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    video = manifest["video"]
+    assert video["status"] == "rendered"
+    assert [c["operation_id"] for c in video["chapters"]] == [r["operation_id"] for r in trace]
+    assert 0 < video["chapters"][1]["start_ms"] < video["duration_ms"]
+    assert "Install rail loosely" in (tmp_path / video["captions"]).read_text()
+    assert video["file"] in (tmp_path / "tutorial-beginner.html").read_text()
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_name",
+        "-of", "json", str(tmp_path / video["file"]),
+    ])
+    codecs = {s["codec_name"] for s in json.loads(probe)["streams"]}
+    assert {"h264", "mov_text"} <= codecs
+    assert ("aac" in codecs) == video["narrated"]
+
+
+def test_missing_encoder_keeps_text_and_removes_stale_video(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("PATH", "")
+    movie = tmp_path / "tutorial-beginner.mp4"
+    movie.write_bytes(b"old revision")
+    render_tutorial(verified_trace(), tmp_path, title="Assembly")
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert manifest["video"]["status"] == "unavailable"
+    assert not movie.exists()
+    assert "<video" not in (tmp_path / "tutorial-beginner.html").read_text()
+    assert (tmp_path / "tutorial-beginner.md").exists()
+
+
+def test_screw_joint_follows_pitch_and_seats_without_bottoming() -> None:
+    from physical_agent.tutorials.screw_joint import DEPTH, END, FPS, LENGTH, PITCH, PLATE, pose
+
+    previous = 0.0
+    for frame in range(END * FPS + 1):
+        state = pose(frame / FPS)
+        assert state["turns"] >= previous
+        if state["turns"] > previous:
+            assert state["keyLift"] == state["offsetX"] == state["lift"] == 0
+            assert LENGTH - state["headZ"] == pytest.approx(PITCH * state["turns"])
+        assert LENGTH - state["headZ"] < DEPTH
+        previous = state["turns"]
+    assert previous == pytest.approx(6)
+    assert pose(END)["headZ"] == pytest.approx(PLATE)
+    assert pose(END)["keyLift"] > 0
+
+
+def test_screw_motion_refuses_unrelated_trace(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="does not match"):
+        render_tutorial(verified_trace(), tmp_path, title="Rail", motion="screw_joint")
+    assert not list(tmp_path.iterdir())

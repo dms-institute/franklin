@@ -2869,3 +2869,26 @@ Keep illustrative vehicle shells separate from measured fit dimensions.
 Store user-supplied CAD in the browser and omit it from portable projects.
 Use calibrated silhouettes for controlled turntable video so reconstruction
 runs locally. Treat the result as an outer approximation.
+
+## Print photo guidance
+
+Print accepts inspection guidance separately from geometry so a missing view never requires a placeholder solid. Only the selected frame is sent, with prior observations as text.
+
+Searching Auto only filters choices. Applying a vehicle requires an explicit
+selection to preserve work during search. Print resets image sharing when
+the selected frame changes and keeps the requested view beside the picker.
+
+## Build tutorials
+
+Keep assembly guidance tied to the accepted revision. Use shared operation IDs to align the text and video, and report missing evidence before issuing instructions.
+
+Use an explicit motion template for the screw joint. Part bounds alone cannot determine assembly paths, screw pitch, tool engagement or final seating.
+
+## Estimated assembly and service effort
+
+Use the tutorial geometry to test full extraction with remaining parts in
+place. Reversing the animation alone misses neighboring parts and short
+approaches. Separate assembly dependencies from path and tool obstructions.
+Keep layout candidates separate from live CAD and acceptance records. Report
+unknown releases and unavailable tools explicitly so a failed analysis cannot
+win by counting zero operations.

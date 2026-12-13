@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,333
+Service bay layout study
+
+2
+00:00:03,333 --> 00:00:06,667
+The tray approaches from above.
+
+3
+00:00:06,667 --> 00:00:10,000
+The module approaches from above.
+
+4
+00:00:10,000 --> 00:00:13,333
+The bridge approaches from above.
+
+5
+00:00:13,333 --> 00:00:16,667
+Review the assembly

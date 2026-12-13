@@ -19,6 +19,7 @@ import json
 import re
 from typing import Any
 
+from ..design_guidance import TUTORIAL_PLAN
 from .design_session import DesignToolCall
 from .proposal_apply import APPLY_MUTATORS
 
@@ -422,6 +423,7 @@ def design_batch_system_prompt(*, example_builder: str | None = None) -> str:
         '"position_m":[0,0,0.1]}}]}'
     )
     return (
+        f"{TUTORIAL_PLAN}\n"
         "You are Franklin Design Studio. Design by calling batch_design_tools "
         "with an ordered list of MCP mutators. You propose only — Franklin "
         "dry-runs and the user Applies. Use only builders and tools listed in "

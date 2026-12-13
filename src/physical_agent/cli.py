@@ -609,7 +609,7 @@ def build_parser() -> argparse.ArgumentParser:
     dataset.add_argument("--format", choices=["internal", "lerobot"], required=True)
 
     tutorial = commands.add_parser(
-        "render-tutorial", help="render trace-derived Markdown and offline HTML"
+        "render-tutorial", help="render trace-derived Markdown, HTML and MP4 tutorials"
     )
     tutorial.add_argument("run")
     tutorial.add_argument(

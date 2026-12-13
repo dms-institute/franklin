@@ -75,7 +75,21 @@ export function brief(text, defaults) {
   }
   return { name, sizes, assumed: [...assumed] };
 }
+const printGuidance = `You are Franklin Print. For a repair or replica, lead the inspection.
+Do not require the user to identify the object, name the failed part or diagnose it.
+Use the brief, previous observations and any supplied frame. Never claim to see an absent image.
+If evidence is missing, return only {"guidance":"next step","observations":"brief evidence and uncertainties"} instead of geometry.
+Ask for one useful photo at a time. Explain what to include, camera angle, distance or framing, and why it matters.
+Start wide if context is unclear. Adapt after each view. Request a close-up, side view, intact counterpart or mating surface only when useful.
+For scale ask for a ruler in the same plane, shot straight on, or a direct measurement. Editor defaults are not measurements.
+If a view is blurry or obstructed, explain how to retake it. Avoid unsafe handling and private identifiers.
+If images cannot be shared, guide the user through an observable check or measurement.
+Do not guess fit or propose functional safety-critical replacements. Explain limitations via guidance.
+For new designs or sufficiently documented cosmetic parts, use the geometry format below.`;
+
 export async function propose({
+  print = false,
+  history = [],
   model,
   prompt,
   image,
@@ -85,6 +99,7 @@ export async function propose({
 }) {
   const instruction =
     "Return a single JSON object only. Design a cosmetic non-load-bearing item. Required kind: Tray, Plate, Ring, Sleeve, Cover or Disc. Required numeric w,d,h,t in mm for width, depth, height, wall. Optional features array of up to 12 objects, each with shape Box, Rounded box, Cylinder, Cone, Sphere or Hexagon, op Join, Cut or Intersect and all numeric fields w,d,h,x,y,z,rx,ry,rz. Offsets are from the base center at its bottom. Rotations are degrees. Use overlapping solids. No code. ";
+  const system = print ? printGuidance + "\n" + instruction : instruction;
   let correction = "",
     session;
   try {
@@ -95,12 +110,18 @@ export async function propose({
         (await LanguageModel.availability()) !== "available"
       )
         throw Error(
-          "No installed browser language model. Use local Ollama or Build from description.",
+          "No installed browser language model. Use local Ollama or Build from template.",
         );
-      session = await LanguageModel.create({ signal });
+      session = await LanguageModel.create({
+        signal,
+        ...(print ? { initialPrompts: [{ role: "system", content: system }] } : {}),
+      });
     }
     for (let attempt = 0; attempt < 2; attempt++) {
-      const text = instruction + prompt + correction;
+      const text = print
+        ? prompt + "\nFrame attached: " + Boolean(image) +
+          "\nPrevious inspection notes: " + JSON.stringify(history) + correction
+        : instruction + prompt + correction;
       let output;
       if (session) output = await session.prompt(text, { signal });
       else {
@@ -113,6 +134,7 @@ export async function propose({
             stream: false,
             format: "json",
             options: { seed: 42, temperature: 0, num_predict: 3000 },
+            ...(print ? { system } : {}),
             prompt: text,
             ...(image ? { images: [image] } : {}),
           }),
@@ -127,6 +149,11 @@ export async function propose({
         const p = JSON.parse(
           output.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""),
         );
+        if (print && typeof p.guidance === "string" && p.guidance.trim())
+          return {
+            guidance: p.guidance.trim(),
+            observations: typeof p.observations === "string" ? p.observations : "",
+          };
         if (
           p.blank ||
           (p.features &&

@@ -1,0 +1,38 @@
+"""Shared design instructions for Franklin agents and Studio proposal tools."""
+
+TUTORIAL_PLAN = (
+    "Compare revisions for likely replacement parts. "
+    "Reduce blocked paths, unrelated removals, driver changes and approach changes. "
+    "Recheck fit, strength, cost and performance after edits. Treat modeled removal "
+    "orders as estimates only. "
+    "For every design, preserve stable part IDs, interfaces, assembly dependencies "
+    "and tool access so the verified build can automatically produce matching "
+    "written and video tutorials. Keep proposals within the requested tool schema. "
+)
+
+BUILD_TUTORIALS = (
+    "Use analyze_serviceability with likely replacement IDs and compare_sessions "
+    "to rank equivalent revisions after checking engineering constraints. Revise "
+    "blocked access and excessive removals, then repeat the checks. "
+    "For every design revision, automatically prepare a beginner-friendly written "
+    "build guide and matching video tutorial when a verified assembly trace is "
+    "available. Use only passing operations ending in a passed acceptance test "
+    "for that revision. If evidence is incomplete, report the missing checks "
+    "and withhold unsupported build steps. Never turn a proposal into instructions. "
+    "Use the same ordered operation IDs for text, scenes, narration and captions. "
+    "List parts, quantities and tools from the records. For each step show the "
+    "orientation, action, relevant checks, stop conditions and expected result. "
+    "Show each part in context before close-ups of interfaces. End with the "
+    "recorded acceptance test. Flag missing values instead of guessing. "
+    "For modular designs cover each subassembly, then final integration and "
+    "inspection. Regenerate affected steps after changes. "
+    "Use the assembly renderer with solved geometry. Preserve approach axes, "
+    "pitch, engagement, pivots and wire routes when supplied. Report review-only "
+    "steps. Never invent thread travel, deformation or a wiring route. Live build "
+    "package exports include a design preview, not acceptance evidence. "
+    "Report actual artifact paths and limitations. "
+    "If video rendering is unavailable, provide a labeled storyboard with shot "
+    "directions, narration and captions. Never claim a video was rendered without "
+    "a verified video artifact. Distinguish simulation from physical validation. "
+    "Mark generated tutorials for human review before physical use."
+)

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Franklin Parts</title>
-    <link rel="stylesheet" href="/static/parts/style.css?v=7" />
+    <link rel="stylesheet" href="/static/parts/style.css?v=8" />
   </head>
   <body>
     <header>
@@ -47,6 +47,7 @@
                 aria-label="Find vehicle"
               />
               <select aria-label="Reference" id="catalog"></select>
+              <p id="matches" role="status"></p>
               <div class="grid">
                 <label
                   >Body style<select id="bodyStyle">
@@ -179,12 +180,11 @@
               aria-label="Describe a part"
               placeholder="Organizer 120 × 80 × 25 mm with 2 mm walls"
             ></textarea>
-            <button id="generate" class="primary">
-              Build from description
-            </button>
+            <button id="generate" class="primary">Build from template</button>
             <p>
-              Try “a pencil cup 8 cm diameter, 10 cm tall”. Review suggested
-              sizes before export.
+              For repairs, use the AI assistant below. For a template, try “a
+              pencil cup 8 cm diameter, 10 cm tall”. Review suggested sizes
+              before export.
             </p>
             <details>
               <summary>AI design assistant</summary>
@@ -201,6 +201,8 @@
                 ><input type="checkbox" id="vision" /> Include selected photo or
                 video frame</label
               ><button id="suggest">Generate with AI</button>
+              <p id="inspection" role="status" hidden></p>
+              <button id="nextPhoto" hidden>Choose next photo</button>
               <p>
                 Install a browser model or allow this origin in Ollama on
                 localhost:11434. Only Ollama can receive a frame. Check
@@ -214,17 +216,21 @@
             /></label>
           </article>
           <article id="mediaPanel">
-            <h2>Reference studio</h2>
+            <h2>Photo &amp; video</h2>
+            <p id="shot" hidden></p>
             <p>
               Choose a photo for a flat trace or a turntable video for automatic
               3D reconstruction.
             </p>
-            <input type="file" id="media" accept="image/*,video/*" /><video
-              hidden
-              id="video"
-              controls
-              playsinline
-            ></video
+            <input
+              type="file"
+              id="media"
+              aria-label="Choose photo or video"
+              accept="image/*,video/*"
+            />
+            <button id="useFrame" hidden>Review with AI</button>
+            <button id="clearMedia" hidden>Remove media</button
+            ><video hidden id="video" controls playsinline></video
             ><button hidden id="frame">Use paused frame</button>
             <div id="scanner" hidden>
               <h3>Turntable scan</h3>
@@ -263,7 +269,6 @@
               Keep the camera square to the surface.
             </p>
 
-            <p id="measure"></p>
             <select id="target" aria-label="Measured dimension"></select
             ><button id="apply">Apply length</button
             ><button id="reset">Reset ruler</button>
@@ -324,10 +329,12 @@
           <div class="bar" id="views">
             <button id="iso">3D</button><button id="top">Top</button
             ><button id="front">Front</button><button id="side">Side</button
-            ><button id="minus">−</button><button id="plus">+</button
+            ><button aria-label="Zoom out" id="minus">−</button
+            ><button aria-label="Zoom in" id="plus">+</button
             ><button id="wire">Edges</button>
           </div>
           <div id="referenceStage" hidden>
+            <p id="measure" role="status"></p>
             <canvas hidden id="photo"></canvas>
           </div>
           <div id="stage">
@@ -428,6 +435,6 @@
       </div>
       <footer id="digest"></footer>
     </main>
-    <script type="module" src="/static/parts/app.js?v=7"></script>
+    <script type="module" src="/static/parts/app.js?v=9"></script>
   </body>
 </html>

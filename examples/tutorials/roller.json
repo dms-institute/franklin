@@ -1,0 +1,194 @@
+{
+  "name": "Guide roller",
+  "length_unit": "m",
+  "objects": [
+    {
+      "object_id": "base",
+      "label": "Mounting base",
+      "requires": [],
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0,
+            0,
+            -0.003
+          ],
+          "size_m": [
+            0.052,
+            0.045,
+            0.006
+          ],
+          "color_hex": "#204561"
+        },
+        {
+          "primitive": "tube",
+          "center_m": [
+            0,
+            0,
+            0.006
+          ],
+          "radius_m": 0.007,
+          "length_m": 0.012,
+          "color_hex": "#e5a63a",
+          "inner_radius_m": 0.003
+        }
+      ],
+      "motion": {
+        "kind": "place",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "travel_m": 0.014
+      }
+    },
+    {
+      "object_id": "wheel",
+      "label": "Guide roller",
+      "requires": [
+        "base"
+      ],
+      "display": [
+        {
+          "primitive": "tube",
+          "center_m": [
+            0,
+            0,
+            0.005
+          ],
+          "radius_m": 0.017,
+          "length_m": 0.006,
+          "color_hex": "#10928b",
+          "inner_radius_m": 0.008
+        },
+        {
+          "primitive": "tube",
+          "center_m": [
+            0,
+            0,
+            0.001
+          ],
+          "radius_m": 0.019,
+          "length_m": 0.002,
+          "color_hex": "#204561",
+          "inner_radius_m": 0.008
+        },
+        {
+          "primitive": "tube",
+          "center_m": [
+            0,
+            0,
+            0.009
+          ],
+          "radius_m": 0.019,
+          "length_m": 0.002,
+          "color_hex": "#204561",
+          "inner_radius_m": 0.008
+        }
+      ],
+      "motion": {
+        "kind": "slide",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "travel_m": 0.023
+      }
+    },
+    {
+      "object_id": "washer",
+      "label": "Retaining washer",
+      "requires": [
+        "wheel"
+      ],
+      "display": [
+        {
+          "primitive": "tube",
+          "center_m": [
+            0,
+            0,
+            0.013
+          ],
+          "radius_m": 0.011,
+          "length_m": 0.002,
+          "color_hex": "#9daebf",
+          "inner_radius_m": 0.003
+        }
+      ],
+      "motion": {
+        "kind": "insert",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "travel_m": 0.015
+      }
+    },
+    {
+      "object_id": "retainer",
+      "label": "Retaining screw",
+      "requires": [
+        "washer"
+      ],
+      "display": [
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0,
+            0,
+            0.01
+          ],
+          "radius_m": 0.002,
+          "length_m": 0.008,
+          "color_hex": "#9daebf"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0,
+            0,
+            0.016
+          ],
+          "radius_m": 0.004,
+          "length_m": 0.004,
+          "color_hex": "#204561"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.0014,
+            0,
+            0.0181
+          ],
+          "size_m": [
+            0.004,
+            0.0008,
+            0.0002
+          ],
+          "color_hex": "#e5a63a"
+        }
+      ],
+      "motion": {
+        "kind": "screw",
+        "tool": "slotted driver",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "travel_m": 0.016,
+        "pitch_m": 0.001,
+        "engagement_m": 0.006,
+        "pivot_m": [
+          0,
+          0,
+          0.014
+        ]
+      }
+    }
+  ]
+}

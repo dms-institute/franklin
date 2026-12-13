@@ -1,0 +1,29 @@
+{
+  "name": "Service bay layout study",
+  "length_unit": "m",
+  "repair_targets": ["module"],
+  "objects": [
+    {
+      "object_id": "tray",
+      "display": [{"primitive":"box","center_m":[0,0,-0.003],"size_m":[0.16,0.10,0.006]}],
+      "motion": {"kind":"place","axis":[0,0,1]}
+    },
+    {
+      "object_id": "module",
+      "requires":["tray"],
+      "display":[{"primitive":"box","center_m":[0,0,0.01],"size_m":[0.04,0.04,0.02]}],
+      "motion":{"kind":"insert","axis":[0,0,1],"travel_m":0.04,
+        "access":{"start_m":[0,0,0.02],"axis":[0,0,1],"radius_m":0.025,"reach_m":0.08}}
+    },
+    {
+      "object_id":"bridge",
+      "requires":["tray"],
+      "display":[
+        {"primitive":"box","center_m":[0,0,0.035],"size_m":[0.02,0.09,0.006]},
+        {"primitive":"box","center_m":[0,0.04,0.016],"size_m":[0.02,0.01,0.032]},
+        {"primitive":"box","center_m":[0,-0.04,0.016],"size_m":[0.02,0.01,0.032]}
+      ],
+      "motion":{"kind":"place","axis":[0,0,1]}
+    }
+  ]
+}

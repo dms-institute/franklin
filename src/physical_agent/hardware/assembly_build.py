@@ -185,6 +185,7 @@ def write_assembly_build_package(
     sizing: dict[str, Any] | None = None,
     requirements: dict[str, Any] | None = None,
     contract: FabReadyContract | None = None,
+    include_tutorial: bool = False,
 ) -> dict[str, Any]:
     """Write BOM, shopping list, readiness, optional reports, and a hashed manifest."""
 
@@ -256,7 +257,21 @@ def write_assembly_build_package(
         path.write_bytes(content)
         written.append(str(path))
         hashes[name] = hashlib.sha256(content).hexdigest()
+    if include_tutorial:
+        from ..tutorials import render_assembly_preview
+
+        directory = output_dir / "tutorial"
+        try:
+            preview = render_assembly_preview(assembly, directory)
+            for filename in ["preview.json", *preview["files"]]:
+                path = directory / filename
+                hashes["tutorial/" + filename] = hashlib.sha256(path.read_bytes()).hexdigest()
+                written.append(str(path))
+            tutorial = preview["video"]
+        except (ImportError, ValueError, RuntimeError, KeyError) as exc:
+            tutorial = {"status": "unavailable", "reason": str(exc)}
     manifest = {
+        **({"tutorial": tutorial} if include_tutorial else {}),
         "schema": "franklin.assembly.build_package.v1",
         "assembly_id": getattr(assembly, "id", ""),
         "files": hashes,

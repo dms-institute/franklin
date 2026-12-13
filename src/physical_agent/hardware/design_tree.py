@@ -23,6 +23,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ..design_guidance import TUTORIAL_PLAN
 from .design_session import DesignToolCall
 
 JointType = Literal["fixed", "prismatic", "revolute"]
@@ -766,6 +767,7 @@ def design_tree_system_prompt(*, example_builder: str | None = None) -> str:
         ],
     }
     return (
+        f"{TUTORIAL_PLAN}\n"
         "You are Franklin Design Studio. You do not dump mates. You reason "
         "through a tree, then Franklin compiles it. Call propose_design_tree "
         "with three layers: (1) kinds — what categories of part the machine "

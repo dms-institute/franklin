@@ -1,0 +1,290 @@
+{
+  "preferred": "mount_1",
+  "ranking": [
+    "mount_1",
+    "baseline",
+    "mount_0"
+  ],
+  "candidates": {
+    "baseline": {
+      "name": "Service bay layout study",
+      "input_sha256": "a01efe741d8581a3ba1f453ecf9444acbf312127e22267211826ab5d390aa56a",
+      "physical_validation": false,
+      "build": {
+        "parts": 3,
+        "fasteners": 0,
+        "tools": [],
+        "missing_tools": [],
+        "unmodeled_access": [
+          "tray",
+          "bridge"
+        ],
+        "tool_changes": 0,
+        "approach_changes": 0,
+        "review": {}
+      },
+      "repairs": [
+        {
+          "target": "module",
+          "removal_order": [
+            "bridge",
+            "module"
+          ],
+          "blockers": {
+            "bridge": {
+              "blocks": "module",
+              "reason": "tool or hand access"
+            }
+          },
+          "extra_parts": 1,
+          "reassembly_order": [
+            "module",
+            "bridge"
+          ],
+          "review": null
+        }
+      ],
+      "suggestions": [
+        "Try independent access to module past bridge."
+      ],
+      "excluded": false,
+      "effort": 5.0
+    },
+    "mount_0": {
+      "name": "Service bay layout study",
+      "input_sha256": "2ee51aa9c62f5c15d04b9b18e2962c2c658b1801e50efddfc5f10102a5bcee49",
+      "physical_validation": false,
+      "build": {
+        "parts": 3,
+        "fasteners": 0,
+        "tools": [],
+        "missing_tools": [],
+        "unmodeled_access": [
+          "tray",
+          "bridge"
+        ],
+        "tool_changes": 0,
+        "approach_changes": 0,
+        "review": {}
+      },
+      "repairs": [
+        {
+          "target": "module",
+          "removal_order": [
+            "bridge",
+            "module"
+          ],
+          "blockers": {
+            "bridge": {
+              "blocks": "module",
+              "reason": "tool or hand access"
+            }
+          },
+          "extra_parts": 1,
+          "reassembly_order": [
+            "module",
+            "bridge"
+          ],
+          "review": null
+        }
+      ],
+      "suggestions": [
+        "Try independent access to module past bridge."
+      ],
+      "excluded": false,
+      "effort": 5.0
+    },
+    "mount_1": {
+      "name": "Service bay layout study",
+      "input_sha256": "92ba871919f688670b6967806ba97a0e4a340eb300b009381276a153c811b1f2",
+      "physical_validation": false,
+      "build": {
+        "parts": 3,
+        "fasteners": 0,
+        "tools": [],
+        "missing_tools": [],
+        "unmodeled_access": [
+          "tray",
+          "bridge"
+        ],
+        "tool_changes": 0,
+        "approach_changes": 0,
+        "review": {}
+      },
+      "repairs": [
+        {
+          "target": "module",
+          "removal_order": [
+            "module"
+          ],
+          "blockers": {},
+          "extra_parts": 0,
+          "reassembly_order": [
+            "module"
+          ],
+          "review": null
+        }
+      ],
+      "suggestions": [],
+      "excluded": false,
+      "effort": 3.0
+    }
+  },
+  "repair_weight": 1.0,
+  "physical_validation": false,
+  "offsets_m": {
+    "baseline": [
+      0,
+      0,
+      0
+    ],
+    "mount_0": [
+      0.032,
+      0.0,
+      0.0
+    ],
+    "mount_1": [
+      0.05,
+      0.0,
+      0.0
+    ]
+  },
+  "members": [
+    "bridge"
+  ],
+  "external_check": false,
+  "proposed_scene": {
+    "name": "Service bay layout study",
+    "length_unit": "m",
+    "repair_targets": [
+      "module"
+    ],
+    "objects": [
+      {
+        "object_id": "tray",
+        "display": [
+          {
+            "primitive": "box",
+            "center_m": [
+              0,
+              0,
+              -0.003
+            ],
+            "size_m": [
+              0.16,
+              0.1,
+              0.006
+            ]
+          }
+        ],
+        "motion": {
+          "kind": "place",
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "object_id": "module",
+        "requires": [
+          "tray"
+        ],
+        "display": [
+          {
+            "primitive": "box",
+            "center_m": [
+              0,
+              0,
+              0.01
+            ],
+            "size_m": [
+              0.04,
+              0.04,
+              0.02
+            ]
+          }
+        ],
+        "motion": {
+          "kind": "insert",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "travel_m": 0.04,
+          "access": {
+            "start_m": [
+              0,
+              0,
+              0.02
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "radius_m": 0.025,
+            "reach_m": 0.08
+          }
+        }
+      },
+      {
+        "object_id": "bridge",
+        "requires": [
+          "tray"
+        ],
+        "display": [
+          {
+            "primitive": "box",
+            "center_m": [
+              0.05,
+              0.0,
+              0.035
+            ],
+            "size_m": [
+              0.02,
+              0.09,
+              0.006
+            ]
+          },
+          {
+            "primitive": "box",
+            "center_m": [
+              0.05,
+              0.04,
+              0.016
+            ],
+            "size_m": [
+              0.02,
+              0.01,
+              0.032
+            ]
+          },
+          {
+            "primitive": "box",
+            "center_m": [
+              0.05,
+              -0.04,
+              0.016
+            ],
+            "size_m": [
+              0.02,
+              0.01,
+              0.032
+            ]
+          }
+        ],
+        "motion": {
+          "kind": "place",
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    ]
+  }
+}
