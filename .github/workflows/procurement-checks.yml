@@ -23,6 +23,6 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -e '.[dev,simulation]'
+      - run: python -m pip install -e '.[dev,simulation,nano,cad,agent]'
       - run: python -m pytest -q tests/unit/test_price_index.py tests/unit/test_procurement_handoff.py
       - run: python -m physical_agent.hardware.procurement_cli --help
