@@ -541,7 +541,7 @@ def shopping_list(assembly: Any) -> dict[str, Any]:
     ]
     order.extend(_fastener_order_lines(assembly))
     _stamp_supply_status(assembly, order)
-    result = {
+    return {
         "order": order,
         "fabricate": [
             {
@@ -573,14 +573,12 @@ def shopping_list(assembly: Any) -> dict[str, Any]:
             "no prices, availability, lead times, or vendor links are asserted"
         ),
     }
-    from .procurement import procurement_handoff
-
-    result["procurement"] = procurement_handoff(result, getattr(assembly, "name", "") or assembly.id)
-    return result
 
 
 def shopping_list_markdown(assembly: Any) -> str:
     """Human-readable shopping list: what to type into McMaster / MISUMI / etc."""
+
+    from .procurement import procurement_handoff
 
     result = shopping_list(assembly)
     name = getattr(assembly, "name", "") or getattr(assembly, "id", "design")
@@ -641,7 +639,7 @@ def shopping_list_markdown(assembly: Any) -> str:
         "Copy the prompt below into ChatGPT, Grok/Grokbot or another browsing agent. "
         "The external agent must verify offers and obtain explicit approval before checkout.",
         "",
-        result["procurement"]["prompt"],
+        procurement_handoff(result, name)["prompt"],
         "",
     ]
     return "\n".join(lines)
