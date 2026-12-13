@@ -46,3 +46,19 @@ def test_public_snapshot_refuses_private_destination_or_url(overrides):
 def test_catalog_is_opt_in_and_fail_closed(tmp_path):
     assert "No public price catalog configured" in price_panel(None)
     assert "unavailable" in price_panel(tmp_path / "absent.json")
+
+
+def test_standalone_catalog_only_renders_projected_offers(tmp_path):
+    import runpy
+    from pathlib import Path
+
+    render = runpy.run_path(str(Path(__file__).parents[2] / "scripts/public-shopping.py"))["render"]
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(make_snapshot([sample()])))
+    page = render(path)
+    assert "private-bom" not in page and "private operator" not in page
+    assert "&lt;script&gt;" in page and "View retailer" in page
+    assert "action='/shopping'" not in page
+    path.write_text(json.dumps(make_snapshot([])))
+    with pytest.raises(ValueError):
+        render(path)
