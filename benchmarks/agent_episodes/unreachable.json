@@ -1,0 +1,829 @@
+{
+  "block_position_jitter_m": 0.0,
+  "calls": [
+    {
+      "arguments": {},
+      "error": null,
+      "index": 0,
+      "observation_sha256": "837c460447f23f746cd9f633b89d2cdfc892fa5138dfa3ca73e4c12fe3e6b196",
+      "ok": true,
+      "tool": "describe"
+    },
+    {
+      "arguments": {},
+      "error": null,
+      "index": 1,
+      "observation_sha256": "837c460447f23f746cd9f633b89d2cdfc892fa5138dfa3ca73e4c12fe3e6b196",
+      "ok": true,
+      "tool": "observe"
+    },
+    {
+      "arguments": {
+        "plan": [
+          {
+            "approach_opening_m": null,
+            "body": "block",
+            "expected_position_m": [
+              0.14,
+              0.1,
+              0.014997847743878925
+            ],
+            "failure_modes": [
+              "object_not_at_expected_pose",
+              "object_outside_workspace",
+              "grasp_blocked_by_collision",
+              "grasp_failed_object_not_lifted"
+            ],
+            "kind": "grasp_block",
+            "lift_height_m": 0.03,
+            "operation_id": "grasp_block",
+            "position_tolerance_m": 0.01,
+            "recovery_options": [
+              "re_observe_and_regrasp_at_measured_pose",
+              "clear_the_obstruction_then_retry",
+              "approach_from_a_different_offset"
+            ],
+            "squeeze_m": 0.006
+          },
+          {
+            "body": "block",
+            "failure_modes": [
+              "object_not_held",
+              "target_outside_workspace",
+              "transit_path_blocked",
+              "object_not_released"
+            ],
+            "kind": "place_block",
+            "operation_id": "place_block",
+            "recovery_options": [
+              "regrasp_then_retry_placement",
+              "choose_a_reachable_release_pose",
+              "raise_transit_height_above_the_obstruction"
+            ],
+            "release_clearance_m": 0.004,
+            "target_xy_m": [
+              0.34,
+              -0.3
+            ],
+            "transit_z_m": null
+          }
+        ]
+      },
+      "error": null,
+      "index": 2,
+      "observation_sha256": "837c460447f23f746cd9f633b89d2cdfc892fa5138dfa3ca73e4c12fe3e6b196",
+      "ok": false,
+      "tool": "execute"
+    },
+    {
+      "arguments": {},
+      "error": null,
+      "index": 3,
+      "observation_sha256": "837c460447f23f746cd9f633b89d2cdfc892fa5138dfa3ca73e4c12fe3e6b196",
+      "ok": false,
+      "tool": "judge"
+    }
+  ],
+  "final_status": "incomplete",
+  "fixture": "unreachable",
+  "objective_id": "move_block_into_container_v1",
+  "recorded_by": "scripted",
+  "scene_parameters_sha256": "5dcb779cd13284d0ed26caa81b1d3a12dfd4ae9ab61059103d08576dd95e3309",
+  "schema_version": "1.0",
+  "seed": 3,
+  "session_id": "agent-8e80dd71ef5ad288",
+  "traces": [
+    {
+      "backend": {
+        "adapter": "mujoco_blockmove_v1",
+        "backend": "mujoco",
+        "backend_version": "3.10.0",
+        "body_count": 9,
+        "degrees_of_freedom": 11,
+        "geom_count": 14,
+        "mjcf_sha256": "6d28b0717047a5a7cbddb48becf6233711ee20aa09109c95f48620bbddee6d8f",
+        "scene_parameters_sha256": "5dcb779cd13284d0ed26caa81b1d3a12dfd4ae9ab61059103d08576dd95e3309",
+        "timestep_s": 0.002
+      },
+      "failure_code": "plan_rejected_preflight",
+      "final_observation": {
+        "bodies": {
+          "block": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "block",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              3.274518312990104e-16
+            ],
+            "pose": {
+              "position_m": [
+                0.14,
+                0.1,
+                0.014997847743878925
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "column": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "column",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.14,
+                0.1,
+                0.126
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "container": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "container",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.34,
+                -0.3,
+                0.0
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "table": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "table",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.25,
+                0.0,
+                -0.02
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "contacts": [
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          }
+        ],
+        "gripper": {
+          "left_pad_contact": false,
+          "opening_m": 0.05,
+          "right_pad_contact": false
+        },
+        "joint_positions_m": {
+          "finger_left_slide": 0.025,
+          "finger_right_slide": 0.025,
+          "slide_x": 0.14,
+          "slide_y": 0.1,
+          "slide_z": 0.126
+        },
+        "schema_version": "1.0",
+        "sim_time_s": 0.8000000000000006,
+        "step_count": 400,
+        "tcp_position_m": [
+          0.14,
+          0.1,
+          0.126
+        ]
+      },
+      "initial_observation": {
+        "bodies": {
+          "block": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "block",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              3.274518312990104e-16
+            ],
+            "pose": {
+              "position_m": [
+                0.14,
+                0.1,
+                0.014997847743878925
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "column": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "column",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.14,
+                0.1,
+                0.126
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "container": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "container",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.34,
+                -0.3,
+                0.0
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "table": {
+            "angular_velocity_rad_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "table",
+            "linear_velocity_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pose": {
+              "position_m": [
+                0.25,
+                0.0,
+                -0.02
+              ],
+              "quaternion_wxyz": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "contacts": [
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          },
+          {
+            "geom_a": "table_top",
+            "geom_b": "block_geom",
+            "normal_force_n": 0.12262500000000003
+          }
+        ],
+        "gripper": {
+          "left_pad_contact": false,
+          "opening_m": 0.05,
+          "right_pad_contact": false
+        },
+        "joint_positions_m": {
+          "finger_left_slide": 0.025,
+          "finger_right_slide": 0.025,
+          "slide_x": 0.14,
+          "slide_y": 0.1,
+          "slide_z": 0.126
+        },
+        "schema_version": "1.0",
+        "sim_time_s": 0.8000000000000006,
+        "step_count": 400,
+        "tcp_position_m": [
+          0.14,
+          0.1,
+          0.126
+        ]
+      },
+      "objective_id": "move_block_into_container_v1",
+      "operations": [
+        {
+          "actuated": false,
+          "check_results": [],
+          "failure_code": "plan_rejected_preflight",
+          "failure_detail": "plan rejected before actuation; unsatisfiable static preconditions: release_pose_inside_workspace",
+          "failure_evidence": [
+            {
+              "detail": "the release pose must be reachable",
+              "expected": {
+                "x": {
+                  "high": 0.45,
+                  "low": 0.05
+                },
+                "y": {
+                  "high": 0.18,
+                  "low": -0.18
+                },
+                "z": {
+                  "high": 0.32,
+                  "low": 0.02
+                }
+              },
+              "measured": {
+                "release_tcp_m": [
+                  0.34,
+                  -0.3,
+                  0.054
+                ]
+              },
+              "name": "release_pose_inside_workspace",
+              "passed": false
+            }
+          ],
+          "index": 1,
+          "kind": "place_block",
+          "observation_after": null,
+          "observation_before": {
+            "bodies": {
+              "block": {
+                "angular_velocity_rad_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "body": "block",
+                "linear_velocity_m_s": [
+                  0.0,
+                  0.0,
+                  3.274518312990104e-16
+                ],
+                "pose": {
+                  "position_m": [
+                    0.14,
+                    0.1,
+                    0.014997847743878925
+                  ],
+                  "quaternion_wxyz": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "column": {
+                "angular_velocity_rad_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "body": "column",
+                "linear_velocity_m_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "pose": {
+                  "position_m": [
+                    0.14,
+                    0.1,
+                    0.126
+                  ],
+                  "quaternion_wxyz": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "container": {
+                "angular_velocity_rad_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "body": "container",
+                "linear_velocity_m_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "pose": {
+                  "position_m": [
+                    0.34,
+                    -0.3,
+                    0.0
+                  ],
+                  "quaternion_wxyz": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "table": {
+                "angular_velocity_rad_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "body": "table",
+                "linear_velocity_m_s": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "pose": {
+                  "position_m": [
+                    0.25,
+                    0.0,
+                    -0.02
+                  ],
+                  "quaternion_wxyz": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              }
+            },
+            "contacts": [
+              {
+                "geom_a": "table_top",
+                "geom_b": "block_geom",
+                "normal_force_n": 0.12262500000000003
+              },
+              {
+                "geom_a": "table_top",
+                "geom_b": "block_geom",
+                "normal_force_n": 0.12262500000000003
+              },
+              {
+                "geom_a": "table_top",
+                "geom_b": "block_geom",
+                "normal_force_n": 0.12262500000000003
+              },
+              {
+                "geom_a": "table_top",
+                "geom_b": "block_geom",
+                "normal_force_n": 0.12262500000000003
+              }
+            ],
+            "gripper": {
+              "left_pad_contact": false,
+              "opening_m": 0.05,
+              "right_pad_contact": false
+            },
+            "joint_positions_m": {
+              "finger_left_slide": 0.025,
+              "finger_right_slide": 0.025,
+              "slide_x": 0.14,
+              "slide_y": 0.1,
+              "slide_z": 0.126
+            },
+            "schema_version": "1.0",
+            "sim_time_s": 0.8000000000000006,
+            "step_count": 400,
+            "tcp_position_m": [
+              0.14,
+              0.1,
+              0.126
+            ]
+          },
+          "operation_id": "place_block",
+          "parameters": {
+            "body": "block",
+            "failure_modes": [
+              "object_not_held",
+              "target_outside_workspace",
+              "transit_path_blocked",
+              "object_not_released"
+            ],
+            "kind": "place_block",
+            "operation_id": "place_block",
+            "recovery_options": [
+              "regrasp_then_retry_placement",
+              "choose_a_reachable_release_pose",
+              "raise_transit_height_above_the_obstruction"
+            ],
+            "release_clearance_m": 0.004,
+            "target_xy_m": [
+              0.34,
+              -0.3
+            ],
+            "transit_z_m": null
+          },
+          "precondition_results": [
+            {
+              "detail": "the release pose must be reachable",
+              "expected": {
+                "x": {
+                  "high": 0.45,
+                  "low": 0.05
+                },
+                "y": {
+                  "high": 0.18,
+                  "low": -0.18
+                },
+                "z": {
+                  "high": 0.32,
+                  "low": 0.02
+                }
+              },
+              "measured": {
+                "release_tcp_m": [
+                  0.34,
+                  -0.3,
+                  0.054
+                ]
+              },
+              "name": "release_pose_inside_workspace",
+              "passed": false
+            }
+          ],
+          "status": "fail"
+        }
+      ],
+      "plan": [
+        {
+          "approach_opening_m": null,
+          "body": "block",
+          "expected_position_m": [
+            0.14,
+            0.1,
+            0.014997847743878925
+          ],
+          "failure_modes": [
+            "object_not_at_expected_pose",
+            "object_outside_workspace",
+            "grasp_blocked_by_collision",
+            "grasp_failed_object_not_lifted"
+          ],
+          "kind": "grasp_block",
+          "lift_height_m": 0.03,
+          "operation_id": "grasp_block",
+          "position_tolerance_m": 0.01,
+          "recovery_options": [
+            "re_observe_and_regrasp_at_measured_pose",
+            "clear_the_obstruction_then_retry",
+            "approach_from_a_different_offset"
+          ],
+          "squeeze_m": 0.006
+        },
+        {
+          "body": "block",
+          "failure_modes": [
+            "object_not_held",
+            "target_outside_workspace",
+            "transit_path_blocked",
+            "object_not_released"
+          ],
+          "kind": "place_block",
+          "operation_id": "place_block",
+          "recovery_options": [
+            "regrasp_then_retry_placement",
+            "choose_a_reachable_release_pose",
+            "raise_transit_height_above_the_obstruction"
+          ],
+          "release_clearance_m": 0.004,
+          "target_xy_m": [
+            0.34,
+            -0.3
+          ],
+          "transit_z_m": null
+        }
+      ],
+      "resumed": true,
+      "scene_manifest": {
+        "container_interior_bounds_m": {
+          "x": {
+            "high": 0.39,
+            "low": 0.29000000000000004
+          },
+          "y": {
+            "high": -0.25,
+            "low": -0.35
+          },
+          "z": {
+            "high": 0.055,
+            "low": 0.005
+          }
+        },
+        "frame": "table_top_z0",
+        "length_unit": "m",
+        "mass_unit": "kg",
+        "mjcf_sha256": "ee0705b9f297d4d59633e5509572a31296dddbf946c56a19792133e357802c71",
+        "parameters_sha256": "5dcb779cd13284d0ed26caa81b1d3a12dfd4ae9ab61059103d08576dd95e3309",
+        "scene_id": "franklin_blockmove_v1",
+        "schema_version": "1.0",
+        "workspace_m": {
+          "x": {
+            "high": 0.45,
+            "low": 0.05
+          },
+          "y": {
+            "high": 0.18,
+            "low": -0.18
+          },
+          "z": {
+            "high": 0.32,
+            "low": 0.02
+          }
+        }
+      },
+      "schema_version": "1.0",
+      "seed": 3,
+      "status": "failure",
+      "success_report": {
+        "checks": [
+          {
+            "detail": "block centre x within container interior",
+            "expected": {
+              "high": 0.39,
+              "low": 0.29000000000000004
+            },
+            "measured": 0.14,
+            "name": "block_inside_container_x",
+            "passed": false
+          },
+          {
+            "detail": "block centre y within container interior",
+            "expected": {
+              "high": -0.25,
+              "low": -0.35
+            },
+            "measured": 0.1,
+            "name": "block_inside_container_y",
+            "passed": false
+          },
+          {
+            "detail": "block centre z within container interior",
+            "expected": {
+              "high": 0.055,
+              "low": 0.005
+            },
+            "measured": 0.014997847743878925,
+            "name": "block_inside_container_z",
+            "passed": true
+          },
+          {
+            "detail": "block has settled",
+            "expected": {
+              "angular_rad_s": 0.2,
+              "linear_m_s": 0.01
+            },
+            "measured": {
+              "angular_rad_s": 0.0,
+              "linear_m_s": 3.274518312990104e-16
+            },
+            "name": "block_at_rest",
+            "passed": true
+          },
+          {
+            "detail": "gripper is no longer holding the block",
+            "expected": {
+              "grasped": false
+            },
+            "measured": {
+              "grasped": false
+            },
+            "name": "block_released",
+            "passed": true
+          }
+        ],
+        "evaluated_at_sim_time_s": 0.8000000000000006,
+        "evidence": {
+          "block_position_m": [
+            0.14,
+            0.1,
+            0.014997847743878925
+          ],
+          "container_interior_bounds_m": {
+            "x": {
+              "high": 0.39,
+              "low": 0.29000000000000004
+            },
+            "y": {
+              "high": -0.25,
+              "low": -0.35
+            },
+            "z": {
+              "high": 0.055,
+              "low": 0.005
+            }
+          },
+          "target_body": "block",
+          "units": "SI"
+        },
+        "objective_id": "move_block_into_container_v1",
+        "passed": false
+      },
+      "trace_id": "trace-e17c7792f6a78467"
+    }
+  ],
+  "transcript_sha256": "c3a0b4e5705bfa665865d00b37c0f146fe3680d54e1e5fa8e9e9abf0c775ed94"
+}

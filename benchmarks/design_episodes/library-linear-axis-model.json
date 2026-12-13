@@ -1,0 +1,41 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "name": "axis",
+        "rail_series": "MGN12",
+        "travel_m": 0.3,
+        "wired": false
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 10,
+      "scene_sha256": "389cb2e01cf1f68c757a250f275c73a9c04d37f681e1cf274e7a0bdc7cc88257",
+      "tool": "add_linear_axis"
+    },
+    {
+      "arguments": {
+        "document_id": "library_linear_axis"
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 10,
+      "scene_sha256": "389cb2e01cf1f68c757a250f275c73a9c04d37f681e1cf274e7a0bdc7cc88257",
+      "tool": "save_design"
+    }
+  ],
+  "document_id": "library_linear_axis",
+  "final_design_sha256": "",
+  "final_scene_sha256": "389cb2e01cf1f68c757a250f275c73a9c04d37f681e1cf274e7a0bdc7cc88257",
+  "initial_design_sha256": "",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-892d286955ef",
+  "source_path": null
+}

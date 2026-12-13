@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "goal_id": "planar_arm_reach_demo_v1",
+  "kind": "planar_2dof_arm",
+  "seed": 43001,
+  "description": "Design a planar 2-DOF arm that can reach a bench target. Initial links are intentionally short so the design loop must revise.",
+  "target_m": [0.28, 0.05, 0.05],
+  "base_m": [0.0, 0.0, 0.05],
+  "joint_limit_deg": 150,
+  "max_link_length_m": 0.22,
+  "min_link_length_m": 0.05,
+  "max_revisions": 6,
+  "initial_link_lengths_m": [0.08, 0.08]
+}

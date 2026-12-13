@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "printer_axis_repaired_tightening_scene",
+  "seed": 42020,
+  "frame": "bench_world",
+  "stage": "before_install_safety_cover_after_rail_alignment",
+  "scene_objects": [
+    {
+      "id": "frame_extrusion_hfs5_2020_400",
+      "kind": "structural_extrusion",
+      "geometry": {"bounding_box_m": [0.4, 0.02, 0.02]},
+      "pose": {"position_m": [0.2, 0.0, 0.01]}
+    },
+    {
+      "id": "linear_rail_hiwin_mgnr12_400",
+      "kind": "linear_guide_rail",
+      "geometry": {"bounding_box_m": [0.4, 0.012, 0.008]},
+      "pose": {"position_m": [0.225, 0.0, 0.024]}
+    }
+  ],
+  "accessibility_query": {
+    "query_id": "rear_rail_fastener_driver_access",
+    "target_m": [0.38, 0.0, 0.028],
+    "approach_direction": [0.0, 0.0, 1.0],
+    "approach_distance_m": 0.1,
+    "tool_radius_m": 0.003,
+    "ignored_object_ids": [
+      "frame_extrusion_hfs5_2020_400",
+      "linear_rail_hiwin_mgnr12_400"
+    ]
+  },
+  "expected_result": {
+    "accessible": true,
+    "blocked_by": [],
+    "repair_code": "reorder_cover_after_rail_tightening"
+  }
+}

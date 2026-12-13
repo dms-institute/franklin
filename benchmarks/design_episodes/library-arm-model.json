@@ -1,0 +1,230 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "builder": "tslot_extrusion",
+        "instance_id": "column",
+        "parameters": {
+          "length_m": 0.35,
+          "profile": "2020"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.175
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "873e9ea44903ee45e16057400cf96388eccd132ad37701bbe8ceddddbb8479cb",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "designation": "6001-2RS",
+        "housing_offset_m": 0.03,
+        "intent": "slide",
+        "limits": [
+          -1.5,
+          1.5
+        ],
+        "name": "shoulder",
+        "parent": "column",
+        "parent_port": "slot_yp",
+        "roll_deg": 0.0
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 7,
+      "scene_sha256": "78df5694d27c5341dceb3c673ae420ab9e4544ac111a516c486782289203a5bc",
+      "tool": "add_revolute_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "upper",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.18,
+          "thickness_m": 0.01,
+          "width_m": 0.034
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 8,
+      "scene_sha256": "b37480502599e5bfce89e39ee2ec5347627ab6d49d4712429e7e7705dec9d072",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "upper",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "shoulder"
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 9,
+      "scene_sha256": "b37480502599e5bfce89e39ee2ec5347627ab6d49d4712429e7e7705dec9d072",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "designation": "625-2RS",
+        "housing_offset_m": 0.0,
+        "intent": "flush",
+        "limits": [
+          -2.0,
+          2.0
+        ],
+        "name": "elbow",
+        "parent": "upper",
+        "parent_port": "face_b",
+        "roll_deg": 0.0
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 15,
+      "scene_sha256": "b2cccde72c89bbed19f17b560724251812c3e59da8722bfdb084ed4742bf0753",
+      "tool": "add_revolute_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "fore",
+        "parameters": {
+          "bore_m": 0.005,
+          "length_m": 0.14,
+          "thickness_m": 0.008,
+          "width_m": 0.028
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 16,
+      "scene_sha256": "7cb4c2d0ab455681c77bc06dbc1bc44dc3fe92db32667749f4a27cbe78401bf1",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "fore",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "elbow"
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 6,
+      "ok": true,
+      "revision": 19,
+      "scene_sha256": "511053e5de70167adc4df860a7689ed6449bc401498da52e7922f57f8203562c",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "frame": "NEMA17",
+        "name": null,
+        "parent": "column",
+        "parent_port": "slot_xn",
+        "profile": "2020",
+        "slide_m": [
+          -0.08,
+          0.0
+        ]
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 7,
+      "ok": true,
+      "revision": 23,
+      "scene_sha256": "b7ebdc9deb2ca8a56af67408267d809ade3074c98178c5ef2b6720444e2a8d24",
+      "tool": "add_motor_mount"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.9,
+        "joint": "shoulder_shaft_3",
+        "lead_m": 0.004,
+        "motor": "nema17_mount_motor",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 1.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 8,
+      "ok": true,
+      "revision": 23,
+      "scene_sha256": "b7ebdc9deb2ca8a56af67408267d809ade3074c98178c5ef2b6720444e2a8d24",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "document_id": "library_arm"
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 9,
+      "ok": true,
+      "revision": 23,
+      "scene_sha256": "b7ebdc9deb2ca8a56af67408267d809ade3074c98178c5ef2b6720444e2a8d24",
+      "tool": "save_design"
+    }
+  ],
+  "document_id": "library_arm",
+  "final_design_sha256": "6335cd2f9794f13b7c03da33afc2f6c5afa94d44622fe66ddd33e68e05f3815d",
+  "final_scene_sha256": "b7ebdc9deb2ca8a56af67408267d809ade3074c98178c5ef2b6720444e2a8d24",
+  "initial_design_sha256": "",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "scene_rerecord_reason": "collision.py: the DXF-bulge arc centre was mirrored, so every fillet bowed outward and rasterised a collision proxy larger than the part (a 256x36 mm machined_link became 292x73 mm). Correcting the sign shrinks the proxy onto the B-rep; these scene hashes are the corrected geometry.",
+  "schema_version": "1.0",
+  "session_id": "design-79d977692cdd",
+  "source_path": null
+}

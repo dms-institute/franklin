@@ -1,0 +1,4978 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "specification": {
+          "description": "Current-ceiling agent morphology: 46-link / 45-DoF free-standing envelope with estimated full-coverage actuation and morphology contract. Not fabricable; not locomotion-qualified; parametric envelopes only.",
+          "free_standing": true,
+          "id": "limit_humanoid_envelope",
+          "joints": [
+            {
+              "child": "torso",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_torso",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_torso",
+              "pose": 0.0
+            },
+            {
+              "child": "neck",
+              "child_site": "from_torso",
+              "id": "j_torso_neck",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_neck",
+              "pose": 0.0
+            },
+            {
+              "child": "head",
+              "child_site": "from_neck",
+              "id": "j_neck_head",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "neck",
+              "parent_site": "to_head",
+              "pose": 0.0
+            },
+            {
+              "child": "left_thigh",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_left_thigh",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_left_thigh",
+              "pose": 0.0
+            },
+            {
+              "child": "left_shin",
+              "child_site": "from_left_thigh",
+              "id": "j_left_thigh_left_shin",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_thigh",
+              "parent_site": "to_left_shin",
+              "pose": 0.0
+            },
+            {
+              "child": "left_foot",
+              "child_site": "from_left_shin",
+              "id": "j_left_shin_left_foot",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_shin",
+              "parent_site": "to_left_foot",
+              "pose": 0.0
+            },
+            {
+              "child": "left_upper_arm",
+              "child_site": "from_torso",
+              "id": "j_torso_left_upper_arm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_left_upper_arm",
+              "pose": 0.0
+            },
+            {
+              "child": "left_forearm",
+              "child_site": "from_left_upper_arm",
+              "id": "j_left_upper_arm_left_forearm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_upper_arm",
+              "parent_site": "to_left_forearm",
+              "pose": 0.0
+            },
+            {
+              "child": "left_palm",
+              "child_site": "from_left_forearm",
+              "id": "j_left_forearm_left_palm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_forearm",
+              "parent_site": "to_left_palm",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_0_0",
+              "child_site": "from_left_palm",
+              "id": "j_left_palm_left_digit_0_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_palm",
+              "parent_site": "to_left_digit_0_0",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_0_1",
+              "child_site": "from_left_digit_0_0",
+              "id": "j_left_digit_0_0_left_digit_0_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_0_0",
+              "parent_site": "to_left_digit_0_1",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_0_2",
+              "child_site": "from_left_digit_0_1",
+              "id": "j_left_digit_0_1_left_digit_0_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_0_1",
+              "parent_site": "to_left_digit_0_2",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_1_0",
+              "child_site": "from_left_palm",
+              "id": "j_left_palm_left_digit_1_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_palm",
+              "parent_site": "to_left_digit_1_0",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_1_1",
+              "child_site": "from_left_digit_1_0",
+              "id": "j_left_digit_1_0_left_digit_1_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_1_0",
+              "parent_site": "to_left_digit_1_1",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_1_2",
+              "child_site": "from_left_digit_1_1",
+              "id": "j_left_digit_1_1_left_digit_1_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_1_1",
+              "parent_site": "to_left_digit_1_2",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_2_0",
+              "child_site": "from_left_palm",
+              "id": "j_left_palm_left_digit_2_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_palm",
+              "parent_site": "to_left_digit_2_0",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_2_1",
+              "child_site": "from_left_digit_2_0",
+              "id": "j_left_digit_2_0_left_digit_2_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_2_0",
+              "parent_site": "to_left_digit_2_1",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_2_2",
+              "child_site": "from_left_digit_2_1",
+              "id": "j_left_digit_2_1_left_digit_2_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_2_1",
+              "parent_site": "to_left_digit_2_2",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_3_0",
+              "child_site": "from_left_palm",
+              "id": "j_left_palm_left_digit_3_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_palm",
+              "parent_site": "to_left_digit_3_0",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_3_1",
+              "child_site": "from_left_digit_3_0",
+              "id": "j_left_digit_3_0_left_digit_3_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_3_0",
+              "parent_site": "to_left_digit_3_1",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_3_2",
+              "child_site": "from_left_digit_3_1",
+              "id": "j_left_digit_3_1_left_digit_3_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_3_1",
+              "parent_site": "to_left_digit_3_2",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_4_0",
+              "child_site": "from_left_palm",
+              "id": "j_left_palm_left_digit_4_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_palm",
+              "parent_site": "to_left_digit_4_0",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_4_1",
+              "child_site": "from_left_digit_4_0",
+              "id": "j_left_digit_4_0_left_digit_4_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_4_0",
+              "parent_site": "to_left_digit_4_1",
+              "pose": 0.0
+            },
+            {
+              "child": "left_digit_4_2",
+              "child_site": "from_left_digit_4_1",
+              "id": "j_left_digit_4_1_left_digit_4_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "left_digit_4_1",
+              "parent_site": "to_left_digit_4_2",
+              "pose": 0.0
+            },
+            {
+              "child": "right_thigh",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_right_thigh",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_right_thigh",
+              "pose": 0.0
+            },
+            {
+              "child": "right_shin",
+              "child_site": "from_right_thigh",
+              "id": "j_right_thigh_right_shin",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_thigh",
+              "parent_site": "to_right_shin",
+              "pose": 0.0
+            },
+            {
+              "child": "right_foot",
+              "child_site": "from_right_shin",
+              "id": "j_right_shin_right_foot",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_shin",
+              "parent_site": "to_right_foot",
+              "pose": 0.0
+            },
+            {
+              "child": "right_upper_arm",
+              "child_site": "from_torso",
+              "id": "j_torso_right_upper_arm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_right_upper_arm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_forearm",
+              "child_site": "from_right_upper_arm",
+              "id": "j_right_upper_arm_right_forearm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_upper_arm",
+              "parent_site": "to_right_forearm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_palm",
+              "child_site": "from_right_forearm",
+              "id": "j_right_forearm_right_palm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_forearm",
+              "parent_site": "to_right_palm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_0_0",
+              "child_site": "from_right_palm",
+              "id": "j_right_palm_right_digit_0_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_palm",
+              "parent_site": "to_right_digit_0_0",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_0_1",
+              "child_site": "from_right_digit_0_0",
+              "id": "j_right_digit_0_0_right_digit_0_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_0_0",
+              "parent_site": "to_right_digit_0_1",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_0_2",
+              "child_site": "from_right_digit_0_1",
+              "id": "j_right_digit_0_1_right_digit_0_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_0_1",
+              "parent_site": "to_right_digit_0_2",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_1_0",
+              "child_site": "from_right_palm",
+              "id": "j_right_palm_right_digit_1_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_palm",
+              "parent_site": "to_right_digit_1_0",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_1_1",
+              "child_site": "from_right_digit_1_0",
+              "id": "j_right_digit_1_0_right_digit_1_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_1_0",
+              "parent_site": "to_right_digit_1_1",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_1_2",
+              "child_site": "from_right_digit_1_1",
+              "id": "j_right_digit_1_1_right_digit_1_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_1_1",
+              "parent_site": "to_right_digit_1_2",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_2_0",
+              "child_site": "from_right_palm",
+              "id": "j_right_palm_right_digit_2_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_palm",
+              "parent_site": "to_right_digit_2_0",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_2_1",
+              "child_site": "from_right_digit_2_0",
+              "id": "j_right_digit_2_0_right_digit_2_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_2_0",
+              "parent_site": "to_right_digit_2_1",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_2_2",
+              "child_site": "from_right_digit_2_1",
+              "id": "j_right_digit_2_1_right_digit_2_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_2_1",
+              "parent_site": "to_right_digit_2_2",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_3_0",
+              "child_site": "from_right_palm",
+              "id": "j_right_palm_right_digit_3_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_palm",
+              "parent_site": "to_right_digit_3_0",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_3_1",
+              "child_site": "from_right_digit_3_0",
+              "id": "j_right_digit_3_0_right_digit_3_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_3_0",
+              "parent_site": "to_right_digit_3_1",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_3_2",
+              "child_site": "from_right_digit_3_1",
+              "id": "j_right_digit_3_1_right_digit_3_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_3_1",
+              "parent_site": "to_right_digit_3_2",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_4_0",
+              "child_site": "from_right_palm",
+              "id": "j_right_palm_right_digit_4_0",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_palm",
+              "parent_site": "to_right_digit_4_0",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_4_1",
+              "child_site": "from_right_digit_4_0",
+              "id": "j_right_digit_4_0_right_digit_4_1",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_4_0",
+              "parent_site": "to_right_digit_4_1",
+              "pose": 0.0
+            },
+            {
+              "child": "right_digit_4_2",
+              "child_site": "from_right_digit_4_1",
+              "id": "j_right_digit_4_1_right_digit_4_2",
+              "kind": "revolute",
+              "limits": [
+                -0.1,
+                1.6
+              ],
+              "parent": "right_digit_4_1",
+              "parent_site": "to_right_digit_4_2",
+              "pose": 0.0
+            }
+          ],
+          "links": [
+            {
+              "id": "pelvis",
+              "material": "6061-T6 aluminium",
+              "name": "Pelvis",
+              "sites": [
+                {
+                  "id": "to_torso",
+                  "position_m": [
+                    0,
+                    0,
+                    0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_thigh",
+                  "position_m": [
+                    0.09,
+                    0,
+                    -0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_thigh",
+                  "position_m": [
+                    -0.09,
+                    0,
+                    -0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.3,
+                    0.18,
+                    0.12
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "torso",
+              "material": "6061-T6 aluminium",
+              "name": "Torso",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.21
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_neck",
+                  "position_m": [
+                    0,
+                    0,
+                    0.21
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_upper_arm",
+                  "position_m": [
+                    0.15,
+                    0,
+                    0.14
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "id": "to_right_upper_arm",
+                  "position_m": [
+                    -0.15,
+                    0,
+                    0.14
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.3,
+                    0.16,
+                    0.42
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "neck",
+              "material": "6061-T6 aluminium",
+              "name": "Neck",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.05
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_head",
+                  "position_m": [
+                    0,
+                    0,
+                    0.05
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.09,
+                    0.1
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "head",
+              "material": "6061-T6 aluminium",
+              "name": "Head",
+              "sites": [
+                {
+                  "id": "from_neck",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.11
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.18,
+                    0.16,
+                    0.22
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_thigh",
+              "material": "6061-T6 aluminium",
+              "name": "Left Thigh",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_shin",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.1,
+                    0.11,
+                    0.4
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_shin",
+              "material": "6061-T6 aluminium",
+              "name": "Left Shin",
+              "sites": [
+                {
+                  "id": "from_left_thigh",
+                  "position_m": [
+                    0,
+                    0,
+                    0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_foot",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.1,
+                    0.39
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_foot",
+              "material": "6061-T6 aluminium",
+              "name": "Left Foot",
+              "sites": [
+                {
+                  "id": "from_left_shin",
+                  "position_m": [
+                    0,
+                    -0.08,
+                    0.035
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.11,
+                    0.25,
+                    0.07
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_upper_arm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Upper Arm",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    -0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_left_forearm",
+                  "position_m": [
+                    0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.31,
+                    0.085,
+                    0.085
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_forearm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Forearm",
+              "sites": [
+                {
+                  "id": "from_left_upper_arm",
+                  "position_m": [
+                    -0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_left_palm",
+                  "position_m": [
+                    0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.075,
+                    0.075
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_palm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Palm",
+              "sites": [
+                {
+                  "id": "from_left_forearm",
+                  "position_m": [
+                    -0.08,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_left_digit_0_0",
+                  "position_m": [
+                    0.03,
+                    -0.018,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_1_0",
+                  "position_m": [
+                    0.03,
+                    -0.009,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_2_0",
+                  "position_m": [
+                    0.03,
+                    0.0,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_3_0",
+                  "position_m": [
+                    0.03,
+                    0.008999999999999998,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_4_0",
+                  "position_m": [
+                    0.03,
+                    0.018,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.16,
+                    0.04,
+                    0.18
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_0_0",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 0 0",
+              "sites": [
+                {
+                  "id": "from_left_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_0_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_0_1",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 0 1",
+              "sites": [
+                {
+                  "id": "from_left_digit_0_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_0_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_0_2",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 0 2",
+              "sites": [
+                {
+                  "id": "from_left_digit_0_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_1_0",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 1 0",
+              "sites": [
+                {
+                  "id": "from_left_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_1_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_1_1",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 1 1",
+              "sites": [
+                {
+                  "id": "from_left_digit_1_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_1_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_1_2",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 1 2",
+              "sites": [
+                {
+                  "id": "from_left_digit_1_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_2_0",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 2 0",
+              "sites": [
+                {
+                  "id": "from_left_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_2_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_2_1",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 2 1",
+              "sites": [
+                {
+                  "id": "from_left_digit_2_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_2_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_2_2",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 2 2",
+              "sites": [
+                {
+                  "id": "from_left_digit_2_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_3_0",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 3 0",
+              "sites": [
+                {
+                  "id": "from_left_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_3_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_3_1",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 3 1",
+              "sites": [
+                {
+                  "id": "from_left_digit_3_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_3_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_3_2",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 3 2",
+              "sites": [
+                {
+                  "id": "from_left_digit_3_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_4_0",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 4 0",
+              "sites": [
+                {
+                  "id": "from_left_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_4_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_4_1",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 4 1",
+              "sites": [
+                {
+                  "id": "from_left_digit_4_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_left_digit_4_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_digit_4_2",
+              "material": "6061-T6 aluminium",
+              "name": "Left Digit 4 2",
+              "sites": [
+                {
+                  "id": "from_left_digit_4_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_thigh",
+              "material": "6061-T6 aluminium",
+              "name": "Right Thigh",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_shin",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.1,
+                    0.11,
+                    0.4
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_shin",
+              "material": "6061-T6 aluminium",
+              "name": "Right Shin",
+              "sites": [
+                {
+                  "id": "from_right_thigh",
+                  "position_m": [
+                    0,
+                    0,
+                    0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_foot",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.1,
+                    0.39
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_foot",
+              "material": "6061-T6 aluminium",
+              "name": "Right Foot",
+              "sites": [
+                {
+                  "id": "from_right_shin",
+                  "position_m": [
+                    0,
+                    -0.08,
+                    0.035
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.11,
+                    0.25,
+                    0.07
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_upper_arm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Upper Arm",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_right_forearm",
+                  "position_m": [
+                    -0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.31,
+                    0.085,
+                    0.085
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_forearm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Forearm",
+              "sites": [
+                {
+                  "id": "from_right_upper_arm",
+                  "position_m": [
+                    0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_right_palm",
+                  "position_m": [
+                    -0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.075,
+                    0.075
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_palm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Palm",
+              "sites": [
+                {
+                  "id": "from_right_forearm",
+                  "position_m": [
+                    0.08,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_right_digit_0_0",
+                  "position_m": [
+                    -0.03,
+                    -0.018,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_1_0",
+                  "position_m": [
+                    -0.03,
+                    -0.009,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_2_0",
+                  "position_m": [
+                    -0.03,
+                    0.0,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_3_0",
+                  "position_m": [
+                    -0.03,
+                    0.008999999999999998,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_4_0",
+                  "position_m": [
+                    -0.03,
+                    0.018,
+                    0.09
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.16,
+                    0.04,
+                    0.18
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_0_0",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 0 0",
+              "sites": [
+                {
+                  "id": "from_right_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_0_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_0_1",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 0 1",
+              "sites": [
+                {
+                  "id": "from_right_digit_0_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_0_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_0_2",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 0 2",
+              "sites": [
+                {
+                  "id": "from_right_digit_0_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_1_0",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 1 0",
+              "sites": [
+                {
+                  "id": "from_right_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_1_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_1_1",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 1 1",
+              "sites": [
+                {
+                  "id": "from_right_digit_1_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_1_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_1_2",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 1 2",
+              "sites": [
+                {
+                  "id": "from_right_digit_1_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_2_0",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 2 0",
+              "sites": [
+                {
+                  "id": "from_right_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_2_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_2_1",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 2 1",
+              "sites": [
+                {
+                  "id": "from_right_digit_2_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_2_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_2_2",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 2 2",
+              "sites": [
+                {
+                  "id": "from_right_digit_2_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_3_0",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 3 0",
+              "sites": [
+                {
+                  "id": "from_right_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_3_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_3_1",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 3 1",
+              "sites": [
+                {
+                  "id": "from_right_digit_3_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_3_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_3_2",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 3 2",
+              "sites": [
+                {
+                  "id": "from_right_digit_3_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_4_0",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 4 0",
+              "sites": [
+                {
+                  "id": "from_right_palm",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_4_1",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_4_1",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 4 1",
+              "sites": [
+                {
+                  "id": "from_right_digit_4_0",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_digit_4_2",
+                  "position_m": [
+                    0,
+                    0,
+                    0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_digit_4_2",
+              "material": "6061-T6 aluminium",
+              "name": "Right Digit 4 2",
+              "sites": [
+                {
+                  "id": "from_right_digit_4_1",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.0225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.025,
+                    0.018,
+                    0.045
+                  ]
+                }
+              ]
+            }
+          ],
+          "name": "Limit humanoid envelope",
+          "root_link": "pelvis",
+          "root_transform": {
+            "position_m": [
+              0.0,
+              0.0,
+              0.93
+            ],
+            "rotation_euler_xyz_rad": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "design_sha256": "0bd578627ca403cd82787038874a2a81cc6b6cf30ffd30b98eefd44914e41604",
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "compile_articulated_structure"
+    },
+    {
+      "arguments": {
+        "specification": {
+          "actuators": [
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_pelvis_torso",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_pelvis_torso",
+              "peak_torque_nm": 24.0,
+              "rated_torque_nm": 12.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_torso_neck",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_torso_neck",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_neck_head",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_neck_head",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_pelvis_left_thigh",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_pelvis_left_thigh",
+              "peak_torque_nm": 24.0,
+              "rated_torque_nm": 12.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_thigh_left_shin",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_thigh_left_shin",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_shin_left_foot",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_shin_left_foot",
+              "peak_torque_nm": 2.0,
+              "rated_torque_nm": 1.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_torso_left_upper_arm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_torso_left_upper_arm",
+              "peak_torque_nm": 24.0,
+              "rated_torque_nm": 12.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_upper_arm_left_forearm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_upper_arm_left_forearm",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_forearm_left_palm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_forearm_left_palm",
+              "peak_torque_nm": 2.0,
+              "rated_torque_nm": 1.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_palm_left_digit_0_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_palm_left_digit_0_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_0_0_left_digit_0_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_0_0_left_digit_0_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_0_1_left_digit_0_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_0_1_left_digit_0_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_palm_left_digit_1_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_palm_left_digit_1_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_1_0_left_digit_1_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_1_0_left_digit_1_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_1_1_left_digit_1_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_1_1_left_digit_1_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_palm_left_digit_2_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_palm_left_digit_2_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_2_0_left_digit_2_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_2_0_left_digit_2_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_2_1_left_digit_2_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_2_1_left_digit_2_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_palm_left_digit_3_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_palm_left_digit_3_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_3_0_left_digit_3_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_3_0_left_digit_3_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_3_1_left_digit_3_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_3_1_left_digit_3_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_palm_left_digit_4_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_palm_left_digit_4_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_4_0_left_digit_4_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_4_0_left_digit_4_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_left_digit_4_1_left_digit_4_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_left_digit_4_1_left_digit_4_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_pelvis_right_thigh",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_pelvis_right_thigh",
+              "peak_torque_nm": 24.0,
+              "rated_torque_nm": 12.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_thigh_right_shin",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_thigh_right_shin",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_shin_right_foot",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_shin_right_foot",
+              "peak_torque_nm": 2.0,
+              "rated_torque_nm": 1.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_torso_right_upper_arm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_torso_right_upper_arm",
+              "peak_torque_nm": 24.0,
+              "rated_torque_nm": 12.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_upper_arm_right_forearm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_upper_arm_right_forearm",
+              "peak_torque_nm": 8.0,
+              "rated_torque_nm": 4.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_forearm_right_palm",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_forearm_right_palm",
+              "peak_torque_nm": 2.0,
+              "rated_torque_nm": 1.0,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_palm_right_digit_0_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_palm_right_digit_0_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_0_0_right_digit_0_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_0_0_right_digit_0_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_0_1_right_digit_0_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_0_1_right_digit_0_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_palm_right_digit_1_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_palm_right_digit_1_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_1_0_right_digit_1_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_1_0_right_digit_1_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_1_1_right_digit_1_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_1_1_right_digit_1_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_palm_right_digit_2_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_palm_right_digit_2_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_2_0_right_digit_2_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_2_0_right_digit_2_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_2_1_right_digit_2_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_2_1_right_digit_2_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_palm_right_digit_3_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_palm_right_digit_3_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_3_0_right_digit_3_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_3_0_right_digit_3_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_3_1_right_digit_3_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_3_1_right_digit_3_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_palm_right_digit_4_0",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_palm_right_digit_4_0",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_4_0_right_digit_4_1",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_4_0_right_digit_4_1",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            },
+            {
+              "capability_status": "estimated",
+              "id": "motor_j_right_digit_4_1_right_digit_4_2",
+              "max_speed_rad_s": 40.0,
+              "name": "Estimated rotary source for j_right_digit_4_1_right_digit_4_2",
+              "peak_torque_nm": 0.3,
+              "rated_torque_nm": 0.15,
+              "rotor_inertia_kg_m2": 2e-05
+            }
+          ],
+          "bindings": [
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_pelvis_torso",
+              "duty_cycle": 0.5,
+              "id": "bind_j_pelvis_torso",
+              "joint": "j_pelvis_torso",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_pelvis_torso"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_torso_neck",
+              "duty_cycle": 0.5,
+              "id": "bind_j_torso_neck",
+              "joint": "j_torso_neck",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_torso_neck"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_neck_head",
+              "duty_cycle": 0.5,
+              "id": "bind_j_neck_head",
+              "joint": "j_neck_head",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_neck_head"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_pelvis_left_thigh",
+              "duty_cycle": 0.5,
+              "id": "bind_j_pelvis_left_thigh",
+              "joint": "j_pelvis_left_thigh",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_pelvis_left_thigh"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_thigh_left_shin",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_thigh_left_shin",
+              "joint": "j_left_thigh_left_shin",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_thigh_left_shin"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_shin_left_foot",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_shin_left_foot",
+              "joint": "j_left_shin_left_foot",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_shin_left_foot"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_torso_left_upper_arm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_torso_left_upper_arm",
+              "joint": "j_torso_left_upper_arm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_torso_left_upper_arm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_upper_arm_left_forearm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_upper_arm_left_forearm",
+              "joint": "j_left_upper_arm_left_forearm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_upper_arm_left_forearm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_forearm_left_palm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_forearm_left_palm",
+              "joint": "j_left_forearm_left_palm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_forearm_left_palm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_palm_left_digit_0_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_palm_left_digit_0_0",
+              "joint": "j_left_palm_left_digit_0_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_palm_left_digit_0_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_0_0_left_digit_0_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_0_0_left_digit_0_1",
+              "joint": "j_left_digit_0_0_left_digit_0_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_0_0_left_digit_0_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_0_1_left_digit_0_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_0_1_left_digit_0_2",
+              "joint": "j_left_digit_0_1_left_digit_0_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_0_1_left_digit_0_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_palm_left_digit_1_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_palm_left_digit_1_0",
+              "joint": "j_left_palm_left_digit_1_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_palm_left_digit_1_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_1_0_left_digit_1_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_1_0_left_digit_1_1",
+              "joint": "j_left_digit_1_0_left_digit_1_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_1_0_left_digit_1_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_1_1_left_digit_1_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_1_1_left_digit_1_2",
+              "joint": "j_left_digit_1_1_left_digit_1_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_1_1_left_digit_1_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_palm_left_digit_2_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_palm_left_digit_2_0",
+              "joint": "j_left_palm_left_digit_2_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_palm_left_digit_2_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_2_0_left_digit_2_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_2_0_left_digit_2_1",
+              "joint": "j_left_digit_2_0_left_digit_2_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_2_0_left_digit_2_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_2_1_left_digit_2_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_2_1_left_digit_2_2",
+              "joint": "j_left_digit_2_1_left_digit_2_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_2_1_left_digit_2_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_palm_left_digit_3_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_palm_left_digit_3_0",
+              "joint": "j_left_palm_left_digit_3_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_palm_left_digit_3_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_3_0_left_digit_3_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_3_0_left_digit_3_1",
+              "joint": "j_left_digit_3_0_left_digit_3_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_3_0_left_digit_3_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_3_1_left_digit_3_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_3_1_left_digit_3_2",
+              "joint": "j_left_digit_3_1_left_digit_3_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_3_1_left_digit_3_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_palm_left_digit_4_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_palm_left_digit_4_0",
+              "joint": "j_left_palm_left_digit_4_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_palm_left_digit_4_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_4_0_left_digit_4_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_4_0_left_digit_4_1",
+              "joint": "j_left_digit_4_0_left_digit_4_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_4_0_left_digit_4_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_left_digit_4_1_left_digit_4_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_left_digit_4_1_left_digit_4_2",
+              "joint": "j_left_digit_4_1_left_digit_4_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_left_digit_4_1_left_digit_4_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_pelvis_right_thigh",
+              "duty_cycle": 0.5,
+              "id": "bind_j_pelvis_right_thigh",
+              "joint": "j_pelvis_right_thigh",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_pelvis_right_thigh"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_thigh_right_shin",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_thigh_right_shin",
+              "joint": "j_right_thigh_right_shin",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_thigh_right_shin"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_shin_right_foot",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_shin_right_foot",
+              "joint": "j_right_shin_right_foot",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_shin_right_foot"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_torso_right_upper_arm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_torso_right_upper_arm",
+              "joint": "j_torso_right_upper_arm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_torso_right_upper_arm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_upper_arm_right_forearm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_upper_arm_right_forearm",
+              "joint": "j_right_upper_arm_right_forearm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_upper_arm_right_forearm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_forearm_right_palm",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_forearm_right_palm",
+              "joint": "j_right_forearm_right_palm",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_forearm_right_palm"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_palm_right_digit_0_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_palm_right_digit_0_0",
+              "joint": "j_right_palm_right_digit_0_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_palm_right_digit_0_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_0_0_right_digit_0_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_0_0_right_digit_0_1",
+              "joint": "j_right_digit_0_0_right_digit_0_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_0_0_right_digit_0_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_0_1_right_digit_0_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_0_1_right_digit_0_2",
+              "joint": "j_right_digit_0_1_right_digit_0_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_0_1_right_digit_0_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_palm_right_digit_1_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_palm_right_digit_1_0",
+              "joint": "j_right_palm_right_digit_1_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_palm_right_digit_1_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_1_0_right_digit_1_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_1_0_right_digit_1_1",
+              "joint": "j_right_digit_1_0_right_digit_1_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_1_0_right_digit_1_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_1_1_right_digit_1_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_1_1_right_digit_1_2",
+              "joint": "j_right_digit_1_1_right_digit_1_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_1_1_right_digit_1_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_palm_right_digit_2_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_palm_right_digit_2_0",
+              "joint": "j_right_palm_right_digit_2_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_palm_right_digit_2_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_2_0_right_digit_2_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_2_0_right_digit_2_1",
+              "joint": "j_right_digit_2_0_right_digit_2_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_2_0_right_digit_2_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_2_1_right_digit_2_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_2_1_right_digit_2_2",
+              "joint": "j_right_digit_2_1_right_digit_2_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_2_1_right_digit_2_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_palm_right_digit_3_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_palm_right_digit_3_0",
+              "joint": "j_right_palm_right_digit_3_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_palm_right_digit_3_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_3_0_right_digit_3_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_3_0_right_digit_3_1",
+              "joint": "j_right_digit_3_0_right_digit_3_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_3_0_right_digit_3_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_3_1_right_digit_3_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_3_1_right_digit_3_2",
+              "joint": "j_right_digit_3_1_right_digit_3_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_3_1_right_digit_3_2"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_palm_right_digit_4_0",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_palm_right_digit_4_0",
+              "joint": "j_right_palm_right_digit_4_0",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_palm_right_digit_4_0"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_4_0_right_digit_4_1",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_4_0_right_digit_4_1",
+              "joint": "j_right_digit_4_0_right_digit_4_1",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_4_0_right_digit_4_1"
+              ]
+            },
+            {
+              "acceleration": 2.0,
+              "actuator": "motor_j_right_digit_4_1_right_digit_4_2",
+              "duty_cycle": 0.5,
+              "id": "bind_j_right_digit_4_1_right_digit_4_2",
+              "joint": "j_right_digit_4_1_right_digit_4_2",
+              "position_gain": 200.0,
+              "stages": [
+                "ratio_j_right_digit_4_1_right_digit_4_2"
+              ]
+            }
+          ],
+          "coverage_required": true,
+          "id": "limit_humanoid_actuation",
+          "name": "Full-coverage estimated actuation",
+          "stages": [
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_pelvis_torso",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_torso_neck",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_neck_head",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_pelvis_left_thigh",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_thigh_left_shin",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_shin_left_foot",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_torso_left_upper_arm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_upper_arm_left_forearm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_forearm_left_palm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_palm_left_digit_0_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_0_0_left_digit_0_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_0_1_left_digit_0_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_palm_left_digit_1_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_1_0_left_digit_1_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_1_1_left_digit_1_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_palm_left_digit_2_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_2_0_left_digit_2_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_2_1_left_digit_2_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_palm_left_digit_3_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_3_0_left_digit_3_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_3_1_left_digit_3_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_palm_left_digit_4_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_4_0_left_digit_4_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_left_digit_4_1_left_digit_4_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_pelvis_right_thigh",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_thigh_right_shin",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_shin_right_foot",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_torso_right_upper_arm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_upper_arm_right_forearm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_forearm_right_palm",
+              "kind": "rotary_ratio",
+              "ratio": 50.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_palm_right_digit_0_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_0_0_right_digit_0_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_0_1_right_digit_0_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_palm_right_digit_1_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_1_0_right_digit_1_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_1_1_right_digit_1_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_palm_right_digit_2_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_2_0_right_digit_2_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_2_1_right_digit_2_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_palm_right_digit_3_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_3_0_right_digit_3_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_3_1_right_digit_3_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_palm_right_digit_4_0",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_4_0_right_digit_4_1",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            },
+            {
+              "capability_status": "estimated",
+              "efficiency": 0.85,
+              "id": "ratio_j_right_digit_4_1_right_digit_4_2",
+              "kind": "rotary_ratio",
+              "ratio": 10.0,
+              "technology": "agent_selected_reducer"
+            }
+          ]
+        }
+      },
+      "design_sha256": "2ec6ed99073dd86fea50ae3eb74833b93349293f653062e0e8290dd95eecf5aa",
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "compile_actuation_program"
+    },
+    {
+      "arguments": {
+        "contract": {
+          "dof_count_min": 40,
+          "envelope_max_m": 2.5,
+          "mass_max_kg": 200.0,
+          "require_floating_base_hold": true,
+          "zmp_margin_min_m": -0.05
+        }
+      },
+      "design_sha256": "3f66b6dd3f40e31044e4cf7198fe7b8cee66da392a5000a6fe62420baa3f04ce",
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "apply_morphology_contract"
+    },
+    {
+      "arguments": {
+        "fast": true
+      },
+      "design_sha256": "3f66b6dd3f40e31044e4cf7198fe7b8cee66da392a5000a6fe62420baa3f04ce",
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "check_requirements"
+    },
+    {
+      "arguments": {
+        "duration_s": 1.0,
+        "samples": 2500,
+        "targets": {}
+      },
+      "design_sha256": "f027e0b9e638d8ed72b0c5c2ee9991c392ccdd6960a49cdad86a02c97376945a",
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "hold_configuration"
+    },
+    {
+      "arguments": {},
+      "design_sha256": "9815eb070d019e99e5f9eaf70e93ace322a3f014626ac7523cc5c3cc4d380d18",
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "judge_free_base"
+    },
+    {
+      "arguments": {
+        "auto_stroke": false,
+        "commit": false,
+        "duration_s": 1.2,
+        "float_base": true,
+        "frame_rate": 10.0,
+        "profile": "smooth",
+        "sparse": true,
+        "targets": {
+          "left_digit_0_0": 0.4,
+          "left_forearm": 0.6,
+          "left_shin": -0.45,
+          "left_thigh": 0.35,
+          "left_upper_arm": 0.4
+        }
+      },
+      "design_sha256": "9815eb070d019e99e5f9eaf70e93ace322a3f014626ac7523cc5c3cc4d380d18",
+      "error": null,
+      "index": 6,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "simulate_design_motion"
+    },
+    {
+      "arguments": {
+        "phases": [
+          {
+            "duration_s": 0.4,
+            "id": "double_support_hold",
+            "support_links": [
+              "left_foot",
+              "right_foot"
+            ],
+            "targets": {}
+          },
+          {
+            "duration_s": 0.6,
+            "id": "slight_crouch",
+            "support_links": [
+              "left_foot",
+              "right_foot"
+            ],
+            "targets": {
+              "left_shin": -0.35,
+              "left_thigh": 0.25,
+              "right_shin": -0.35,
+              "right_thigh": 0.25
+            }
+          }
+        ],
+        "samples": 2500,
+        "tip_tilt_deg": 35.0
+      },
+      "design_sha256": null,
+      "error": "2 validation errors for ContactPhase\ntargets\n  Extra inputs are not permitted [type=extra_forbidden, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden\nsupport_links\n  Extra inputs are not permitted [type=extra_forbidden, input_value=['left_foot', 'right_foot'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+      "index": 7,
+      "ok": false,
+      "revision": null,
+      "scene_sha256": null,
+      "tool": "run_contact_schedule"
+    },
+    {
+      "arguments": {
+        "samples": 3
+      },
+      "design_sha256": "9815eb070d019e99e5f9eaf70e93ace322a3f014626ac7523cc5c3cc4d380d18",
+      "error": null,
+      "index": 8,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "check_motion"
+    },
+    {
+      "arguments": {
+        "contract": null,
+        "subsystem": ""
+      },
+      "design_sha256": null,
+      "error": "unexported_fabricate:pelvis; unexported_fabricate:torso; unexported_fabricate:neck; unexported_fabricate:head; unexported_fabricate:left_thigh; unexported_fabricate:left_shin; unexported_fabricate:left_foot; unexported_fabricate:left_upper_arm; unexported_fabricate:left_forearm; unexported_fabricate:left_palm; unexported_fabricate:left_digit_0_0; unexported_fabricate:left_digit_0_1; unexported_fabricate:left_digit_0_2; unexported_fabricate:left_digit_1_0; unexported_fabricate:left_digit_1_1; unexported_fabricate:left_digit_1_2; unexported_fabricate:left_digit_2_0; unexported_fabricate:left_digit_2_1; unexported_fabricate:left_digit_2_2; unexported_fabricate:left_digit_3_0; unexported_fabricate:left_digit_3_1; unexported_fabricate:left_digit_3_2; unexported_fabricate:left_digit_4_0; unexported_fabricate:left_digit_4_1; unexported_fabricate:left_digit_4_2; unexported_fabricate:right_thigh; unexported_fabricate:right_shin; unexported_fabricate:right_foot; unexported_fabricate:right_upper_arm; unexported_fabricate:right_forearm; unexported_fabricate:right_palm; unexported_fabricate:right_digit_0_0; unexported_fabricate:right_digit_0_1; unexported_fabricate:right_digit_0_2; unexported_fabricate:right_digit_1_0; unexported_fabricate:right_digit_1_1; unexported_fabricate:right_digit_1_2; unexported_fabricate:right_digit_2_0; unexported_fabricate:right_digit_2_1; unexported_fabricate:right_digit_2_2; unexported_fabricate:right_digit_3_0; unexported_fabricate:right_digit_3_1; unexported_fabricate:right_digit_3_2; unexported_fabricate:right_digit_4_0; unexported_fabricate:right_digit_4_1; unexported_fabricate:right_digit_4_2; continuous_torque_missing:torso; continuous_torque_missing:neck; continuous_torque_missing:head; continuous_torque_missing:left_thigh; continuous_torque_missing:left_shin; continuous_torque_missing:left_foot; continuous_torque_missing:left_upper_arm; continuous_torque_missing:left_forearm; continuous_torque_missing:left_palm; continuous_torque_missing:left_digit_0_0; continuous_torque_missing:left_digit_0_1; continuous_torque_missing:left_digit_0_2; continuous_torque_missing:left_digit_1_0; continuous_torque_missing:left_digit_1_1; continuous_torque_missing:left_digit_1_2; continuous_torque_missing:left_digit_2_0; continuous_torque_missing:left_digit_2_1; continuous_torque_missing:left_digit_2_2; continuous_torque_missing:left_digit_3_0; continuous_torque_missing:left_digit_3_1; continuous_torque_missing:left_digit_3_2; continuous_torque_missing:left_digit_4_0; continuous_torque_missing:left_digit_4_1; continuous_torque_missing:left_digit_4_2; continuous_torque_missing:right_thigh; continuous_torque_missing:right_shin; continuous_torque_missing:right_foot; continuous_torque_missing:right_upper_arm; continuous_torque_missing:right_forearm; continuous_torque_missing:right_palm; continuous_torque_missing:right_digit_0_0; continuous_torque_missing:right_digit_0_1; continuous_torque_missing:right_digit_0_2; continuous_torque_missing:right_digit_1_0; continuous_torque_missing:right_digit_1_1; continuous_torque_missing:right_digit_1_2; continuous_torque_missing:right_digit_2_0; continuous_torque_missing:right_digit_2_1; continuous_torque_missing:right_digit_2_2; continuous_torque_missing:right_digit_3_0; continuous_torque_missing:right_digit_3_1; continuous_torque_missing:right_digit_3_2; continuous_torque_missing:right_digit_4_0; continuous_torque_missing:right_digit_4_1; continuous_torque_missing:right_digit_4_2; fab_process_missing; unpackaged_movable_joint:torso; unpackaged_movable_joint:neck; unpackaged_movable_joint:head; unpackaged_movable_joint:left_thigh; unpackaged_movable_joint:left_shin; unpackaged_movable_joint:left_foot; unpackaged_movable_joint:left_upper_arm; unpackaged_movable_joint:left_forearm; unpackaged_movable_joint:left_palm; unpackaged_movable_joint:left_digit_0_0; unpackaged_movable_joint:left_digit_0_1; unpackaged_movable_joint:left_digit_0_2; unpackaged_movable_joint:left_digit_1_0; unpackaged_movable_joint:left_digit_1_1; unpackaged_movable_joint:left_digit_1_2; unpackaged_movable_joint:left_digit_2_0; unpackaged_movable_joint:left_digit_2_1; unpackaged_movable_joint:left_digit_2_2; unpackaged_movable_joint:left_digit_3_0; unpackaged_movable_joint:left_digit_3_1; unpackaged_movable_joint:left_digit_3_2; unpackaged_movable_joint:left_digit_4_0; unpackaged_movable_joint:left_digit_4_1; unpackaged_movable_joint:left_digit_4_2; unpackaged_movable_joint:right_thigh; unpackaged_movable_joint:right_shin; unpackaged_movable_joint:right_foot; unpackaged_movable_joint:right_upper_arm; unpackaged_movable_joint:right_forearm; unpackaged_movable_joint:right_palm; unpackaged_movable_joint:right_digit_0_0; unpackaged_movable_joint:right_digit_0_1; unpackaged_movable_joint:right_digit_0_2; unpackaged_movable_joint:right_digit_1_0; unpackaged_movable_joint:right_digit_1_1; unpackaged_movable_joint:right_digit_1_2; unpackaged_movable_joint:right_digit_2_0; unpackaged_movable_joint:right_digit_2_1; unpackaged_movable_joint:right_digit_2_2; unpackaged_movable_joint:right_digit_3_0; unpackaged_movable_joint:right_digit_3_1; unpackaged_movable_joint:right_digit_3_2; unpackaged_movable_joint:right_digit_4_0; unpackaged_movable_joint:right_digit_4_1; unpackaged_movable_joint:right_digit_4_2; analytic_scope_insufficient_for_articulated:structure",
+      "index": 9,
+      "ok": false,
+      "revision": null,
+      "scene_sha256": null,
+      "tool": "check_fabrication_readiness"
+    },
+    {
+      "arguments": {
+        "document_id": "limit_humanoid_envelope"
+      },
+      "design_sha256": "20453b67bd903efe825dd3c7d94041ea5a7f5dcd91ea163a6f1bbdc7f290ab5f",
+      "error": null,
+      "index": 10,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+      "tool": "save_design"
+    }
+  ],
+  "document_id": "limit_humanoid_envelope",
+  "final_design_sha256": "20453b67bd903efe825dd3c7d94041ea5a7f5dcd91ea163a6f1bbdc7f290ab5f",
+  "final_scene_sha256": "3508351f86275e144e51543db05b8126279ef80d37a10a0bbaa817f1817a7910",
+  "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-ed981f947903",
+  "source_path": null,
+  "transcript_sha256": "119101a815d58190d3b2498d3490a062b9fa3fcc933bdc25f5c8d97d39eee002"
+}

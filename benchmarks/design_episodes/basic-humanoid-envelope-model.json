@@ -1,0 +1,1480 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "specification": {
+          "description": "Agent-authored free-standing articulated envelope via public IR. Geometry/DoF only; no locomotion, balance, or fabricability claim.",
+          "free_standing": true,
+          "id": "basic_humanoid_envelope",
+          "joints": [
+            {
+              "child": "torso",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_torso",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_torso",
+              "pose": 0.0
+            },
+            {
+              "child": "neck",
+              "child_site": "from_torso",
+              "id": "j_torso_neck",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_neck",
+              "pose": 0.0
+            },
+            {
+              "child": "head",
+              "child_site": "from_neck",
+              "id": "j_neck_head",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "neck",
+              "parent_site": "to_head",
+              "pose": 0.0
+            },
+            {
+              "child": "left_thigh",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_left_thigh",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_left_thigh",
+              "pose": 0.0
+            },
+            {
+              "child": "left_shin",
+              "child_site": "from_left_thigh",
+              "id": "j_left_thigh_left_shin",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_thigh",
+              "parent_site": "to_left_shin",
+              "pose": 0.0
+            },
+            {
+              "child": "left_foot",
+              "child_site": "from_left_shin",
+              "id": "j_left_shin_left_foot",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_shin",
+              "parent_site": "to_left_foot",
+              "pose": 0.0
+            },
+            {
+              "child": "left_upper_arm",
+              "child_site": "from_torso",
+              "id": "j_torso_left_upper_arm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_left_upper_arm",
+              "pose": 0.0
+            },
+            {
+              "child": "left_forearm",
+              "child_site": "from_left_upper_arm",
+              "id": "j_left_upper_arm_left_forearm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_upper_arm",
+              "parent_site": "to_left_forearm",
+              "pose": 0.0
+            },
+            {
+              "child": "left_palm",
+              "child_site": "from_left_forearm",
+              "id": "j_left_forearm_left_palm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "left_forearm",
+              "parent_site": "to_left_palm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_thigh",
+              "child_site": "from_pelvis",
+              "id": "j_pelvis_right_thigh",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "pelvis",
+              "parent_site": "to_right_thigh",
+              "pose": 0.0
+            },
+            {
+              "child": "right_shin",
+              "child_site": "from_right_thigh",
+              "id": "j_right_thigh_right_shin",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_thigh",
+              "parent_site": "to_right_shin",
+              "pose": 0.0
+            },
+            {
+              "child": "right_foot",
+              "child_site": "from_right_shin",
+              "id": "j_right_shin_right_foot",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_shin",
+              "parent_site": "to_right_foot",
+              "pose": 0.0
+            },
+            {
+              "child": "right_upper_arm",
+              "child_site": "from_torso",
+              "id": "j_torso_right_upper_arm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "torso",
+              "parent_site": "to_right_upper_arm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_forearm",
+              "child_site": "from_right_upper_arm",
+              "id": "j_right_upper_arm_right_forearm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_upper_arm",
+              "parent_site": "to_right_forearm",
+              "pose": 0.0
+            },
+            {
+              "child": "right_palm",
+              "child_site": "from_right_forearm",
+              "id": "j_right_forearm_right_palm",
+              "kind": "revolute",
+              "limits": [
+                -1.25,
+                1.25
+              ],
+              "parent": "right_forearm",
+              "parent_site": "to_right_palm",
+              "pose": 0.0
+            }
+          ],
+          "links": [
+            {
+              "id": "pelvis",
+              "material": "6061-T6 aluminium",
+              "name": "Pelvis",
+              "sites": [
+                {
+                  "id": "to_torso",
+                  "position_m": [
+                    0,
+                    0,
+                    0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_thigh",
+                  "position_m": [
+                    0.09,
+                    0,
+                    -0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_right_thigh",
+                  "position_m": [
+                    -0.09,
+                    0,
+                    -0.06
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.3,
+                    0.18,
+                    0.12
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "torso",
+              "material": "6061-T6 aluminium",
+              "name": "Torso",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.21
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_neck",
+                  "position_m": [
+                    0,
+                    0,
+                    0.21
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_upper_arm",
+                  "position_m": [
+                    0.15,
+                    0,
+                    0.14
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "id": "to_right_upper_arm",
+                  "position_m": [
+                    -0.15,
+                    0,
+                    0.14
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.3,
+                    0.16,
+                    0.42
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "neck",
+              "material": "6061-T6 aluminium",
+              "name": "Neck",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.05
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                },
+                {
+                  "id": "to_head",
+                  "position_m": [
+                    0,
+                    0,
+                    0.05
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.09,
+                    0.1
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "head",
+              "material": "6061-T6 aluminium",
+              "name": "Head",
+              "sites": [
+                {
+                  "id": "from_neck",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.11
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.18,
+                    0.16,
+                    0.22
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_thigh",
+              "material": "6061-T6 aluminium",
+              "name": "Left Thigh",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_shin",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.1,
+                    0.11,
+                    0.4
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_shin",
+              "material": "6061-T6 aluminium",
+              "name": "Left Shin",
+              "sites": [
+                {
+                  "id": "from_left_thigh",
+                  "position_m": [
+                    0,
+                    0,
+                    0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_left_foot",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.1,
+                    0.39
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_foot",
+              "material": "6061-T6 aluminium",
+              "name": "Left Foot",
+              "sites": [
+                {
+                  "id": "from_left_shin",
+                  "position_m": [
+                    0,
+                    -0.08,
+                    0.035
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.11,
+                    0.25,
+                    0.07
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_upper_arm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Upper Arm",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    -0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_left_forearm",
+                  "position_m": [
+                    0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.31,
+                    0.085,
+                    0.085
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_forearm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Forearm",
+              "sites": [
+                {
+                  "id": "from_left_upper_arm",
+                  "position_m": [
+                    -0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_left_palm",
+                  "position_m": [
+                    0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.075,
+                    0.075
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "left_palm",
+              "material": "6061-T6 aluminium",
+              "name": "Left Palm",
+              "sites": [
+                {
+                  "id": "from_left_forearm",
+                  "position_m": [
+                    -0.08,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.16,
+                    0.04,
+                    0.18
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_thigh",
+              "material": "6061-T6 aluminium",
+              "name": "Right Thigh",
+              "sites": [
+                {
+                  "id": "from_pelvis",
+                  "position_m": [
+                    0,
+                    0,
+                    0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_shin",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.2
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.1,
+                    0.11,
+                    0.4
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_shin",
+              "material": "6061-T6 aluminium",
+              "name": "Right Shin",
+              "sites": [
+                {
+                  "id": "from_right_thigh",
+                  "position_m": [
+                    0,
+                    0,
+                    0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "id": "to_right_foot",
+                  "position_m": [
+                    0,
+                    0,
+                    -0.195
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    -1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.09,
+                    0.1,
+                    0.39
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_foot",
+              "material": "6061-T6 aluminium",
+              "name": "Right Foot",
+              "sites": [
+                {
+                  "id": "from_right_shin",
+                  "position_m": [
+                    0,
+                    -0.08,
+                    0.035
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0,
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.11,
+                    0.25,
+                    0.07
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_upper_arm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Upper Arm",
+              "sites": [
+                {
+                  "id": "from_torso",
+                  "position_m": [
+                    0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_right_forearm",
+                  "position_m": [
+                    -0.155,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.31,
+                    0.085,
+                    0.085
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_forearm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Forearm",
+              "sites": [
+                {
+                  "id": "from_right_upper_arm",
+                  "position_m": [
+                    0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                },
+                {
+                  "id": "to_right_palm",
+                  "position_m": [
+                    -0.14,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.075,
+                    0.075
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "right_palm",
+              "material": "6061-T6 aluminium",
+              "name": "Right Palm",
+              "sites": [
+                {
+                  "id": "from_right_forearm",
+                  "position_m": [
+                    0.08,
+                    0,
+                    0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#AAB4C0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.16,
+                    0.04,
+                    0.18
+                  ]
+                }
+              ]
+            }
+          ],
+          "name": "Basic humanoid envelope",
+          "root_link": "pelvis",
+          "root_transform": {
+            "position_m": [
+              0.0,
+              0.0,
+              0.93
+            ],
+            "rotation_euler_xyz_rad": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "design_sha256": "2aa7063d8d5fe401c7cda3ab1666b23073943a656dc6ba8a433adde4d34f4681",
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "14f511c109351b0b9f55e4bdf58ec63a06922e6dddf66e47b13efab3dd394299",
+      "tool": "compile_articulated_structure"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "motor_hip",
+        "parameters": {
+          "frame": "NEMA17"
+        },
+        "position_m": [
+          0.4,
+          0.0,
+          0.5
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "10cb179d1576cd0d675f9959af9b70dd2831650b6def3f6d01357c05f500eca7",
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "32003278f254b5f52776494106a8ce5364a76fb3ce64df5db40e4e80f48683e3",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "motor_knee",
+        "parameters": {
+          "frame": "NEMA17"
+        },
+        "position_m": [
+          0.45,
+          0.0,
+          0.5
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "72af09c295667d7c665736cf0b1f8e3da12bd20e48fb219122a98b2cb200e2cf",
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 3,
+      "scene_sha256": "830cf9dad70d3d1ba4a5e6f2445403c60064403837b5343115dab70cb9bbfbe7",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "motor_shoulder",
+        "parameters": {
+          "frame": "NEMA17"
+        },
+        "position_m": [
+          0.5,
+          0.0,
+          0.5
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "e5e33579afbc0d8e8033b2350da2200ef93c7e4468c4eab91ca7d2c20d0e1f17",
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 4,
+      "scene_sha256": "c1f6e92014b8e253a9aee561961b2674c3d0cf194d26ba49d96f48f3ae0169a8",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "motor_elbow",
+        "parameters": {
+          "frame": "NEMA17"
+        },
+        "position_m": [
+          0.55,
+          0.0,
+          0.5
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "636cfcb655bde95532c469d588278b68a1bda9a39b822b6f73145c8d1f5c515d",
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "j_pelvis_left_thigh",
+        "lead_m": 0.0,
+        "motor": "motor_hip",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 40.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "272c2f86d2a31f31b5d567d721eebf146db119ca19fd138df3ebd9de992be254",
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "j_left_thigh_left_shin",
+        "lead_m": 0.0,
+        "motor": "motor_knee",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 40.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "ff6c36b38e75af8f43ad82f909219bb043484ff85b378d1c9fffd288c0104e07",
+      "error": null,
+      "index": 6,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "j_torso_left_upper_arm",
+        "lead_m": 0.0,
+        "motor": "motor_shoulder",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 40.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "81f7f80728a09894ab0f71397e62af11db92a9b4aa0dced39035eaf8c2386597",
+      "error": null,
+      "index": 7,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "j_left_upper_arm_left_forearm",
+        "lead_m": 0.0,
+        "motor": "motor_elbow",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 40.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "error": null,
+      "index": 8,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "samples": 5
+      },
+      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "error": null,
+      "index": 9,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "check_motion"
+    },
+    {
+      "arguments": {
+        "auto_stroke": false,
+        "commit": false,
+        "duration_s": 1.0,
+        "float_base": true,
+        "frame_rate": 10.0,
+        "profile": "smooth",
+        "sparse": true,
+        "targets": {
+          "j_left_thigh_left_shin": -0.5,
+          "j_left_upper_arm_left_forearm": 0.5,
+          "j_pelvis_left_thigh": 0.4,
+          "j_torso_left_upper_arm": 0.3
+        }
+      },
+      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "error": null,
+      "index": 10,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "simulate_design_motion"
+    },
+    {
+      "arguments": {
+        "document_id": "basic_humanoid_envelope"
+      },
+      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "error": null,
+      "index": 11,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+      "tool": "save_design"
+    }
+  ],
+  "document_id": "basic_humanoid_envelope",
+  "final_design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+  "final_scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
+  "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-efb7b32cdfb7",
+  "source_path": null,
+  "transcript_sha256": "f63a6d094c03ab79610807e525574dbd62852cb3e3ec34d1ce4b8188cfb3df6a"
+}

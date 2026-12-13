@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "seed": 42021,
+  "robot": "robots/dual_arm_benchmark.json",
+  "targets": [
+    {"query_id": "fixture_frame", "target_m": [0.2, 0.0, 0.01]},
+    {"query_id": "install_rail", "target_m": [0.225, 0.0, 0.024]},
+    {"query_id": "tighten_rear_rail_fastener", "target_m": [0.38, 0.0, 0.028]},
+    {"query_id": "mount_motor", "target_m": [0.015, 0.0, 0.065]},
+    {"query_id": "route_belt", "target_m": [0.22, 0.0, 0.06]},
+    {"query_id": "install_cover", "target_m": [0.38, 0.0, 0.052]},
+    {"query_id": "inspect_axis", "target_m": [0.225, 0.0, 0.045]}
+  ],
+  "expected": {
+    "reachable_target_fraction": 1.0,
+    "adapter_scope": "conservative spherical workspace only; IK and self-collision remain unresolved"
+  }
+}

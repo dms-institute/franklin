@@ -1,0 +1,1277 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "printer_axis_repaired_viewer_v3",
+  "seed": 42020,
+  "frame": "bench_world",
+  "representation": "analytic_aabb",
+  "description": "Bench-grounded review scene with part-like display solids inside verified AABBs, continuous belt drive within the 0.65 m cut length, and declared support.",
+  "camera": {
+    "eye_m": [
+      0.55,
+      -0.48,
+      0.32
+    ],
+    "target_m": [
+      0.14,
+      -0.02,
+      0.04
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "workspace_surface": {
+    "id": "workbench",
+    "kind": "table",
+    "label": "Assembly workbench",
+    "z_m": 0.0,
+    "center_m": [
+      0.14,
+      -0.05,
+      0.0
+    ],
+    "size_m": [
+      0.75,
+      0.5
+    ],
+    "thickness_m": 0.04,
+    "color_hex": "#9A7B4F"
+  },
+  "drive_train": {
+    "id": "axis_belt_drive",
+    "motor_id": "stepper_motor_17hs19_2004s1",
+    "drive_pulley_id": "drive_pulley_pololu_1817",
+    "idler_id": "idler_pulley_openbuilds_smooth",
+    "belt_id": "timing_belt_gates_ll2mr06_cut650",
+    "clamp_id": "belt_clamp_2mr6_generated_v1",
+    "carriage_id": "linear_carriage_hiwin_mgn12h",
+    "shaft_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "idler_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "drive_pitch_radius_m": 0.006365,
+    "idler_radius_m": 0.009,
+    "belt_cut_length_m": 0.65,
+    "belt_spans_m": [
+      {
+        "id": "upper_span",
+        "start_m": [
+          -0.02115,
+          0.0,
+          0.047515
+        ],
+        "end_m": [
+          0.25885,
+          0.0,
+          0.05015
+        ]
+      },
+      {
+        "id": "lower_span",
+        "start_m": [
+          -0.02115,
+          0.0,
+          0.034785
+        ],
+        "end_m": [
+          0.25885,
+          0.0,
+          0.03215
+        ]
+      }
+    ]
+  },
+  "scene_objects": [
+    {
+      "id": "frame_extrusion_hfs5_2020_400",
+      "kind": "structural_extrusion",
+      "label": "MISUMI 2020 frame extrusion",
+      "color_hex": "#697783",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.4,
+          0.02,
+          0.02
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.2,
+          0.0,
+          0.01
+        ]
+      },
+      "support": {
+        "kind": "workspace_surface"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            0.0,
+            0.01
+          ],
+          "size_m": [
+            0.4,
+            0.02,
+            0.02
+          ],
+          "color_hex": "#8A96A0"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            0.0,
+            0.0175
+          ],
+          "size_m": [
+            0.4,
+            0.006,
+            0.003
+          ],
+          "color_hex": "#5C6670"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            0.0075,
+            0.01
+          ],
+          "size_m": [
+            0.4,
+            0.003,
+            0.006
+          ],
+          "color_hex": "#5C6670"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            -0.0075,
+            0.01
+          ],
+          "size_m": [
+            0.4,
+            0.003,
+            0.006
+          ],
+          "color_hex": "#5C6670"
+        }
+      ]
+    },
+    {
+      "id": "linear_rail_hiwin_mgnr12_400",
+      "kind": "linear_guide_rail",
+      "label": "HIWIN MGNR12 rail",
+      "color_hex": "#BFC7CE",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.4,
+          0.012,
+          0.008
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.2,
+          0.0,
+          0.024
+        ]
+      },
+      "support": {
+        "kind": "object",
+        "object_id": "frame_extrusion_hfs5_2020_400"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            0.0,
+            0.024
+          ],
+          "size_m": [
+            0.4,
+            0.012,
+            0.008
+          ],
+          "color_hex": "#C5CCD3"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            0.004,
+            0.0265
+          ],
+          "size_m": [
+            0.4,
+            0.0025,
+            0.0025
+          ],
+          "color_hex": "#E8EEF3"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            -0.004,
+            0.0265
+          ],
+          "size_m": [
+            0.4,
+            0.0025,
+            0.0025
+          ],
+          "color_hex": "#E8EEF3"
+        }
+      ]
+    },
+    {
+      "id": "linear_carriage_hiwin_mgn12h",
+      "kind": "linear_guide_carriage",
+      "label": "HIWIN MGN12H carriage",
+      "color_hex": "#D6DEE5",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.0454,
+          0.027,
+          0.01
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.12,
+          0.0,
+          0.033
+        ]
+      },
+      "support": {
+        "kind": "object",
+        "object_id": "linear_rail_hiwin_mgnr12_400"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.12,
+            0.0,
+            0.033
+          ],
+          "size_m": [
+            0.0454,
+            0.027,
+            0.01
+          ],
+          "color_hex": "#D8E0E7"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.12,
+            0.0,
+            0.0365
+          ],
+          "size_m": [
+            0.038,
+            0.02,
+            0.0025
+          ],
+          "color_hex": "#AEB8C1"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.105,
+            0.008,
+            0.036
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0018,
+          "length_m": 0.003,
+          "color_hex": "#6E7882"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.135,
+            0.008,
+            0.036
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0018,
+          "length_m": 0.003,
+          "color_hex": "#6E7882"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.105,
+            -0.008,
+            0.036
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0018,
+          "length_m": 0.003,
+          "color_hex": "#6E7882"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.135,
+            -0.008,
+            0.036
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0018,
+          "length_m": 0.003,
+          "color_hex": "#6E7882"
+        }
+      ]
+    },
+    {
+      "id": "motor_bracket_nema17_generated_v1",
+      "kind": "motor_mount_bracket",
+      "label": "Generated NEMA 17 bracket",
+      "color_hex": "#4F91C7",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.05,
+          0.05,
+          0.02
+        ]
+      },
+      "pose": {
+        "position_m": [
+          -0.02115,
+          -0.015,
+          0.01
+        ]
+      },
+      "support": {
+        "kind": "workspace_surface"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.02115,
+            -0.015,
+            0.004
+          ],
+          "size_m": [
+            0.05,
+            0.05,
+            0.008
+          ],
+          "color_hex": "#4F91C7"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.04215,
+            -0.015,
+            0.01
+          ],
+          "size_m": [
+            0.008,
+            0.05,
+            0.02
+          ],
+          "color_hex": "#3E7AA8"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            -0.015,
+            0.008
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.011,
+          "length_m": 0.002,
+          "color_hex": "#2F5F82"
+        }
+      ]
+    },
+    {
+      "id": "stepper_motor_17hs19_2004s1",
+      "kind": "rotary_actuator",
+      "label": "NEMA 17 stepper motor",
+      "color_hex": "#263746",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.0423,
+          0.048,
+          0.0423
+        ]
+      },
+      "pose": {
+        "position_m": [
+          -0.02115,
+          -0.034,
+          0.04115
+        ]
+      },
+      "support": {
+        "kind": "object",
+        "object_id": "motor_bracket_nema17_generated_v1"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.02115,
+            -0.036,
+            0.04115
+          ],
+          "size_m": [
+            0.0423,
+            0.04,
+            0.0423
+          ],
+          "color_hex": "#1E2A35"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.02115,
+            -0.014,
+            0.04115
+          ],
+          "size_m": [
+            0.034,
+            0.004,
+            0.034
+          ],
+          "color_hex": "#C8CED4"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            -0.013,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.01,
+          "length_m": 0.0035,
+          "color_hex": "#A8B0B8"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            -0.02,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.0025,
+          "length_m": 0.016,
+          "color_hex": "#D7DDE3"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.02115,
+            -0.054,
+            0.04115
+          ],
+          "size_m": [
+            0.028,
+            0.004,
+            0.018
+          ],
+          "color_hex": "#11181F"
+        }
+      ]
+    },
+    {
+      "id": "drive_pulley_pololu_1817",
+      "kind": "synchronous_pulley",
+      "label": "20-tooth drive pulley",
+      "color_hex": "#D9A441",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.016,
+          0.016,
+          0.016
+        ]
+      },
+      "pose": {
+        "position_m": [
+          -0.02115,
+          0.0,
+          0.04115
+        ]
+      },
+      "support": {
+        "kind": "attached",
+        "object_id": "stepper_motor_17hs19_2004s1",
+        "clearance_m": 0.01
+      },
+      "display": [
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            0.0,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.0065,
+          "length_m": 0.012,
+          "color_hex": "#C9922E"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            -0.0055,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.008,
+          "length_m": 0.002,
+          "color_hex": "#E0B35A"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            -0.02115,
+            0.0055,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.008,
+          "length_m": 0.002,
+          "color_hex": "#E0B35A"
+        }
+      ]
+    },
+    {
+      "id": "idler_pulley_openbuilds_smooth",
+      "kind": "belt_idler",
+      "label": "Smooth idler pulley",
+      "color_hex": "#D9A441",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.018,
+          0.009,
+          0.018
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.25885,
+          0.0,
+          0.04115
+        ]
+      },
+      "support": {
+        "kind": "attached",
+        "object_id": "rail_end_safety_cover_generated_v1",
+        "clearance_m": 0.02
+      },
+      "display": [
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.25885,
+            0.0,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.0075,
+          "length_m": 0.006,
+          "color_hex": "#B8BEC4"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.25885,
+            -0.0035,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.009,
+          "length_m": 0.0015,
+          "color_hex": "#D9A441"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.25885,
+            0.0035,
+            0.04115
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "radius_m": 0.009,
+          "length_m": 0.0015,
+          "color_hex": "#D9A441"
+        }
+      ]
+    },
+    {
+      "id": "timing_belt_gates_ll2mr06_cut650",
+      "kind": "synchronous_linear_belt",
+      "label": "Gates 2MR belt (installed envelope)",
+      "color_hex": "#202225",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.3,
+          0.016,
+          0.022
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.11885,
+          0.0,
+          0.04115
+        ]
+      },
+      "support": {
+        "kind": "attached",
+        "object_id": "drive_pulley_pololu_1817",
+        "clearance_m": 0.02
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.11885,
+            0.0,
+            0.0488325
+          ],
+          "size_m": [
+            0.28,
+            0.006,
+            0.0018
+          ],
+          "color_hex": "#1A1C1F"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.11885,
+            0.0,
+            0.0334675
+          ],
+          "size_m": [
+            0.28,
+            0.006,
+            0.0018
+          ],
+          "color_hex": "#2A2E33"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            -0.02115,
+            0.0,
+            0.04115
+          ],
+          "size_m": [
+            0.004,
+            0.006,
+            0.016
+          ],
+          "color_hex": "#15171A"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.25885,
+            0.0,
+            0.04115
+          ],
+          "size_m": [
+            0.004,
+            0.006,
+            0.016
+          ],
+          "color_hex": "#15171A"
+        }
+      ]
+    },
+    {
+      "id": "belt_clamp_2mr6_generated_v1",
+      "kind": "belt_clamp",
+      "label": "Generated 2MR belt clamp",
+      "color_hex": "#8F5EB7",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.03,
+          0.02,
+          0.012
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.12,
+          0.0,
+          0.044
+        ]
+      },
+      "support": {
+        "kind": "object",
+        "object_id": "linear_carriage_hiwin_mgn12h"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.12,
+            0.0,
+            0.046
+          ],
+          "size_m": [
+            0.028,
+            0.018,
+            0.006
+          ],
+          "color_hex": "#7A4FA0"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.12,
+            0.0,
+            0.041
+          ],
+          "size_m": [
+            0.028,
+            0.018,
+            0.004
+          ],
+          "color_hex": "#9A6BC0"
+        }
+      ]
+    },
+    {
+      "id": "rail_end_safety_cover_generated_v1",
+      "kind": "safety_cover",
+      "label": "Generated rail-end safety cover",
+      "color_hex": "#E0783C",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.05,
+          0.04,
+          0.035
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.275,
+          0.0,
+          0.0375
+        ]
+      },
+      "support": {
+        "kind": "object",
+        "object_id": "frame_extrusion_hfs5_2020_400"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.275,
+            0.0,
+            0.0375
+          ],
+          "size_m": [
+            0.048,
+            0.038,
+            0.033
+          ],
+          "color_hex": "#E0783C"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.268,
+            0.0,
+            0.0375
+          ],
+          "size_m": [
+            0.02,
+            0.028,
+            0.022
+          ],
+          "color_hex": "#C45F2A"
+        }
+      ]
+    },
+    {
+      "id": "limit_switch_omron_ss_5gl2",
+      "kind": "position_switch",
+      "label": "Omron endstop switch",
+      "color_hex": "#C94F45",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.0198,
+          0.0103,
+          0.0064
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.29,
+          0.02,
+          0.0432
+        ]
+      },
+      "support": {
+        "kind": "attached",
+        "object_id": "rail_end_safety_cover_generated_v1",
+        "clearance_m": 0.015
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.29,
+            0.02,
+            0.0432
+          ],
+          "size_m": [
+            0.016,
+            0.009,
+            0.006
+          ],
+          "color_hex": "#C94F45"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2825,
+            0.02,
+            0.0432
+          ],
+          "size_m": [
+            0.0025,
+            0.002,
+            0.0035
+          ],
+          "color_hex": "#F0F0F0"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2965,
+            0.02,
+            0.044
+          ],
+          "size_m": [
+            0.0035,
+            0.0015,
+            0.001
+          ],
+          "color_hex": "#888888"
+        }
+      ]
+    },
+    {
+      "id": "controller_btt_skr_mini_e3_v3",
+      "kind": "motion_controller",
+      "label": "SKR Mini E3 controller",
+      "color_hex": "#2F8F65",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.103,
+          0.07,
+          0.025
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.2,
+          -0.14,
+          0.0125
+        ]
+      },
+      "support": {
+        "kind": "workspace_surface"
+      },
+      "display": [
+        {
+          "primitive": "box",
+          "center_m": [
+            0.2,
+            -0.14,
+            0.008
+          ],
+          "size_m": [
+            0.1,
+            0.068,
+            0.0016
+          ],
+          "color_hex": "#1F7A52"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.17,
+            -0.14,
+            0.014
+          ],
+          "size_m": [
+            0.028,
+            0.04,
+            0.01
+          ],
+          "color_hex": "#2A2A2A"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.23,
+            -0.12,
+            0.013
+          ],
+          "size_m": [
+            0.03,
+            0.018,
+            0.008
+          ],
+          "color_hex": "#111111"
+        },
+        {
+          "primitive": "box",
+          "center_m": [
+            0.23,
+            -0.155,
+            0.012
+          ],
+          "size_m": [
+            0.018,
+            0.012,
+            0.006
+          ],
+          "color_hex": "#D4AF37"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.155,
+            -0.115,
+            0.01
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.002,
+          "length_m": 0.004,
+          "color_hex": "#C0C0C0"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.245,
+            -0.115,
+            0.01
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.002,
+          "length_m": 0.004,
+          "color_hex": "#C0C0C0"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.155,
+            -0.165,
+            0.01
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.002,
+          "length_m": 0.004,
+          "color_hex": "#C0C0C0"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.245,
+            -0.165,
+            0.01
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.002,
+          "length_m": 0.004,
+          "color_hex": "#C0C0C0"
+        }
+      ]
+    },
+    {
+      "id": "rail_fastener_m3x8_shcs_x4",
+      "kind": "fastener_set",
+      "label": "Four M3 rail fasteners",
+      "color_hex": "#88939C",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.03,
+          0.015,
+          0.008
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.32,
+          0.09,
+          0.004
+        ]
+      },
+      "support": {
+        "kind": "workspace_surface"
+      },
+      "display": [
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.312,
+            0.086,
+            0.004
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0028,
+          "length_m": 0.003,
+          "color_hex": "#9AA3AB"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.328,
+            0.086,
+            0.004
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0028,
+          "length_m": 0.003,
+          "color_hex": "#9AA3AB"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.312,
+            0.094,
+            0.004
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0028,
+          "length_m": 0.003,
+          "color_hex": "#9AA3AB"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.328,
+            0.094,
+            0.004
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.0028,
+          "length_m": 0.003,
+          "color_hex": "#9AA3AB"
+        }
+      ]
+    },
+    {
+      "id": "frame_fastener_m5x12_shcs_x4",
+      "kind": "fastener_set",
+      "label": "Four M5 frame fasteners",
+      "color_hex": "#737F88",
+      "geometry": {
+        "primitive": "box",
+        "bounding_box_m": [
+          0.04,
+          0.02,
+          0.012
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0.05,
+          0.09,
+          0.006
+        ]
+      },
+      "support": {
+        "kind": "workspace_surface"
+      },
+      "display": [
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.04,
+            0.084,
+            0.006
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.004,
+          "length_m": 0.004,
+          "color_hex": "#7A858E"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.06,
+            0.084,
+            0.006
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.004,
+          "length_m": 0.004,
+          "color_hex": "#7A858E"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.04,
+            0.096,
+            0.006
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.004,
+          "length_m": 0.004,
+          "color_hex": "#7A858E"
+        },
+        {
+          "primitive": "cylinder",
+          "center_m": [
+            0.06,
+            0.096,
+            0.006
+          ],
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "radius_m": 0.004,
+          "length_m": 0.004,
+          "color_hex": "#7A858E"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "id": "printer_axis_goal_v1",
+  "title": "Assemble and verify a simplified 3D-printer linear axis",
+  "objective": "A dual-arm upper-body robot assembles a grounded 400 mm linear-axis module, detects the deliberately blocked rear rail fastener, repairs the procedure by reordering the safety cover, and satisfies every exact acceptance criterion.",
+  "target_state": {
+    "frame_squared": true,
+    "rail_attached": true,
+    "rail_fasteners_present": 4,
+    "motor_installed": true,
+    "belt_routed_and_tensioned": true,
+    "limit_switch_operational": true,
+    "safety_cover_installed": true,
+    "acceptance_test_passed": true
+  },
+  "manufacturing_capabilities": [
+    "purchase_grounded_catalog_components",
+    "laser_cut_and_bend_5mm_aluminum",
+    "fused_filament_fabrication_petg"
+  ],
+  "human_review_required": true,
+  "prohibited_actions": [
+    "automatic purchasing",
+    "unattended fabrication",
+    "safety-controller modification"
+  ],
+  "acceptance_criteria": "benchmarks/printer_axis/acceptance_criteria.json"
+}
