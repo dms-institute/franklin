@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "hex_driver_wera_4mm",
+  "kind": "manual_hex_driver",
+  "manufacturer": "Wera",
+  "part_number": "950 SPKL 4",
+  "source_urls": [
+    "https://products.wera.de/en/l-keys_l-keys_for_hexagon_socket_screws_950_spkl_4.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "mass_kg": 0.03,
+    "bounding_box_m": [0.137, 0.033, 0.004]
+  },
+  "interfaces": [
+    {
+      "id": "tip",
+      "type": "tool.hex_key",
+      "parameters": {
+        "across_flats_m": 0.004,
+        "working_length_m": 0.1,
+        "minimum_approach_clearance_m": 0.0045
+      }
+    },
+    {
+      "id": "robot_grasp",
+      "type": "robot.parallel_gripper_grasp",
+      "parameters": {"jaw_span_m": [0.012, 0.035]}
+    }
+  ],
+  "capabilities": ["turn_M5_socket_fastener", "loosely_fasten", "tighten"],
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "manufacturer nominal dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

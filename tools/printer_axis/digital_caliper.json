@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "digital_caliper_mitutoyo_500_196_30",
+  "kind": "length_measurement",
+  "manufacturer": "Mitutoyo",
+  "part_number": "500-196-30",
+  "source_urls": [
+    "https://www.mitutoyo.com/products/small-tool-instruments-and-data-management/calipers/digimatic-calipers/"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "mass_kg": 0.168,
+    "bounding_box_m": [0.235, 0.077, 0.016]
+  },
+  "interfaces": [
+    {
+      "id": "measurement_jaws",
+      "type": "tool.linear_measurement",
+      "parameters": {
+        "range_m": [0, 0.15],
+        "resolution_m": 0.00001,
+        "accuracy_m": 0.00002
+      }
+    },
+    {
+      "id": "robot_grasp",
+      "type": "robot.parallel_gripper_grasp",
+      "parameters": {"jaw_span_m": [0.02, 0.06]}
+    }
+  ],
+  "capabilities": ["measure_rail_offset", "inspect_parallelism", "measure_travel"],
+  "provenance": {
+    "record_source": "manufacturer product family and catalog part number",
+    "geometry_source": "manufacturer nominal dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}
