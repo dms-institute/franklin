@@ -3446,8 +3446,8 @@ class _Handler(BaseHTTPRequestHandler):
                         str(goal),
                         workspace=self.session_workspace,
                         seed=int(body.get("seed") or 0),
-                        max_fab_revisions=int(body.get("max_fab_revisions") or 3),
-                        max_revisions=int(body.get("max_revisions") or 1),
+                        max_fab_revisions=int(body.get("max_fab_revisions", 3)),
+                        max_revisions=int(body.get("max_revisions", 1)),
                         progress=trail,
                     )
                 except Exception as exc:  # noqa: BLE001
