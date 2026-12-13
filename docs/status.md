@@ -2495,3 +2495,10 @@ custom dimensions, schematic vehicle geometry, twelve starting designs, editable
 planar media calibration, optional Ollama proposals, and rectangular plate
 layout. They do not reconstruct surfaces from video, provide OEM panel CAD,
 verify physical fit, slice parts, or communicate with printers.
+
+## Auto and Print reconstruction update
+
+Auto gained styled vehicle previews, sourced record import and local STL
+references. Print gained a compartmented caddy, turntable scanning and local
+prompt assistance. Synthetic scan tests cover scale and mesh closure.
+Real footage accuracy and installed model quality remain unverified.

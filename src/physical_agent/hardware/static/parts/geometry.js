@@ -198,7 +198,7 @@ export function vehicleDimensions({
   const front = overhang ?? (L - B) / 2,
     r =
       diameter == null
-        ? Math.min(0.21 * H, front / 2, (L - front - B) / 2, B / 5)
+        ? Math.min(0.21 * H, front * 0.85, (L - front - B) * 0.85, B / 5)
         : diameter / 2;
   const start = roofStart ?? 0.37 * L,
     end = roofEnd ?? 0.81 * L;

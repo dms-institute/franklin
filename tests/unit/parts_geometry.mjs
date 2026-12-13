@@ -119,3 +119,84 @@ const spec = {
 const wheel = vehicleModel(spec)[1];
 assert.equal(Math.min(...wheel.vertices.map((v) => v[0])), 520);
 assert.throws(() => vehicleModel({ ...spec, overhang: 200 }));
+
+import {
+  reconstruct,
+  silhouette,
+} from "../../src/physical_agent/hardware/static/parts/scan.js";
+import { coachwork } from "../../src/physical_agent/hardware/static/parts/coachwork.js";
+import {
+  parseLibrary,
+  referenceMesh,
+  scaledMesh,
+} from "../../src/physical_agent/hardware/static/parts/library.js";
+import {
+  brief,
+  propose,
+} from "../../src/physical_agent/hardware/static/parts/coach.js";
+const pixels = new Uint8ClampedArray(100 * 100 * 4);
+assert.throws(() => silhouette(pixels, 100, 100, 35));
+for (let y = 10; y < 90; y++)
+  for (let x = 30; x < 70; x++)
+    pixels.fill(255, 4 * (y * 100 + x), 4 * (y * 100 + x + 1));
+const outline = silhouette(pixels, 100, 100, 35);
+assert.equal(outline.length, 80);
+const views = Array.from({ length: 24 }, () => outline);
+const scanned = reconstruct(views, 80);
+const volume = closed(scanned);
+assert(Math.abs(volume / (Math.PI * 400 * 80) - 1) < 0.02);
+assert.throws(() => reconstruct(views, NaN));
+assert.throws(() => reconstruct([outline.slice(0, 45), ...views], 80));
+assert.throws(() =>
+  reconstruct(
+    views.map(() => outline.map(() => [3, 6])),
+    80,
+  ),
+);
+const scanFeature = importSTL(new TextEncoder().encode(stl([scanned])).buffer);
+assert.equal(
+  build({ ...base, blank: true, features: [scanFeature] }).pieces,
+  1,
+);
+const records = parseLibrary([
+  { ...spec, identity: "Sample", source: "Measured fixture" },
+]);
+assert.throws(() => parseLibrary([...records, ...records]));
+assert.throws(() => parseLibrary([{ ...records[0], source: "" }]));
+const reference = referenceMesh(
+  new TextEncoder().encode(
+    stl([mesh({ kind: "Plate", w: 400, d: 160, h: 160, t: 1 })]),
+  ).buffer,
+);
+assert.equal(scaledMesh(reference, spec).faces.length, 12);
+assert.throws(() => scaledMesh(reference, { ...spec, W: 550 }));
+for (const style of ["Crossover", "Saloon", "Hatchback"])
+  for (const part of coachwork(spec, [20, 100, 150], style)) closed(part);
+assert.equal(build(preset("Desk caddy", 152, 94, 37, 3)).pieces, 1);
+assert.deepEqual(
+  brief("pencil cup 8 cm diameter 10 cm tall", { "Round bin": [60, 60, 50, 2] })
+    .sizes,
+  [80, 80, 100, 2],
+);
+const fetchBefore = globalThis.fetch;
+try {
+  let count = 0;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      response: JSON.stringify(++count === 1 ? { ...base, h: -1 } : base),
+    }),
+  });
+  await propose({ prompt: "a plate", model: "test", verify: build });
+  assert.equal(count, 2);
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ response: "invalid JSON" }),
+  });
+  await assert.rejects(
+    propose({ prompt: "a plate", model: "test", verify: build }),
+    /twice/,
+  );
+} finally {
+  globalThis.fetch = fetchBefore;
+}

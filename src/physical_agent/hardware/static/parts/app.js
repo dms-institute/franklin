@@ -1,3 +1,12 @@
+import { scan } from "./scan.js?v=7";
+import { brief, propose } from "./coach.js?v=7";
+import { coachwork } from "./coachwork.js?v=7";
+import {
+  parseLibrary,
+  referenceMesh,
+  scaledMesh,
+  storeMesh,
+} from "./library.js?v=7";
 import {
   vehicleDimensions,
   vehicleModel,
@@ -7,7 +16,7 @@ import {
   pack,
   stl,
   threeMF,
-} from "./geometry.js?v=3";
+} from "./geometry.js?v=7";
 import { zipSync } from "./zip.js";
 const $ = (id) => document.getElementById(id),
   auto = location.pathname.startsWith("/auto");
@@ -64,8 +73,8 @@ function assign(obj) {
 }
 const read = (keys) =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, $(k).valueAsNumber]));
-import { viewer } from "./view.js";
-import { build, shapes, feature, importSTL, preset } from "./solid.js";
+import { viewer } from "./view.js?v=7";
+import { build, shapes, feature, importSTL, preset } from "./solid.js?v=7";
 const draw = viewer($("preview"));
 let current,
   selected = -1,
@@ -74,6 +83,29 @@ let current,
   tab = "",
   displayPlate = 0,
   showVehicle = false;
+let partColor = [35, 145, 148];
+function rgb(hex) {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+for (const [name, hex] of Object.entries({
+  Lagoon: "#239194",
+  Cobalt: "#3578b9",
+  Copper: "#c67844",
+  Pearl: "#bbc4ce",
+  Graphite: "#424f62",
+  Berry: "#b84976",
+})) {
+  const swatch = document.createElement("button");
+  swatch.title = name;
+  swatch.setAttribute("aria-label", name);
+  swatch.style.background = hex;
+  swatch.onclick = () => {
+    if (showVehicle) $("paint").value = hex;
+    else partColor = rgb(hex);
+    render();
+  };
+  $("finishes").append(swatch);
+}
 const past = [],
   future = [];
 const mountKeys = { mx: "Longitudinal", my: "Lateral", mz: "Elevation" };
@@ -154,23 +186,145 @@ const cars = [
   ["2026 Honda CR-V Hybrid Elegance AWD", "cr-v", 4706, 1866, 1684, 2700],
   ["Honda HR-V Hybrid Elegance (check year)", "hr-v", 4355, 1790, 1582, 2610],
 ];
-options("catalog", [...cars.map((c) => c[0] + " · UK"), "Custom measurements"]);
+const builtin = cars.map(([name, slug, L, W, H, B]) => ({
+  identity: name + " · UK",
+  source:
+    "https://www.honda.co.uk/cars/new/" + slug + "-hybrid/specifications.html",
+  L,
+  W,
+  H,
+  B,
+}));
+let own = [],
+  filtered = [],
+  attached = null,
+  meshKey = "";
+try {
+  const data = localStorage.getItem("franklin.cars");
+  if (data) own = parseLibrary(JSON.parse(data));
+} catch {
+  msg("Local vehicle records unavailable.");
+}
+function filterCars() {
+  const search = $("findCar").value.trim().toLowerCase();
+  filtered = [...own, ...builtin].filter((row) =>
+    row.identity.toLowerCase().includes(search),
+  );
+  options("catalog", [
+    ...filtered.map((row) => row.identity),
+    "Custom measurements",
+  ]);
+}
 function customVehicle() {
-  $("catalog").selectedIndex = cars.length;
+  $("catalog").selectedIndex = filtered.length;
   $("citation").hidden = true;
+  attached = null;
+  meshKey = "";
+  $("cadStatus").textContent = "No mesh attached.";
+}
+async function loadMesh() {
+  const key = (meshKey = $("identity").value);
+  attached = null;
+  $("cadStatus").textContent = "No mesh attached.";
+  if (!key || !globalThis.indexedDB) return;
+  try {
+    const record = await storeMesh(key);
+    if (key !== meshKey || !record) return;
+    scaledMesh(record, vehicleData());
+    attached = record;
+    $("cadStatus").textContent = record.name + " · scaled locally";
+    render();
+  } catch (e) {
+    $("cadStatus").textContent = e.message;
+  }
 }
 function catalog() {
   resetBody();
-  const row = cars[$("catalog").selectedIndex];
-  const [, slug, L, W, H, B] = row || ["", "", "", "", "", ""];
-  $("citation").hidden = !row;
-  const source = row
-    ? "https://www.honda.co.uk/cars/new/" + slug + "-hybrid/specifications.html"
-    : "";
-  $("manufacturer").href = source;
-  assign({ identity: row ? $("catalog").value : "", source, L, W, H, B });
+  const row = filtered[$("catalog").selectedIndex];
+  $("citation").hidden = !builtin.includes(row);
+  if (builtin.includes(row)) $("manufacturer").href = row.source;
+  assign(row || { identity: "", source: "", L: "", W: "", H: "", B: "" });
+  $("bodyStyle").value = /CR-V|HR-V|Crosstar/.test(row?.identity)
+    ? "Crossover"
+    : /Civic/.test(row?.identity)
+      ? "Saloon"
+      : "Hatchback";
+  loadMesh();
   vehicle();
   if (current) render();
+}
+filterCars();
+action(
+  "findCar",
+  () => {
+    filterCars();
+    catalog();
+  },
+  "input",
+);
+action("sampleCars", () =>
+  download("vehicle-references.json", JSON.stringify(builtin, null, 2)),
+);
+action(
+  "records",
+  async () => {
+    const file = $("records").files[0];
+    if (file.size > 5000000) throw Error("Limit record files to 5 MB.");
+    const records = parseLibrary(JSON.parse(await file.text()));
+    const merged = Array.from(
+      new Map([...own, ...records].map((row) => [row.identity, row])).values(),
+    );
+    if (merged.length > 10000) throw Error("Store at most 10,000 records.");
+    localStorage.setItem("franklin.cars", JSON.stringify(merged));
+    own = merged;
+    $("findCar").value = "";
+    filterCars();
+    $("catalog").value = records[0].identity;
+    catalog();
+    msg(records.length + " references loaded.");
+  },
+  "change",
+);
+action(
+  "carSTL",
+  async () => {
+    requireVehicle();
+    const key = $("identity").value,
+      file = $("carSTL").files[0];
+    if (!key || !$("source").value.trim())
+      throw Error("Enter vehicle identity and source before attaching CAD.");
+    if (file.size > 16000000)
+      throw Error("Maximum vehicle mesh size is 16 MB.");
+    const record = {
+      ...referenceMesh(await file.arrayBuffer()),
+      name: file.name,
+    };
+    scaledMesh(record, vehicleData());
+    await storeMesh(key, record);
+    await loadMesh();
+  },
+  "change",
+);
+action("unlink", async () => {
+  await storeMesh($("identity").value, null);
+  await loadMesh();
+  render();
+});
+for (const key of ["paint", "bodyStyle"]) action(key, render, "input");
+action("showcase", () => {
+  requireVehicle();
+  if (attached) throw Error("Use the reference export for your attached STL.");
+  download(
+    "vehicle-presentation.3mf",
+    threeMF(
+      coachwork(vehicleData(), rgb($("paint").value), $("bodyStyle").value),
+    ),
+  );
+});
+function vehicleObjects() {
+  return attached
+    ? [scaledMesh(attached, vehicleData())]
+    : vehicleModel(vehicleData());
 }
 function vehicle() {
   const { L, W, H, B } = read(carKeys),
@@ -236,7 +390,7 @@ action("diagram", () => {
 });
 action("envelope", () => {
   requireVehicle();
-  download("vehicle-concept.3mf", threeMF(vehicleModel(vehicleData())));
+  download("vehicle-concept.3mf", threeMF(vehicleObjects()));
 });
 async function download(name, data) {
   const blob = new Blob([data]),
@@ -326,6 +480,7 @@ action(
   "media",
   async () => {
     const file = $("media").files[0];
+    $("scanner").hidden = true;
     video.pause();
     video.removeAttribute("src");
     photo.hidden = video.hidden = $("frame").hidden = true;
@@ -337,6 +492,7 @@ action(
     mediaURL = URL.createObjectURL(file);
     if (file.type.startsWith("video/")) {
       video.hidden = $("frame").hidden = false;
+      $("scanner").hidden = false;
       video.src = mediaURL;
       return;
     }
@@ -374,33 +530,72 @@ action("apply", () => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
   input.dispatchEvent(new Event("change", { bubbles: true }));
 });
+action("install", async () => {
+  if (!globalThis.LanguageModel)
+    throw Error("This browser does not provide a language model.");
+  const session = await LanguageModel.create({
+    monitor: (m) =>
+      m.addEventListener("downloadprogress", (e) =>
+        msg("Installing browser model · " + Math.round(e.loaded * 100) + "%"),
+      ),
+  });
+  session.destroy();
+  $("provider").value = "browser";
+  msg("Browser model ready.");
+});
 action("suggest", async () => {
   const prompt = $("prompt").value.trim(),
     vision = $("vision").checked;
   if (!prompt || (vision && photo.hidden))
-    throw Error("Describe the object and supply any selected reference frame.");
-  const request = {
-    model: $("ollamaModel").value,
-    stream: false,
-    format: "json",
-    options: { seed: 42, temperature: 0 },
-    prompt: `Propose a simple non-load-bearing cosmetic object. Return JSON only with kind (one of ${kinds.join(", ")}), w (outer width), d (outer depth), h (height), t (wall and floor thickness, use 1 for solid shapes). All dimensions are positive numbers in millimeters. Use current dimensions for missing sizes. Add a features array of up to 12 objects with shape (Box, Cylinder, Cone, Rounded box, Sphere or Hexagon), op (Join, Cut or Intersect), w,d,h dimensions, x,y offsets from center, z offset from bottom, and rx,ry,rz rotations in degrees. All numeric fields required. Current base: ${JSON.stringify(read(partKeys))}. Request: ${prompt}`,
-  };
-  if (vision) request.images = [original.toDataURL("image/jpeg").split(",")[1]];
+    throw Error("Describe the part and supply any selected frame.");
   $("suggest").disabled = true;
+  msg("Generating and checking geometry…");
   try {
-    const res = await fetch("http://localhost:11434/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+    const candidate = await propose({
+      provider: $("provider").value,
+      model: $("ollamaModel").value,
+      prompt:
+        prompt + " Current dimensions (mm): " + JSON.stringify(read(partKeys)),
+      image: vision ? original.toDataURL("image/jpeg").split(",")[1] : null,
+      verify: (p) => {
+        const checked = clean(p);
+        if (solid(checked).pieces !== 1)
+          throw Error("Return one connected part.");
+        return checked;
+      },
       signal: AbortSignal.timeout(90000),
     });
-    if (!res.ok)
-      throw Error("Check your Ollama model name and origin permissions.");
-    change(JSON.parse((await res.json()).response));
-    msg("AI estimate · check every dimension before export.");
+    change(candidate);
+    switchTo("model");
+    msg(
+      "AI proposal · check dimensions and fit. Undo restores your previous design.",
+    );
+  } catch (e) {
+    throw Error(
+      e.message === "Failed to fetch"
+        ? "Ollama unavailable. Start the model and allow this origin or use Build from description."
+        : e.message,
+    );
   } finally {
     $("suggest").disabled = false;
+  }
+});
+action("reconstruct", async () => {
+  $("reconstruct").disabled = true;
+  $("media").disabled = true;
+  try {
+    const model = await scan(
+      video,
+      $("scanHeight").valueAsNumber,
+      +$("threshold").value,
+      (i) => msg("Extracting silhouette " + i + " of 24…"),
+    );
+    const f = importSTL(new TextEncoder().encode(stl([model])).buffer);
+    replaceWith(f);
+    msg("24-view silhouette estimate · verify scale and hidden surfaces.");
+  } finally {
+    $("reconstruct").disabled = false;
+    $("media").disabled = false;
   }
 });
 function button(parent, label, fn, active = false) {
@@ -586,6 +781,7 @@ for (const shape of shapes.slice(0, -2))
     add(f);
   });
 const examples = {
+  "Desk caddy": [152, 94, 37, 3],
   Organizer: [120, 80, 24, 2],
   "Ventilated tray": [100, 66, 21, 2],
   "Cable comb": [110, 25, 5, 2],
@@ -602,25 +798,13 @@ const examples = {
 for (const [name, sizes] of Object.entries(examples))
   button("presets", name, () => change(preset(name, ...sizes)));
 action("generate", () => {
-  const text = $("prompt").value.toLowerCase();
-  const name = Object.keys(examples).find((k) =>
-    text.includes(k.toLowerCase()),
-  );
-  if (!name)
-    throw Error(
-      "Choose a named starting shape or use Local AI for other requests.",
-    );
-  const dims = text.match(
-    /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/,
-  );
-  const wall = text.match(/(\d+(?:\.\d+)?)\s*mm\s*wall/);
-  if (!dims) throw Error("Include width × depth × height in mm.");
-  change(
-    preset(
-      name,
-      ...dims.slice(1).map(Number),
-      wall ? +wall[1] : examples[name][3],
-    ),
+  const { name, sizes, assumed } = brief($("prompt").value, examples);
+  change(preset(name, ...sizes));
+  msg(
+    "Suggested " +
+      name +
+      (assumed.length ? " · default " + assumed.join(", ") : "") +
+      " · review dimensions.",
   );
 });
 function replaceWith(f) {
@@ -724,6 +908,7 @@ function render() {
     ((mass * $("cost").valueAsNumber) / 1000).toFixed(2) +
     " each at 100% solid. Excludes supports.";
   $("readout").textContent = size;
+  $("badge").textContent = tab === "layout" ? "Plate layout" : "Solid model";
   if (auto) {
     const { mw, md, mh, mc } = read(fitKeys),
       cover = $("purpose").value === "Cover";
@@ -745,10 +930,13 @@ function render() {
       }
       const { mx, my, mz } = read(mountKeys),
         car = vehicleData();
-      const scene = vehicleModel(car).map((o, i) => ({
-        ...o,
-        color: i ? [49, 58, 74] : [122, 155, 196],
-      }));
+      const scene = attached
+        ? [{ ...scaledMesh(attached, car), color: rgb($("paint").value) }]
+        : coachwork(car, rgb($("paint").value), $("bodyStyle").value);
+      scene[0].vehicle = true;
+      $("badge").textContent = attached
+        ? "Imported STL · scaled"
+        : "Concept · estimated surfaces";
       if ([mx, my, mz].every(Number.isFinite))
         scene.push(shifted(s, mx, my, mz, [255, 132, 27], true));
       $("readout").textContent =
@@ -783,7 +971,13 @@ function render() {
       return;
     }
   }
-  draw([s]);
+  draw([
+    {
+      ...s,
+      color: partColor,
+      finish: current.features.some((f) => f.shape === "STL") ? "scan" : null,
+    },
+  ]);
 }
 for (const id of ["material", "cost", "position", "fitDims", "purpose"])
   action(
@@ -801,10 +995,7 @@ action("assembly", () => {
     throw Error("Supply all three placement offsets.");
   download(
     "vehicle-placement.3mf",
-    threeMF([
-      ...vehicleModel(vehicleData()),
-      shifted(solid(current), mx, my, mz),
-    ]),
+    threeMF([...vehicleObjects(), shifted(solid(current), mx, my, mz)]),
   );
 });
 action("pattern", () => {
@@ -864,6 +1055,7 @@ action(
   },
   "input",
 );
+action("carDims", loadMesh, "change");
 action("lookup", async () => {
   const year = $("year").valueAsNumber,
     make = $("make").value.trim();
@@ -1042,6 +1234,7 @@ action(
 function project() {
   return {
     version: 2,
+    finish: partColor,
     unit: "mm",
     physical_validation: false,
     part: current,
@@ -1056,6 +1249,8 @@ function project() {
           identity: $("identity").value,
           source: $("source").value,
           ...vehicleData(),
+          bodyStyle: $("bodyStyle").value,
+          paint: $("paint").value,
           ...read(mountKeys),
           ...read(fitKeys),
           purpose: $("purpose").value,
@@ -1077,6 +1272,12 @@ function restore(data) {
     { X, Y, Z, gap } = data.bed;
   if (![X, Y, Z, gap].every(Number.isFinite))
     throw Error("Invalid printer dimensions.");
+  if (
+    Array.isArray(data.finish) &&
+    data.finish.length === 3 &&
+    data.finish.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
+  )
+    partColor = data.finish;
   reference = data.vehicle;
   if (auto && reference) {
     customVehicle();
@@ -1085,6 +1286,8 @@ function restore(data) {
       "identity",
       "source",
       "purpose",
+      "paint",
+      "bodyStyle",
       ...Object.keys(carKeys),
       ...Object.keys(bodyKeys),
       ...Object.keys(mountKeys),
@@ -1092,6 +1295,7 @@ function restore(data) {
     ])
       if (Object.hasOwn(reference, key)) $(key).value = reference[key] ?? "";
     vehicle();
+    loadMesh();
   }
   queue = parts;
   $("margin").value = Number.isFinite(data.margin) ? data.margin : 0;
@@ -1179,7 +1383,11 @@ action("send", () => {
 msg("");
 profile();
 if (auto) catalog();
-change(preset("Organizer", 120, 80, 24, 2));
+change(
+  auto
+    ? preset("Organizer", 120, 80, 24, 2)
+    : preset("Desk caddy", 152, 94, 37, 3),
+);
 switchTo(auto ? "vehicle" : "create");
 if (!auto && new URLSearchParams(location.search).get("from") === "auto") {
   try {

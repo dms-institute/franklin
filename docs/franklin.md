@@ -1156,7 +1156,22 @@ start a trace, mark perimeter points in order, and enter a thickness. This
 creates a flat prismatic solid from a single outline. Review the geometry
 for self-intersections and scale errors.
 
-Optional AI proposals require a locally running Ollama model accessible to the
+Auto can import up to 10,000 sourced JSON vehicle records. Use the sample
+download for the schema. Attach an authorized STL with length along X, width
+along Y and height along Z. Auto scales it to the selected dimensions and
+rejects scale ratios differing by over 8%. Meshes stay in IndexedDB by vehicle
+identity. Reattach them on another device. Paint and body styles change the
+illustrative presentation only. No licensed manufacturer CAD library is bundled.
+
+For Print turntable reconstruction, film one steady clockwise revolution
+from a fixed side view against a contrasting background. Keep the object
+centered and the turntable out of frame. Enter measured height in mm.
+The model intersects 24 silhouettes. It can fill recesses and holes and
+cannot recover hidden surfaces. Check dimensions before using the mesh.
+
+Text suggestions recognize common parts and units locally. Optional AI can
+use a supported browser language model after installation. Invalid geometry
+gets one correction attempt. Alternatively use a local Ollama model accessible to the
 browser at localhost port 11434. Set OLLAMA_ORIGINS to the exact trusted page
 origin, restart Ollama, and enter the installed model name. Only Propose sends
 the prompt and part parameters, plus the displayed frame if explicitly selected.

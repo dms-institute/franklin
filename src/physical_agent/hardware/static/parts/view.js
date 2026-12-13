@@ -42,12 +42,30 @@ export function viewer(canvas) {
       faces,
       color = [56, 122, 223],
       overlay,
+      finish,
     } of objects) {
       for (const p of vertices) {
         p[0] = W / 2 + (p[0] - (l + r) / 2) * scale;
         p[1] = H / 2 + (p[1] - (t + bottom) / 2) * scale;
         p[2] *= scale;
       }
+      const normals = finish ? vertices.map(() => [0, 0, 0]) : null;
+      if (normals)
+        for (const [i, j, k] of faces) {
+          const [x, y, z] = vertices[i],
+            [X, Y, Z] = vertices[j],
+            [a, b, c] = vertices[k];
+          const u = (Y - y) * (c - z) - (Z - z) * (b - y),
+            v = (Z - z) * (a - x) - (X - x) * (c - z),
+            w = (X - x) * (b - y) - (Y - y) * (a - x);
+          const len = Math.hypot(u, v, w) || 1;
+          for (const index of [i, j, k]) {
+            const n = normals[index];
+            n[0] += u / len;
+            n[1] += v / len;
+            n[2] += w / len;
+          }
+        }
       for (const [i, j, k] of faces) {
         const [x, y, z] = vertices[i],
           [x1, y1, z1] = vertices[j],
@@ -82,14 +100,47 @@ export function viewer(canvas) {
               idx = Y * W + X;
             if (depth[idx] > Z) continue;
             depth[idx] = Z;
-            const shade =
-              lines && Math.min(f, g, 1 - f - g) < 0.018 ? 0.32 : lighting;
+            let shade = lighting,
+              glint = 0;
+            if (normals) {
+              const A = normals[i],
+                B = normals[j],
+                C = normals[k],
+                e = 1 - f - g;
+              const N = A[0] * e + B[0] * f + C[0] * g,
+                M = A[1] * e + B[1] * f + C[1] * g,
+                P = A[2] * e + B[2] * f + C[2] * g;
+              const len = Math.hypot(N, M, P) || 1;
+              shade = 0.78 + (0.49 * (-0.36 * N - 0.85 * M + 0.37 * P)) / len;
+              const reflect = (-2 * M * P) / (len * len);
+              glint =
+                54 * Math.pow(1 - Math.min(1, Math.abs(P / len)), 3) +
+                56 * Math.exp(-Math.pow((reflect - 0.73) * 8, 2)) +
+                16 * Math.max(0, reflect);
+              if (finish === "glass") glint += 24 * Math.max(0, reflect);
+            }
+            if (lines && Math.min(f, g, 1 - f - g) < 0.018) {
+              shade = 0.32;
+              glint = 0;
+            }
             for (let channel = 0; channel < 3; channel++)
-              image.data[idx * 4 + channel] = color[channel] * shade;
+              image.data[idx * 4 + channel] = color[channel] * shade + glint;
             image.data[idx * 4 + 3] = 255;
           }
       }
     }
+    // Depth discontinuities darken recesses and the edges of overlapping parts.
+    for (let y = 6; y < H - 6; y++)
+      for (let x = 6; x < W - 6; x++) {
+        const i = y * W + x,
+          z = depth[i];
+        if (z === -Infinity) continue;
+        let occ = 0;
+        for (const off of [-6, 6, -6 * W, 6 * W, -2, 2, -2 * W, 2 * W])
+          if (depth[i + off] > z + 8) occ++;
+        if (occ)
+          for (let j = 0; j < 3; j++) image.data[4 * i + j] *= 1 - occ * 0.064;
+      }
     ctx.putImageData(image, 0, 0);
   }
   function redraw() {
@@ -124,8 +175,8 @@ export function viewer(canvas) {
     ["side", Math.PI / 2, 0],
   ])
     document.getElementById(id).onclick = () => {
-      yaw = Y;
-      pitch = P;
+      yaw = id === "iso" && scene[0]?.vehicle ? -0.77 : Y;
+      pitch = id === "iso" && scene[0]?.vehicle ? 0.27 : P;
       zoom = 1;
       redraw();
     };
@@ -137,6 +188,11 @@ export function viewer(canvas) {
     redraw();
   };
   return (objects) => {
+    if (!!scene[0]?.vehicle !== !!objects[0]?.vehicle) {
+      yaw = objects[0]?.vehicle ? -0.77 : 0.57;
+      pitch = objects[0]?.vehicle ? 0.27 : 0.68;
+      zoom = 1;
+    }
     scene = objects;
     redraw();
   };

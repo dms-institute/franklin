@@ -2862,3 +2862,10 @@ Reuse the evaluated triangle mesh for display, measurements, packing bounds
 and fabrication file exports. Normalize output to the part bounding box.
 Local storage contains versions only on explicit save. Reference photos and
 video stay in memory unless the user opts into sending a frame to local Ollama.
+
+## Vehicle references and video reconstruction
+
+Keep illustrative vehicle shells separate from measured fit dimensions.
+Store user-supplied CAD in the browser and omit it from portable projects.
+Use calibrated silhouettes for controlled turntable video so reconstruction
+runs locally. Treat the result as an outer approximation.

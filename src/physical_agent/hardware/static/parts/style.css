@@ -489,3 +489,156 @@ dialog::backdrop {
 #actions button {
   padding-inline: 8px;
 }
+body {
+  background: #e8edef;
+  color: #182d39;
+  font-family: Inter, system-ui, sans-serif;
+}
+header {
+  height: 55px;
+  border-bottom: 1px solid #cbd6d9;
+}
+header a:first-child {
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+h1 {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+#desk {
+  box-shadow: 0 10px 30px #233f5012;
+}
+#tools {
+  background: #152d39;
+  padding: 7px 12px;
+}
+#tools button.active,
+button.primary {
+  background: #08756e;
+  color: white;
+}
+button.primary:hover {
+  background: #075e59;
+}
+#center {
+  background: #eef3f5;
+  padding: 14px;
+}
+#stage {
+  border: 1px solid #d4e0e4;
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse 52% 9% at 50% 79%, #405b6638, transparent),
+    linear-gradient(165deg, #f9fbfc 0%, #e2ebef 65%, #d4e0e6);
+  overflow: hidden;
+}
+#preview {
+  max-height: calc(100vh - 390px);
+  filter: drop-shadow(0 12px 9px #183f5129);
+  min-height: 245px;
+}
+#badge,
+#readout {
+  position: absolute;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: #ffffffbc;
+  left: 10px;
+  color: #314c59;
+  z-index: 1;
+}
+#badge {
+  top: 10px;
+  font-weight: 600;
+}
+#readout {
+  bottom: 10px;
+}
+#finishes {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 11px;
+  color: #526875;
+  font-size: 12px;
+}
+#finishes button {
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #bcced3;
+  border-radius: 50%;
+  padding: 0;
+  width: 21px;
+  height: 21px;
+}
+#finishes button:hover {
+  transform: scale(1.2);
+}
+#views {
+  margin-bottom: 10px;
+}
+#views button,
+#actions button {
+  border-radius: 7px;
+}
+#metrics,
+#fitCheck {
+  background: #e8f5f2;
+  color: #155956;
+  font-variant-numeric: tabular-nums;
+}
+#presets button,
+#shapes button {
+  border-color: #d6e2e3;
+  background: #f5f9f8;
+}
+#presets button:hover,
+#shapes button:hover {
+  background: #d9f0eb;
+}
+#paint {
+  padding: 2px;
+  height: 40px;
+}
+#findCar {
+  width: 100%;
+  margin-bottom: 6px;
+}
+#scanner {
+  background: #ecf6f4;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 10px;
+}
+#scanner h3 {
+  margin-top: 0;
+}
+#message:not(:empty) {
+  background: #fff3d6;
+}
+@media (max-width: 660px) {
+  #preview {
+    max-height: 35vh;
+    min-height: 180px;
+  }
+  #center {
+    padding: 8px;
+  }
+  #tools {
+    padding: 5px;
+  }
+  #badge,
+  #readout {
+    font-size: 10px;
+    padding: 4px;
+  }
+  #finishes {
+    margin-top: 7px;
+  }
+  header {
+    height: auto;
+  }
+}

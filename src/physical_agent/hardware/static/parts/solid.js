@@ -1,5 +1,5 @@
 import init from "./manifold.js";
-import { mesh, validate } from "./geometry.js";
+import { mesh, validate } from "./geometry.js?v=7";
 const kernel = await init();
 kernel.setup();
 const { Manifold: M, Mesh } = kernel;
@@ -221,7 +221,24 @@ export function preset(name, w, d, h, t) {
   function add(shape, op, a, b, c, x = 0, y = 0, z = 0) {
     p.features.push({ ...feature(shape, op), w: a, d: b, h: c, x, y, z });
   }
-  if (name === "Organizer") {
+  if (name === "Desk caddy") {
+    p.blank = true;
+    add("Rounded box", "Join", w, d, h);
+    const left = (w - 3 * t) * 0.56,
+      right = w - 3 * t - left;
+    add("Rounded box", "Cut", left, d - 2 * t, h, -w / 2 + t + left / 2, 0, t);
+    for (const sign of [-1, 1])
+      add(
+        "Rounded box",
+        "Cut",
+        right,
+        (d - 3 * t) / 2,
+        h,
+        w / 2 - t - right / 2,
+        (sign * (d - t)) / 4,
+        t,
+      );
+  } else if (name === "Organizer") {
     add("Box", "Join", t, d, h, 0);
     add("Box", "Join", w, t, h);
   } else if (name === "Cable comb") {

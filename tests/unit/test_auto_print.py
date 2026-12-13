@@ -18,7 +18,8 @@ def test_parts_routes_and_modules(tmp_path):
         for route in ("/auto", "/print/"):
             with urlopen(base + route, timeout=5) as page:
                 assert b"/static/parts/app.js" in page.read()
-        for name in ("app.js", "geometry.js", "zip.js", "view.js", "solid.js", "manifold.js"):
+        for name in ("app.js", "geometry.js", "zip.js", "view.js", "solid.js", "manifold.js",
+                     "scan.js", "library.js", "coachwork.js", "coach.js"):
             with urlopen(base + "/static/parts/" + name, timeout=5) as response:
                 assert "javascript" in response.headers["Content-Type"]
         with urlopen(base + "/static/parts/manifold.wasm", timeout=5) as response:

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Franklin Parts</title>
-    <link rel="stylesheet" href="/static/parts/style.css?v=4" />
+    <link rel="stylesheet" href="/static/parts/style.css?v=7" />
   </head>
   <body>
     <header>
@@ -40,7 +40,46 @@
           <article id="vehicle" hidden>
             <div>
               <h2>Vehicle library</h2>
+              <input
+                id="findCar"
+                type="search"
+                placeholder="Search make, year or model"
+                aria-label="Find vehicle"
+              />
               <select aria-label="Reference" id="catalog"></select>
+              <div class="grid">
+                <label
+                  >Body style<select id="bodyStyle">
+                    <option>Hatchback</option>
+                    <option>Saloon</option>
+                    <option>Crossover</option>
+                  </select></label
+                ><label
+                  >Paint<input id="paint" type="color" value="#3578b9"
+                /></label>
+              </div>
+              <details>
+                <summary>My vehicle data &amp; CAD</summary>
+                <p>
+                  Load records with dimensions in mm. The local library is
+                  merged by vehicle name. Attach an STL you have permission to
+                  use, nose at minimum X and Z up. Each axis is fitted to the
+                  reference dimensions.
+                </p>
+                <button id="sampleCars">Example JSON</button
+                ><label
+                  >Import records<input
+                    type="file"
+                    id="records"
+                    accept=".json" /></label
+                ><label
+                  >Attach vehicle STL<input
+                    type="file"
+                    id="carSTL"
+                    accept=".stl" /></label
+                ><button id="unlink">Detach mesh</button>
+                <p id="cadStatus">No mesh attached.</p>
+              </details>
               <p id="citation">
                 <a id="manufacturer" target="_blank" rel="noopener"
                   >Honda UK specifications ↗</a
@@ -97,8 +136,13 @@
                 Body contours and wheel sizes are illustrative. Measure the
                 actual mounting area independently.
               </p>
+              <button id="showcase">Detailed concept · 3MF</button>
+              <p>
+                Presentation assembly with overlapping trim. Use the reference
+                export for the envelope or attached STL.
+              </p>
               <button id="diagram">Save SVG</button>
-              <button id="envelope">Concept model · 3MF</button>
+              <button id="envelope">Reference · 3MF</button>
             </div>
           </article>
           <article id="fitPanel">
@@ -139,19 +183,28 @@
               Build from description
             </button>
             <p>
-              Use a preset name and three dimensions in mm, or ask a local model
-              for a custom design.
+              Try “a pencil cup 8 cm diameter, 10 cm tall”. Review suggested
+              sizes before export.
             </p>
             <details>
-              <summary>Local AI · Ollama</summary>
+              <summary>AI design assistant</summary>
+              <label
+                >Engine<select id="provider">
+                  <option value="ollama">Ollama · local</option>
+                  <option value="browser">Browser language model</option>
+                </select></label
+              >
+              <button id="install">Install browser model</button>
+              <p>Optional download of several GB on compatible browsers.</p>
               <label>Model<input id="ollamaModel" value="llama3.2" /></label>
               <label
                 ><input type="checkbox" id="vision" /> Include selected photo or
                 video frame</label
               ><button id="suggest">Generate with AI</button>
               <p>
-                Requires Ollama on localhost:11434 with this origin allowed.
-                Check estimated dimensions.
+                Install a browser model or allow this origin in Ollama on
+                localhost:11434. Only Ollama can receive a frame. Check
+                estimated dimensions.
               </p>
             </details>
             <h3>Starting shapes</h3>
@@ -162,6 +215,10 @@
           </article>
           <article id="mediaPanel">
             <h2>Reference studio</h2>
+            <p>
+              Choose a photo for a flat trace or a turntable video for automatic
+              3D reconstruction.
+            </p>
             <input type="file" id="media" accept="image/*,video/*" /><video
               hidden
               id="video"
@@ -169,6 +226,35 @@
               playsinline
             ></video
             ><button hidden id="frame">Use paused frame</button>
+            <div id="scanner" hidden>
+              <h3>Turntable scan</h3>
+              <p>
+                Film one steady clockwise revolution from the side. Center the
+                axis against a plain contrasting background. Keep camera and
+                zoom fixed. Every horizontal slice must span the axis. Exclude
+                the turntable itself.
+              </p>
+              <label
+                >Measured height (mm)<input
+                  id="scanHeight"
+                  type="number"
+                  min="0.1"
+                  max="2000" /></label
+              ><label
+                >Background threshold<input
+                  id="threshold"
+                  type="range"
+                  min="8"
+                  max="180"
+                  value="48" /></label
+              ><button id="reconstruct" class="primary">
+                Reconstruct from video
+              </button>
+              <p>
+                Outer silhouette estimate. Recesses, holes and hidden surfaces
+                need manual editing.
+              </p>
+            </div>
             <label
               >Ruler span (mm)<input type="number" id="scale" value="100"
             /></label>
@@ -245,6 +331,7 @@
             <canvas hidden id="photo"></canvas>
           </div>
           <div id="stage">
+            <span id="badge"></span>
             <canvas
               id="preview"
               width="1040"
@@ -253,6 +340,7 @@
             ></canvas>
             <div id="readout"></div>
           </div>
+          <div id="finishes"><span>Finish</span></div>
           <div class="bar" id="actions">
             <button id="undo">Undo</button><button id="redo">Redo</button
             ><button id="stl">Part STL</button><button id="mf">Part 3MF</button
@@ -340,6 +428,6 @@
       </div>
       <footer id="digest"></footer>
     </main>
-    <script type="module" src="/static/parts/app.js?v=4"></script>
+    <script type="module" src="/static/parts/app.js?v=7"></script>
   </body>
 </html>
