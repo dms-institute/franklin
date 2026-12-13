@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "dual_arm_benchmark_v1",
+  "kind": "dual_arm_upper_body",
+  "status": "simulation_model",
+  "base_frame": "bench_world",
+  "description": "Deterministic bounded-workspace robot model for early feasibility checks; not a claim of IK or dynamic feasibility.",
+  "kinematics": {
+    "model_type": "bounded_spherical_workspace",
+    "workspaces": [
+      {
+        "arm_id": "left_arm",
+        "shoulder_position_m": [-0.15, 0.32, 0.42],
+        "minimum_reach_m": 0.12,
+        "maximum_reach_m": 0.75,
+        "minimum_z_m": -0.02,
+        "maximum_z_m": 0.72
+      },
+      {
+        "arm_id": "right_arm",
+        "shoulder_position_m": [-0.15, -0.32, 0.42],
+        "minimum_reach_m": 0.12,
+        "maximum_reach_m": 0.75,
+        "minimum_z_m": -0.02,
+        "maximum_z_m": 0.72
+      }
+    ]
+  },
+  "tool_mounts": [
+    {
+      "arm_id": "left_arm",
+      "interface": "robot.parallel_gripper",
+      "maximum_payload_kg": 1.5
+    },
+    {
+      "arm_id": "right_arm",
+      "interface": "robot.parallel_gripper",
+      "maximum_payload_kg": 1.5
+    }
+  ],
+  "safety_limits": {
+    "maximum_tcp_speed_m_s": 0.25,
+    "maximum_payload_kg": 1.5,
+    "human_review_required": true
+  },
+  "provenance": {
+    "record_source": "benchmark-authored conservative model",
+    "geometry_source": "bounded workspace approximation only",
+    "physical_validation": false,
+    "unresolved": [
+      "no URDF/MJCF linkage in analytic adapter",
+      "no joint-limit IK",
+      "no self-collision model"
+    ]
+  }
+}
