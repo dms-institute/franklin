@@ -2470,3 +2470,9 @@ Drones supports profile swaps, mount and tray checks, mass comparisons and parts
 ## Local assistant routes
 
 `GET /api/thumbnail?size=N` returns a PNG of the session's design (128-1024 px). `GET /jarvis` puts a browser on a local assistant's Studio session and opens `/studio?watch=1`, which refreshes when the design changes. `/jarvis` answers 404 unless `FRANKLIN_JARVIS=1`, the client is loopback, `Host` is 127.0.0.1 or localhost and no forwarding header is present, so it never works through a tunnel or on hosted Studio. Both routes sit behind the usual Studio access check.
+
+## Independent Git recovery verification
+
+Focused assembly, fabrication, DXF, readiness and traveler regression suite:
+85 passed. The full suite remains blocked by missing optional Bio/Nano sources
+and host graphics libraries. No production deployment is implied.

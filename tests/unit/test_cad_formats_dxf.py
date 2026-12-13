@@ -28,22 +28,22 @@ def test_cad_format_registry_includes_dxf() -> None:
     assert CAD_MIME_TYPES[".stl"] == "model/stl"
     assert "dxf" in EXPORT_FORMATS
     assert ".dxf" in EXPORTABLE_CAD_EXTENSIONS
-    assert ".dxf" not in IMPORTABLE_CAD_EXTENSIONS
+    assert ".dxf" in IMPORTABLE_CAD_EXTENSIONS
     assert mime_for_path("profiles.dxf") == "image/vnd.dxf"
     assert mime_for_path(Path("a/b/c.DXF")) == "image/vnd.dxf"
     assert cad_format_for_path("out.dxf") == "dxf"
     assert is_exportable_cad("out.dxf")
-    assert not is_importable_cad("out.dxf")
+    assert is_importable_cad("out.dxf")
     assert normalize_cad_mime("application/dxf") == "image/vnd.dxf"
     assert normalize_cad_mime("image/vnd.dxf") == "image/vnd.dxf"
     assert normalize_cad_mime("text/plain") is None
 
 
-def test_editor_rejects_dxf_import(tmp_path: Path) -> None:
+def test_editor_rejects_empty_dxf_profile(tmp_path: Path) -> None:
     target = tmp_path / "blank.dxf"
     target.write_text("0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n", encoding="ascii")
     session = EditSession()
-    with pytest.raises(EditorError, match="cannot import.*\\.dxf"):
+    with pytest.raises(EditorError, match="no closed.*profile"):
         session.import_geometry(str(target))
 
 

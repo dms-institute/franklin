@@ -123,3 +123,20 @@ def test_markdown_lists_cuts_prints_and_purchases(desk_package) -> None:
     assert "## Printed parts" in text
     assert "## Purchased" in text
     assert "Nothing here has been built" in text
+
+
+def test_mesh_only_print_reports_unknown_mass(tmp_path: Path) -> None:
+    assembly = build_sample("desk")
+    part = next(i.part for i in assembly.instances if i.part.category == "printed")
+    # Preserve the mesh but remove the solid representation and declared mass.
+    mesh = part.mesh()
+    for instance in assembly.instances:
+        if instance.part.id == part.id:
+            instance.part = instance.part.model_copy(update={
+                "solids": [], "display_mesh": mesh, "mass_kg": None,
+            })
+    result = write_fabrication_package(assembly, tmp_path, samples=6000)
+    item = next(i for i in result["package"]["printed_parts"] if i["part_id"] == part.id)
+    assert item["estimated_mass_kg"] is None
+    assert item["triangle_count"] > 0
+    assert "missing" in (tmp_path / "fabrication.md").read_text()

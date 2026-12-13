@@ -74,7 +74,7 @@ class PrintItem(BaseModel):
     sha256: str
     triangle_count: int
     bounding_box_m: list[float]
-    estimated_mass_kg: float
+    estimated_mass_kg: float | None
 
 
 class HoleItem(BaseModel):
@@ -170,7 +170,10 @@ class FabricationPackage(BaseModel):
                       "| ---: | --- | --- | --- | ---: |"]
             lines += [
                 f"| {item.quantity} | {item.part_id} | {item.material} | "
-                f"`{item.file}` | {item.estimated_mass_kg * 1000:.1f} |"
+                f"`{item.file}` | "
+                + ("missing" if item.estimated_mass_kg is None
+                   else f"{item.estimated_mass_kg * 1000:.1f}")
+                + " |"
                 for item in self.printed_parts
             ]
             lines.append("")
@@ -340,9 +343,13 @@ def build_fabrication_package(
         part = parts_by_id[part_id]
         mesh = part.mesh()
         low, high = mesh.bounds()
-        properties = compute_mass_properties(
-            part.solids, fallback_material=part.material, samples=samples
-        )
+        # A display mesh need not carry constructive solids. Keep unknown
+        # mass explicitly missing rather than inventing a volume or density.
+        mass = part.mass_kg
+        if part.solids:
+            mass = compute_mass_properties(
+                part.solids, fallback_material=part.material, samples=samples
+            ).mass_kg
         printed_items.append(
             PrintItem(
                 part_id=part_id,
@@ -355,7 +362,7 @@ def build_fabrication_package(
                 bounding_box_m=[
                     round(hi - lo, 5) for lo, hi in zip(low, high, strict=True)
                 ],
-                estimated_mass_kg=round(properties.mass_kg, 5),
+                estimated_mass_kg=round(mass, 5) if mass is not None else None,
             )
         )
 

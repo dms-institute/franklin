@@ -2826,3 +2826,11 @@ Studio uses launch-scoped loopback settings and a dedicated local token to avoid
 ## Drones component profiles
 
 Use explicit illustrative profiles and residual mass so that swaps account for part quantities without double counting. Clear measured thrust after a propulsion change. KV alone does not determine thrust.
+
+## Recovered engineering test baseline
+
+Fabrication exports preserve mesh-only parts without inventing a mass from
+absent constructive solids. A declared mass can be retained; otherwise the
+mass field is null and the report says missing. DXF registration tests reflect
+the existing planar-profile importer and still require rejection of empty DXF
+profiles. These changes do not certify fabrication readiness or physical safety.
