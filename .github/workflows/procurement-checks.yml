@@ -1,0 +1,28 @@
+name: Native procurement checks
+on:
+  pull_request:
+    paths:
+      - 'src/physical_agent/hardware/price_index.py'
+      - 'src/physical_agent/hardware/procurement*.py'
+      - 'src/physical_agent/hardware/merchant_offers.py'
+      - 'tests/unit/test_price_index.py'
+      - 'tests/unit/test_procurement_handoff.py'
+      - '.github/workflows/procurement-checks.yml'
+  push:
+    branches: [feature/agent-procurement]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,simulation]'
+      - run: python -m pytest -q tests/unit/test_price_index.py tests/unit/test_procurement_handoff.py
+      - run: python -m physical_agent.hardware.procurement_cli --help
