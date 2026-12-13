@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "id": "motor_bracket_nema17_generated_v1",
+  "kind": "motor_mount_bracket",
+  "manufacturer": "benchmark_generated",
+  "part_number": "PA-MB-N17-001",
+  "source_urls": [],
+  "status": "manufacturable_custom",
+  "geometry": {
+    "cad_file": "generated/motor_bracket_nema17_generated_v1.stl",
+    "mass_kg": 0.058,
+    "frame": "bracket_corner",
+    "bounding_box_m": [0.05, 0.05, 0.02]
+  },
+  "interfaces": [
+    {
+      "id": "motor_mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "standard": "NEMA17",
+        "thread": "M3",
+        "square_spacing_m": 0.031,
+        "center_bore_diameter_m": 0.024
+      }
+    },
+    {
+      "id": "frame_mount",
+      "type": "mechanical.t_slot_bracket",
+      "parameters": {"series": 5, "thread": "M5", "hole_spacing_m": 0.02}
+    }
+  ],
+  "manufacturing": {
+    "process": "laser_cut_and_bend",
+    "material": "6061-T6 aluminum",
+    "thickness_m": 0.005,
+    "minimum_inside_bend_radius_m": 0.005,
+    "general_tolerance_m": 0.0002
+  },
+  "models": {"cad": "verified", "rigid_body": "estimated"},
+  "uncertainty": {"bend_allowance_m": {"low": -0.0002, "high": 0.0002}},
+  "provenance": {
+    "record_source": "benchmarks/printer_axis generated fixture",
+    "geometry_source": "physical_agent analytic CAD parameters",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

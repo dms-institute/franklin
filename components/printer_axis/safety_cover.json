@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "id": "rail_end_safety_cover_generated_v1",
+  "kind": "safety_cover",
+  "manufacturer": "benchmark_generated",
+  "part_number": "PA-SC-001",
+  "source_urls": [],
+  "status": "manufacturable_custom",
+  "geometry": {
+    "cad_file": "generated/rail_end_safety_cover_generated_v1.stl",
+    "mass_kg": 0.03,
+    "frame": "cover_center",
+    "bounding_box_m": [0.05, 0.04, 0.035]
+  },
+  "interfaces": [
+    {
+      "id": "frame_mount",
+      "type": "mechanical.t_slot_bracket",
+      "parameters": {"series": 5, "thread": "M5", "hole_count": 2}
+    }
+  ],
+  "manufacturing": {
+    "process": "fused_filament_fabrication",
+    "material": "PETG",
+    "minimum_wall_m": 0.002,
+    "general_tolerance_m": 0.0003
+  },
+  "models": {"cad": "verified", "rigid_body": "estimated"},
+  "uncertainty": {"print_shrink_percent": {"low": 0.2, "high": 0.8}},
+  "provenance": {
+    "record_source": "benchmarks/printer_axis generated fixture",
+    "geometry_source": "physical_agent analytic CAD parameters",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

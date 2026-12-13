@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "printer_axis_components_v1",
+  "description": "Grounded inventory for the deterministic 3D-printer linear-axis benchmark.",
+  "component_records": [
+    "components/printer_axis/frame_extrusion.json",
+    "components/printer_axis/linear_rail.json",
+    "components/printer_axis/carriage.json",
+    "components/printer_axis/stepper_motor.json",
+    "components/printer_axis/timing_belt.json",
+    "components/printer_axis/drive_pulley.json",
+    "components/printer_axis/idler_pulley.json",
+    "components/printer_axis/rail_fasteners.json",
+    "components/printer_axis/frame_fasteners.json",
+    "components/printer_axis/limit_switch.json",
+    "components/printer_axis/controller.json",
+    "components/printer_axis/motor_bracket.json",
+    "components/printer_axis/safety_cover.json",
+    "components/printer_axis/belt_clamp.json"
+  ],
+  "grounding_summary": {
+    "real_component_count": 11,
+    "manufacturable_custom_count": 3,
+    "unresolved_model_flags": [
+      "belt stiffness requires physical calibration",
+      "fastener torque coefficient is estimated",
+      "custom-part physical validation is pending"
+    ]
+  }
+}

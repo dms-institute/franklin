@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "motor_bracket_incompatible_nema23",
+  "kind": "motor_mount_bracket",
+  "manufacturer": "benchmark_generated",
+  "part_number": "PA-INVALID-N23-PATTERN",
+  "source_urls": [],
+  "status": "invalid_fixture",
+  "geometry": {
+    "cad_file": "generated/motor_bracket_incompatible_nema23.stl",
+    "mass_kg": 0.08,
+    "frame": "bracket_corner",
+    "bounding_box_m": [0.065, 0.065, 0.05]
+  },
+  "interfaces": [
+    {
+      "id": "motor_mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "standard": "NEMA23",
+        "thread": "M5",
+        "square_spacing_m": 0.04714,
+        "center_bore_diameter_m": 0.0381
+      }
+    }
+  ],
+  "expected_validation": {
+    "passed": false,
+    "error_code": "incompatible_bolt_pattern",
+    "against_component": "stepper_motor_17hs19_2004s1",
+    "exact_mismatches": {
+      "standard": ["NEMA23", "NEMA17"],
+      "thread": ["M5", "M3"],
+      "square_spacing_m": [0.04714, 0.031]
+    }
+  },
+  "models": {"cad": "verified", "rigid_body": "estimated"},
+  "uncertainty": {},
+  "provenance": {
+    "record_source": "deliberately invalid benchmark fixture",
+    "geometry_source": "physical_agent analytic CAD parameters",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

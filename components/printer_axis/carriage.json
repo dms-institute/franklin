@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "linear_carriage_hiwin_mgn12h",
+  "kind": "linear_guide_carriage",
+  "manufacturer": "HIWIN",
+  "part_number": "MGN12HZ0C",
+  "source_urls": [
+    "https://www.hiwin.us/wp-content/uploads/Linear_Guideways.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.054,
+    "frame": "component_origin",
+    "bounding_box_m": [0.0454, 0.027, 0.010]
+  },
+  "interfaces": [
+    {
+      "id": "rail_race",
+      "type": "mechanical.linear_guide_carriage",
+      "parameters": {"series": "MGN12", "preload": "Z0"}
+    },
+    {
+      "id": "payload_mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "thread": "M3",
+        "pattern_spacing_m": [0.02, 0.015],
+        "hole_count": 4
+      }
+    }
+  ],
+  "performance": {"basic_dynamic_load_rating_n": 3720},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"mass_percent": 5, "rolling_friction_coefficient": {"low": 0.002, "high": 0.01}},
+  "provenance": {
+    "record_source": "manufacturer linear-guide catalog",
+    "geometry_source": "manufacturer MGN12H section dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "id": "drive_pulley_pololu_1817",
+  "kind": "synchronous_pulley",
+  "manufacturer": "Pololu",
+  "part_number": "1817",
+  "source_urls": ["https://www.pololu.com/product/1817"],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.012,
+    "frame": "shaft_axis",
+    "bounding_box_m": [0.016, 0.016, 0.016]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {"diameter_m": 0.005, "retention": "set_screw"}
+    },
+    {
+      "id": "teeth",
+      "type": "mechanical.synchronous_pulley",
+      "parameters": {"profile": "GT2", "pitch_m": 0.002, "tooth_count": 20, "belt_width_m": 0.006}
+    }
+  ],
+  "performance": {"pitch_diameter_m": 0.01273},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"mass_percent": 10},
+  "provenance": {
+    "record_source": "supplier product page",
+    "geometry_source": "supplier nominal dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}
