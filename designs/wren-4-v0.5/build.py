@@ -1,4 +1,4 @@
-"""Wren 4 v0.5.0 editable Franklin dry-fit model. Source dimensions in mm."""
+"""Wren 4 v0.5.1 editable Franklin dry-fit model. Source dimensions in mm."""
 import hashlib
 import json
 import math
@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parent
 ANGLES = [45, 135, 225, 315]
 ROOTS = [28, 37]
 PROP = 101.6
+TRAY_WIDTH = 30
+TRAY_LENGTH = 44
+TRAY_CENTER = 48
+FOOTPRINTS = {"GPS": (25,25), "camera": (19.6,14)}
 
 
 def xy(r, a):
@@ -23,10 +27,10 @@ def xy(r, a):
 
 
 def layout(r):
-    # Nearest disk edge to a 24 mm wide accessory rail on the longitudinal axis.
+    # Nearest disk edge to a 30 mm wide accessory rail on the longitudinal axis.
     return dict(radius_mm=r, adjacent_gap_mm=r * math.sqrt(2) - PROP,
                 hub_gap_mm=math.hypot(r/math.sqrt(2)-38, r/math.sqrt(2)-33) - PROP/2,
-                rail_gap_mm=r / math.sqrt(2) - 12 - PROP / 2)
+                rail_gap_mm=r / math.sqrt(2) - TRAY_WIDTH/2 - PROP / 2)
 
 
 def plate(name, w, h, t, holes):
@@ -46,8 +50,8 @@ def specifications(r):
     holes = [(d-c,0,3.3) for d in ROOTS] + [(r-c,0,6)]
     holes += [(r-c+x,y,2.3) for x in (-4.5,4.5) for y in (-4.5,4.5)]
     yield plate("arm",length,20,6,holes), [(*xy(c,a),-3,a) for a in ANGLES]
-    yield plate("tray",36,24,2, [(-12,y,3.3) for y in (-7,7)] +
-                [(x,y,3) for x in (0,13) for y in (-8,8)]), [(44,0,4,0),(-44,0,4,180)]
+    yield plate("tray",TRAY_LENGTH,TRAY_WIDTH,2, [(-16,y,3.3) for y in (-7,7)] +
+                [(x,y,3) for x in (0,13) for y in (-8,8)]), [(TRAY_CENTER,0,4,0),(-TRAY_CENTER,0,4,180)]
 
 
 class PlateCAD(CadQueryAdapter):
@@ -95,15 +99,22 @@ def main(out):
             asm.add(f"{spec.part_id}_{i}",part,world_transform=pose)
             solids.append(shape.rotate((0,0,0),(0,0,1),a).translate((x,y,z)))
     cad.assembly_step(solids,out)
-    checks = dict(trials=trials,selected=chosen,printed_solids=len(solids),
+    margins = {}
+    for component,(length,width) in FOOTPRINTS.items():
+        # Reserve the inner 14 mm for the deck and the fasteners.
+        margin = min((TRAY_LENGTH-14-length)/2, (TRAY_WIDTH-width)/2)
+        if margin < 2:
+            raise ValueError(f"{component} footprint lacks edge clearance")
+        margins[component] = margin
+    checks = dict(tray_footprint_margin_mm=margins, trials=trials,selected=chosen,printed_solids=len(solids),
                   nominal_solid_cm3=sum(s.Volume() for s in solids)/1000,
                   physical_validation=False,flight_ready=False,electronics_fit="unverified")
     (out/"checks.json").write_text(json.dumps(checks,indent=2))
     (out/"assembly.json").write_text(asm.model_dump_json(indent=2))
     files = {f"geometry/{p.name}":p.read_bytes() for p in out.iterdir()}
     files.update({f"manufacturing/{p.name}":p.read_bytes() for p in [ROOT/"build.py",ROOT/"BOM.csv",ROOT/"README.md"]})
-    package = out/"wren4-v0.5.0.fdev.zip"
-    export_device_package(asm,package,version="0.5.0",extra_files=files,
+    package = out/"wren4-v0.5.1.fdev.zip"
+    export_device_package(asm,package,version="0.5.1",extra_files=files,
                           description="Unpowered fit study only. No flight or structural qualification.")
     report = validate_device_package(package)
     (out/"validation.json").write_text(json.dumps(report,indent=2))

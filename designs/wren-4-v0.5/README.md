@@ -1,4 +1,4 @@
-# Wren 4 v0.5.0 | Unpowered mechanical fit prototype
+# Wren 4 v0.5.1 | Unpowered mechanical fit prototype
 
 This revision replaces the one-piece custom plate with a printed hub, four interchangeable
 arms and two interchangeable accessory trays. The project uses SI units internally and
@@ -37,3 +37,17 @@ The controller listing supports the nominal hole spacing but the seller suggests
 frames. Its electrical compatibility with this motor, analog camera and GPS remains open.
 The stretch budget and the $150 ceiling are unmet. Ground radio, viewing equipment,
 charger, tools and spares are outside the subtotal.
+
+## Fit revision and procurement notes
+
+The first prototype used a 24 mm tray. The [GPS listing](https://robofusion.net/products/mg-a01-gps-module)
+specifies 25 × 25 × 7.8 mm. Both trays now provide a 30 × 30 mm outer zone after the
+inner 14 mm is reserved. The [camera listing](https://www.rotorxpress.com/product/eachine-tx05-0-01-5-25-50-100-250mw-switchable-w-osd-aio-5-8g-72ch-vtx-600tvl-ntsc-mini-fpv-camera/)
+gives 19.6 × 14 mm. The check covers footprints only. It excludes the lens, connectors,
+retention and cables. The [battery listing](https://flyhighfpv.com/products/cnhl-black-lipo-4s-1500mah)
+gives 37 × 35 × 75 mm and 183 g. This pack needs an independent retention and mass review.
+
+[AstroRC](https://astrorc.net/products/25-5mm-aio-jhemcu-ghf405aio-icm-40a-f4-2-6s)
+has an indexed F405 Pro offer at $49.32 with conflicting stock indicators. This would
+bring the seven-line estimate to $140.25 if compatible. It is excluded from the BOM
+until its revision, stock, delivered cost and compatibility are confirmed.
