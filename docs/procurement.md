@@ -64,3 +64,19 @@ URL, credential, or unreviewed merchant data. Snapshot generation rejects URLs
 with queries/fragments and non-country destinations, strips internal BOM IDs and
 private notes, and retains observation times. No live merchant calls or purchases
 are performed by the page. Keep real snapshots outside the source repository.
+
+## Merchant feed discovery
+
+Franklin can ingest authorized merchant CSV or TSV product feeds without an
+aggregator. Use a merchant-supplied file with headers id, title, link, price,
+pack_size and optional stock_packs, availability. Price must include currency
+(e.g. 6.99 USD). Variant IDs and pack sizes must be explicit. If the merchant
+uses a different format, normalize it locally according to its terms.
+
+    python -m physical_agent.hardware.procurement_cli import-feed merchant.csv --merchant Example --allowed-host shop.example --destination US --observed-at 2026-12-12T15:00:00Z --merchant-permission
+    python -m physical_agent.hardware.procurement_cli discover request.json
+
+The observation timestamp must correspond to the actual feed retrieval.
+Discovery ranks indexed SKU and name matches for each BOM line; it does not
+approve substitutions, guarantee compatibility, invent stock counts or order
+parts. Merchant feed agreements and access restrictions remain applicable.
