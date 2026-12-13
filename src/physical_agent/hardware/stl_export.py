@@ -463,13 +463,23 @@ def _count_triangle_self_intersections(mesh: Mesh) -> int:
     mins = points[faces].min(axis=1)
     maxs = points[faces].max(axis=1)
     hits = 0
-    for i in range(n):
-        for j in range(i + 1, n):
-            if len(set(faces[i]) & set(faces[j])) > 0:
+    # Sweep along the widest axis. Compare only overlapping bounds, retaining
+    # touching boxes for the exact test and excluding shared vertices as before.
+    axis = int(np.argmax(np.ptp(points, axis=0)))
+    order = np.argsort(mins[:, axis], kind="stable")
+    starts = mins[order, axis]
+    for pos, i in enumerate(order):
+        stop = np.searchsorted(starts, maxs[i, axis], side="right")
+        candidates = order[pos + 1:stop]
+        overlaps = np.all((mins[candidates] <= maxs[i]) & (maxs[candidates] >= mins[i]), axis=1)
+        for j in candidates[overlaps]:
+            if set(faces[i]).intersection(faces[j]):
                 continue
-            if np.any(maxs[i] < mins[j]) or np.any(maxs[j] < mins[i]):
-                continue
-            if _triangles_intersect(points[faces[i]], points[faces[j]]):
+            if j < i:
+                first, second = j, i
+            else:
+                first, second = i, j
+            if _triangles_intersect(points[faces[first]], points[faces[second]]):
                 hits += 1
                 if hits >= 25:
                     return hits

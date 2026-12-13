@@ -123,3 +123,15 @@ def test_export_assembly_and_parts_modes(tmp_path: Path) -> None:
         assert (r_high[i] - r_low[i]) == pytest.approx(
             src_high[i] - src_low[i], abs=1.5e-3
         )
+
+
+def test_sweep_finds_crossing_faces_in_either_order_and_ignores_disjoint_faces():
+    from physical_agent.hardware.solids import Mesh
+    from physical_agent.hardware.stl_export import _count_triangle_self_intersections
+
+    vertices = [(0, 0, 0), (2, 0, 0), (0, 2, 0),
+                (0.25, 0.25, -1), (0.25, 0.25, 1), (1, 1, 1),
+                (-3, 0, 1), (-4, 1, 1), (-3, 1, -1)]
+    faces = [(0, 1, 2), (3, 4, 5), (6, 7, 8)]
+    for order in [faces, faces[::-1]]:
+        assert _count_triangle_self_intersections(Mesh(vertices=vertices, triangles=order)) == 1
