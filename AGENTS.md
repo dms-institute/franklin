@@ -115,6 +115,29 @@ with the source recorded in its provenance string — not `measured`, and not
    collision-stop, or authorization code paths.
 10. Keep output writes within configured local allowlists.
 
+## Platform terms and service limits
+
+Before using an external service, API, repository host, compute provider, data
+source or automated integration, check its current terms, acceptable-use rules,
+license, authorization requirements and applicable usage limits. Use only
+permitted endpoints and workloads, respect quotas and rate limits, and do not
+evade restrictions with additional accounts, tokens, proxies or other methods.
+If permission or the applicable terms are unclear, stop that external action
+and seek clarification; continue independent local work where possible.
+
+Use private Git and owned or paid-for compute for CI/CD, subject to that
+provider's terms. Do not add or enable GitHub Actions workflows, use GitHub
+hosted runners, or access GitHub through alternate accounts while restrictions
+remain. Even after reinstatement, GitHub is for approved public distribution
+and collaboration, not CI/CD, unless David explicitly changes this policy after
+reviewing the current terms. Never assume that a technical capability, free
+quota, existing account or public endpoint constitutes permission.
+
+Keep credentials, private research, databases and deployment settings out of
+public history. Audit any public export before publishing. Follow existing
+merchant approvals, data licensing and engineering safety rules; stop and
+report suspected policy violations instead of working around them.
+
 ## Resuming work
 
 For a practical handoff checklist (setup, surfaces, hosted PhysIDE pointers,

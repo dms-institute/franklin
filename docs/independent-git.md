@@ -13,3 +13,18 @@ assets and tests; exclude server configuration, untracked files and secrets.
 Verify the sanitized checkout before publication. Once authorized access is
 restored, reconcile with existing remote history and push only reviewed public
 refs. Do not force-push or overwrite existing remote history by default.
+
+
+## Platform compliance gate
+
+Private Git and independent compute remain the default. Before a new external
+integration, record the service, authorized purpose, relevant terms, usage
+limits, and any required approval in the task documentation. If these are
+unclear, do not run the integration. Never evade suspensions or usage limits.
+
+`scripts/check-hosting-policy.sh` rejects GitHub Actions workflow files in a
+checkout. Run it before tests and before preparing a public release; it is
+a narrow preventive check, not proof of compliance with all service terms.
+Keep GitHub Actions disabled when an authorized public mirror is established.
+Do not restore archived workflows from Git history. Public export review must
+also cover secrets, private research and licensing.
