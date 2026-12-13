@@ -1,14 +1,13 @@
 import {
+  vehicleDimensions,
   vehicleModel,
   fit,
   kinds,
-  validate,
   mesh,
   pack,
-  placed,
   stl,
   threeMF,
-} from "./geometry.js";
+} from "./geometry.js?v=3";
 import { zipSync } from "./zip.js";
 const $ = (id) => document.getElementById(id),
   auto = location.pathname.startsWith("/auto");
@@ -30,16 +29,22 @@ function fields(id, labels) {
   for (const [key, label] of Object.entries(labels)) {
     const l = document.createElement("label"),
       i = document.createElement("input");
-    l.textContent = label + " (mm)";
+    l.textContent =
+      label + (["rx", "ry", "rz"].includes(key) ? " (°)" : " (mm)");
     i.type = "number";
     i.step = "any";
-    i.id = key;
+    i.id = id === "props" && ["w", "d", "h"].includes(key) ? "prop" + key : key;
     l.append(i);
     $(id).append(l);
-    if (id !== "bed") $("target").add(new Option(label, key));
+    if (["dims", "carDims", "fitDims", "bodyDims"].includes(id))
+      $("target").add(new Option(label, key));
   }
 }
 const profiles = {
+  "Bambu Lab P1S": [256, 256, 256],
+  "Bambu Lab X1 Carbon": [256, 256, 256],
+  "Prusa XL": [360, 360, 360],
+  "Prusa CORE One": [250, 220, 270],
   "Bambu Lab A1 mini": [180, 180, 180],
   "Bambu Lab A1": [256, 256, 256],
   "Prusa MK4S": [250, 210, 220],
@@ -59,10 +64,35 @@ function assign(obj) {
 }
 const read = (keys) =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, $(k).valueAsNumber]));
-const part = () => ({ kind: $("kind").value, ...read(partKeys) });
-let queue = [],
-  angle = 0.6,
-  tilt = 0.62;
+import { viewer } from "./view.js";
+import { build, shapes, feature, importSTL, preset } from "./solid.js";
+const draw = viewer($("preview"));
+let current,
+  selected = -1,
+  queue = [],
+  reference = null,
+  tab = "",
+  displayPlate = 0,
+  showVehicle = false;
+const past = [],
+  future = [];
+const mountKeys = { mx: "Longitudinal", my: "Lateral", mz: "Elevation" };
+const props = {
+  w: "Width",
+  d: "Depth",
+  h: "Height",
+  x: "X",
+  y: "Y",
+  z: "Z",
+  rx: "Rotate X",
+  ry: "Rotate Y",
+  rz: "Rotate Z",
+};
+fields("props", props);
+fields("position", mountKeys);
+assign({ mx: 2000, my: 800, mz: 600 });
+$("mount").hidden = !auto;
+$("printing").hidden = auto;
 document.title = $("title").textContent = auto
   ? "Franklin Auto"
   : "Franklin Print";
@@ -72,7 +102,33 @@ $("send").textContent = auto ? "Open in Print →" : "Add to plates";
 options("kind", kinds);
 options("printer", Object.keys(profiles));
 fields("dims", partKeys);
-if (auto) fields("carDims", carKeys);
+const bodyKeys = {
+  overhang: "Front overhang",
+  diameter: "Tire diameter",
+  roofStart: "Roof start from nose",
+  roofEnd: "Roof end from nose",
+};
+if (auto) {
+  fields("carDims", carKeys);
+  fields("bodyDims", bodyKeys);
+}
+function vehicleData() {
+  const data = read(carKeys);
+  for (const key of Object.keys(bodyKeys))
+    if ($(key).value !== "") data[key] = $(key).valueAsNumber;
+  return data;
+}
+function resetBody() {
+  for (const key of Object.keys(bodyKeys)) $(key).value = "";
+}
+action(
+  "bodyDims",
+  () => {
+    showVehicle = true;
+    render();
+  },
+  "input",
+);
 fields("bed", bedKeys);
 $("fitPanel").hidden = !auto;
 const fitKeys = {
@@ -83,13 +139,8 @@ const fitKeys = {
 };
 if (auto) {
   fields("fitDims", fitKeys);
-  $("mc").value = 0.5;
+  assign({ mc: 0.5, mw: 110, md: 76, mh: 22 });
 }
-action("fit", () => {
-  const { mw, md, mh, mc } = read(fitKeys);
-  assign(fit($("purpose").value, mw, md, mh, part().t, mc));
-  render();
-});
 function profile() {
   const [X, Y, Z] = profiles[$("printer").value];
   assign({ X, Y, Z, gap: 4 });
@@ -109,6 +160,7 @@ function customVehicle() {
   $("citation").hidden = true;
 }
 function catalog() {
+  resetBody();
   const row = cars[$("catalog").selectedIndex];
   const [, slug, L, W, H, B] = row || ["", "", "", "", "", ""];
   $("citation").hidden = !row;
@@ -118,12 +170,19 @@ function catalog() {
   $("manufacturer").href = source;
   assign({ identity: row ? $("catalog").value : "", source, L, W, H, B });
   vehicle();
+  if (current) render();
 }
 function vehicle() {
   const { L, W, H, B } = read(carKeys),
     svg = $("car");
   svg.replaceChildren();
   if (![L, W, H, B].every((n) => n > 0 && n <= 30000) || B >= L) return false;
+  let geometry;
+  try {
+    geometry = vehicleDimensions(vehicleData());
+  } catch {
+    return false;
+  }
   const s = Math.min(524 / L, 230 / (W + H)),
     l = L * s,
     w = W * s,
@@ -131,13 +190,14 @@ function vehicle() {
     b = B * s,
     x = (640 - l) / 2,
     y = 32 + h,
-    r = Math.min(h * 0.21, (l - b) / 4, b / 5);
+    r = geometry.r * s,
+    front = geometry.front * s;
   svg.innerHTML = `<g transform="translate(${x},0)" font-family="system-ui" font-size="13" fill="#145c54">
  <text x="${l / 2}" y="20" text-anchor="middle">${L} mm</text>
  <g stroke="#227469" fill="#d2ece3"><rect y="32" width="${l}" height="${h}" fill="none" stroke-dasharray="5 5"/>
- <path d="M0 ${y - r} V${32 + h * 0.54} L${l * 0.19} ${32 + h * 0.45} L${l * 0.37} 32 H${l * 0.81} L${l} ${32 + h * 0.4} V${y - r}Z"/>
- ${[(l - b) / 2, (l + b) / 2].map((cx) => `<circle cx="${cx}" cy="${y - r}" r="${r}" fill="#214341"/>`).join("")}
- <path d="M${(l - b) / 2} ${y + 9}h${b}"/>
+ <path d="M0 ${y - r} V${32 + h * 0.54} L${geometry.start * s * 0.51} ${32 + h * 0.45} L${geometry.start * s} 32 H${geometry.end * s} L${l} ${32 + h * 0.4} V${y - r}Z"/>
+ ${[front, front + b].map((cx) => `<circle cx="${cx}" cy="${y - r}" r="${r}" fill="#214341"/>`).join("")}
+ <path d="M${front} ${y + 9}h${b}"/>
  <rect y="${y + 43}" width="${l}" height="${w}" rx="${w * 0.15}"/></g>
  <text x="${l / 2}" y="${y + 28}" text-anchor="middle">Wheelbase · ${B} mm</text>
  <text x="${l + 5}" y="${32 + h / 2}">${H}</text><text x="${l + 5}" y="${y + 43 + w / 2}">${W}</text></g>`;
@@ -176,134 +236,8 @@ action("diagram", () => {
 });
 action("envelope", () => {
   requireVehicle();
-  download("vehicle-concept.3mf", threeMF(vehicleModel(read(carKeys))));
+  download("vehicle-concept.3mf", threeMF(vehicleModel(vehicleData())));
 });
-function render() {
-  const c = $("preview"),
-    ctx = c.getContext("2d"),
-    p = part();
-  ctx.clearRect(0, 0, c.width, c.height);
-  $("hint").textContent = ["Plate", "Disc"].includes(p.kind)
-    ? "Solid · wall setting ignored."
-    : p.kind === "Cover"
-      ? "Print open side up. Inner dimensions exclude both walls."
-      : "Outer dimensions include walls. Round shapes use elliptical axes.";
-  let shape;
-  try {
-    shape = mesh(p);
-  } catch (e) {
-    $("hint").textContent = e.message;
-    return;
-  }
-  const { vertices, faces } = shape;
-  const C = Math.cos(angle),
-    S = Math.sin(angle),
-    a = Math.cos(tilt),
-    b = Math.sin(tilt);
-  const pts = vertices.map(([x, y, z]) => {
-    const v = x * S + y * C;
-    return [x * C - y * S, v * b - z * a, v * a + z * b];
-  });
-  const bounds = [0, 1].map((i) => {
-    const values = pts.map((p) => p[i]);
-    return [Math.min(...values), Math.max(...values)];
-  });
-  const [[x0, x1], [y0, y1]] = bounds,
-    k = Math.min(910 / (x1 - x0), 510 / (y1 - y0));
-  const projected = pts.map(([x, y, z]) => [
-    540 + (x - (x0 + x1) / 2) * k,
-    330 + (y - (y0 + y1) / 2) * k,
-    z,
-  ]);
-  const depth = (f) => f.reduce((sum, i) => sum + pts[i][2], 0);
-  for (const f of faces.sort((u, v) => depth(u) - depth(v))) {
-    const [A, B, D] = f.map((i) => projected[i]);
-    if ((B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) <= 0)
-      continue;
-    const [u, v, q] = f.map((i) => vertices[i]),
-      dx = v[0] - u[0],
-      dy = v[1] - u[1];
-    ctx.fillStyle =
-      u[2] === v[2] && v[2] === q[2]
-        ? "#71c9b2"
-        : `hsl(170 43% ${36 + 13 * Math.cos(Math.atan2(dy, dx) + angle)}%)`;
-    ctx.beginPath();
-    ctx.moveTo(...A.slice(0, 2));
-    ctx.lineTo(...B.slice(0, 2));
-    ctx.lineTo(...D.slice(0, 2));
-    ctx.closePath();
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.stroke();
-    ctx.fill();
-  }
-}
-$("preview").onpointerdown = (e) => $("preview").setPointerCapture(e.pointerId);
-$("preview").onpointermove = (e) => {
-  if ($("preview").hasPointerCapture(e.pointerId)) {
-    angle += e.movementX * 0.01;
-    tilt = Math.max(0.05, Math.min(1.55, tilt + e.movementY * 0.01));
-    render();
-  }
-};
-function arrangement() {
-  const { X, Y, Z, gap } = read(bedKeys);
-  return pack(queue, [X, Y, Z], gap);
-}
-function layout() {
-  $("queue").replaceChildren();
-  $("plates").replaceChildren();
-  $("all").hidden = true;
-  queue.forEach((p, i) => {
-    const row = document.createElement("div");
-    row.className = "bar";
-    row.textContent = `${p.kind} · ${p.w} × ${p.d} × ${p.h}`;
-    for (const [name, fn] of [
-      [
-        "Edit",
-        () => {
-          assign(p);
-          render();
-          queue.splice(i, 1);
-          layout();
-          $("editor").scrollIntoView();
-        },
-      ],
-      [
-        "Remove",
-        () => {
-          queue.splice(i, 1);
-          layout();
-        },
-      ],
-    ]) {
-      const btn = document.createElement("button");
-      btn.textContent = name;
-      btn.onclick = fn;
-      row.append(btn);
-    }
-    $("queue").append(row);
-  });
-  if (!queue.length) {
-    $("plates").textContent = "Add a part to see its placement.";
-    return;
-  }
-  const { X, Y } = read(bedKeys);
-  try {
-    arrangement().forEach((plate, i) => {
-      const fig = document.createElement("figure");
-      fig.innerHTML = `<svg viewBox="0 0 ${X} ${Y}">${plate.map(({ x, y, w, d }, j) => `<rect x="${x}" y="${Y - y - d}" width="${w}" height="${d}" fill="${j % 2 ? "#194b51" : "#419982"}"/>`).join("")}</svg>Plate ${i + 1} · ${plate.length} pcs `;
-      const btn = document.createElement("button");
-      btn.textContent = "STL";
-      btn.onclick = () =>
-        download("plate-" + (i + 1) + ".stl", stl(plate.map(placed)));
-      fig.append(btn);
-      $("plates").append(fig);
-    });
-    $("all").hidden = false;
-  } catch (e) {
-    $("plates").textContent = e.message;
-  }
-}
 async function download(name, data) {
   const blob = new Blob([data]),
     url = URL.createObjectURL(blob),
@@ -325,146 +259,12 @@ async function download(name, data) {
       ).join("");
   }
 }
-action("stl", () => download("part-mm.stl", stl([mesh(part())])));
-action("mf", () => download("part.3mf", threeMF([mesh(part())])));
-action("all", () =>
-  download(
-    "plates.zip",
-    zipSync(
-      Object.fromEntries(
-        arrangement().map((plate, i) => [
-          "plate-" + (i + 1) + ".3mf",
-          threeMF(plate.map(placed)),
-        ]),
-      ),
-    ),
-  ),
-);
-action("clear", () => {
-  queue = [];
-  layout();
-});
-action("printer", profile, "change");
-action(
-  "bed",
-  () => {
-    $("printer").value = "Generic / custom";
-    layout();
-  },
-  "input",
-);
-action(
-  "identity",
-  () => {
-    customVehicle();
-    assign({ L: "", W: "", H: "", B: "", source: "" });
-    vehicle();
-  },
-  "input",
-);
-action("dims", render, "input");
-action("kind", render, "change");
-action(
-  "carDims",
-  () => {
-    customVehicle();
-    if (!$("source").value.startsWith("User edited"))
-      $("source").value = "User edited · " + $("source").value;
-    vehicle();
-  },
-  "input",
-);
-let reference = null;
-function project() {
-  validate(part());
-  return {
-    version: 1,
-    unit: "mm",
-    physical_validation: false,
-    part: part(),
-    queue,
-    printer: $("printer").value,
-    bed: read(bedKeys),
-    vehicle: auto
-      ? {
-          identity: $("identity").value,
-          source: $("source").value,
-          ...read(carKeys),
-        }
-      : reference,
-  };
-}
-function restore(data) {
-  if (
-    data.version !== 1 ||
-    data.unit !== "mm" ||
-    !Array.isArray(data.queue) ||
-    data.queue.length > 100 ||
-    !Object.hasOwn(profiles, data.printer)
-  )
-    throw Error("Expected a Franklin mm project.");
-  const clean = (p) => {
-    validate(p);
-    const { kind, w, d, h, t } = p;
-    return { kind, w, d, h, t };
-  };
-  const current = clean(data.part),
-    parts = data.queue.map(clean);
-  const { X, Y, Z, gap } = data.bed;
-  if (![X, Y, Z, gap].every(Number.isFinite)) throw Error("Invalid bed.");
-  const car = data.vehicle;
-  if (
-    car &&
-    (!["identity", "source"].every((k) => typeof car[k] === "string") ||
-      !Object.keys(carKeys).every(
-        (k) => car[k] === null || Number.isFinite(car[k]),
-      ))
-  )
-    throw Error("Invalid vehicle.");
-  reference = car;
-  if (auto && car) {
-    customVehicle();
-    for (const key of ["identity", "source", ...Object.keys(carKeys)])
-      $(key).value = car[key] ?? "";
-    vehicle();
-  }
-  queue = parts;
-  assign(current);
-  assign({ printer: data.printer, X, Y, Z, gap });
-  render();
-  layout();
-}
-action("save", () =>
-  download("franklin.json", JSON.stringify(project(), null, 2)),
-);
-action(
-  "open",
-  async () => {
-    const f = $("open").files[0];
-    if (f.size > 200000) throw Error("Project too large.");
-    restore(JSON.parse(await f.text()));
-  },
-  "change",
-);
-action("send", () => {
-  const data = project();
-  if (auto) {
-    sessionStorage.setItem(
-      "franklin-part",
-      JSON.stringify({ ...data, queue: [data.part] }),
-    );
-    location.href = "/print?from=auto";
-    return;
-  }
-  if (queue.length >= 100) throw Error("Maximum 100 parts.");
-  queue.push(data.part);
-  layout();
-});
 const photo = $("photo"),
   ctx = photo.getContext("2d"),
   video = $("video"),
   original = document.createElement("canvas");
-let points = [],
+let tracing = false,
+  points = [],
   mediaURL;
 function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -489,7 +289,7 @@ function annotate() {
     ctx.beginPath();
     ctx.arc(x, y, photo.width / 120, 0, Math.PI * 2);
     ctx.fill();
-    if (i % 2) {
+    if (i % 2 && (!tracing || i === 1)) {
       ctx.beginPath();
       ctx.moveTo(points[i - 1].x, points[i - 1].y);
       ctx.lineTo(x, y);
@@ -500,7 +300,14 @@ function annotate() {
     points.length < 4
       ? ["Ruler start", "Ruler end", "Part start", "Part end"][points.length]
       : "Check ruler";
-  if (points.length === 4)
+  if (tracing) {
+    ctx.beginPath();
+    points.slice(2).forEach((p) => ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = "#ff7744";
+    ctx.stroke();
+    $("measure").textContent = points.length - 2 + " outline points";
+  } else if (points.length === 4)
     $("measure").textContent = measurement() + " mm · planar estimate";
 }
 function capture(src, w, h) {
@@ -510,6 +317,8 @@ function capture(src, w, h) {
   original.height = photo.height = h * scale;
   original.getContext("2d").drawImage(src, 0, 0, photo.width, photo.height);
   photo.hidden = false;
+  render();
+  tracing = false;
   points = [];
   annotate();
 }
@@ -520,6 +329,8 @@ action(
     video.pause();
     video.removeAttribute("src");
     photo.hidden = video.hidden = $("frame").hidden = true;
+    tracing = false;
+    render();
     points = [];
     $("measure").textContent = "";
     if (mediaURL) URL.revokeObjectURL(mediaURL);
@@ -542,7 +353,8 @@ action("frame", () => {
   capture(video, video.videoWidth, video.videoHeight);
 });
 action("photo", (e) => {
-  if (points.length === 4) points = [];
+  if (!tracing && points.length === 4) points = [];
+  if (points.length > 301) throw Error("Maximum 300 vertices.");
   const r = photo.getBoundingClientRect();
   points.push({
     x: ((e.clientX - r.left) * photo.width) / r.width,
@@ -552,6 +364,7 @@ action("photo", (e) => {
 });
 action("scale", annotate, "input");
 action("reset", () => {
+  tracing = false;
   points = [];
   annotate();
 });
@@ -559,6 +372,7 @@ action("apply", () => {
   const input = $($("target").value);
   input.value = measurement();
   input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
 });
 action("suggest", async () => {
   const prompt = $("prompt").value.trim(),
@@ -566,11 +380,11 @@ action("suggest", async () => {
   if (!prompt || (vision && photo.hidden))
     throw Error("Describe the object and supply any selected reference frame.");
   const request = {
-    model: $("model").value,
+    model: $("ollamaModel").value,
     stream: false,
     format: "json",
     options: { seed: 42, temperature: 0 },
-    prompt: `Propose a simple non-load-bearing cosmetic object. Return JSON only with kind (one of ${kinds.join(", ")}), w (outer width), d (outer depth), h (height), t (wall and floor thickness, use 1 for solid shapes). All dimensions are positive numbers in millimeters. Use current dimensions for missing sizes. Current: ${JSON.stringify(part())}. Request: ${prompt}`,
+    prompt: `Propose a simple non-load-bearing cosmetic object. Return JSON only with kind (one of ${kinds.join(", ")}), w (outer width), d (outer depth), h (height), t (wall and floor thickness, use 1 for solid shapes). All dimensions are positive numbers in millimeters. Use current dimensions for missing sizes. Add a features array of up to 12 objects with shape (Box, Cylinder, Cone, Rounded box, Sphere or Hexagon), op (Join, Cut or Intersect), w,d,h dimensions, x,y offsets from center, z offset from bottom, and rx,ry,rz rotations in degrees. All numeric fields required. Current base: ${JSON.stringify(read(partKeys))}. Request: ${prompt}`,
   };
   if (vision) request.images = [original.toDataURL("image/jpeg").split(",")[1]];
   $("suggest").disabled = true;
@@ -583,28 +397,799 @@ action("suggest", async () => {
     });
     if (!res.ok)
       throw Error("Check your Ollama model name and origin permissions.");
-    const { kind, w, d, h, t } = JSON.parse((await res.json()).response);
-    validate({ kind, w, d, h, t });
-    assign({ kind, w, d, h, t });
-    render();
+    change(JSON.parse((await res.json()).response));
     msg("AI estimate · check every dimension before export.");
   } finally {
     $("suggest").disabled = false;
   }
 });
-assign({ kind: "Tray", w: 98, d: 64, h: 22, t: 2 });
+function button(parent, label, fn, active = false) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.classList.toggle("active", active);
+  b.onclick = async () => {
+    msg("");
+    try {
+      await fn();
+    } catch (e) {
+      msg(e.message);
+    }
+  };
+  $(parent).append(b);
+}
+const tabs = auto
+  ? {
+      vehicle: "Vehicle",
+      fitPanel: "Fit accessory",
+      create: "Create",
+      mediaPanel: "Photo & video",
+      model: "Edit solid",
+    }
+  : {
+      create: "Create",
+      mediaPanel: "Photo & video",
+      model: "Edit solid",
+      layout: "Build plates",
+    };
+function switchTo(key) {
+  tab = key;
+  showVehicle = key === "vehicle";
+  $("tools").replaceChildren();
+  for (const [id, label] of Object.entries(tabs)) {
+    $(id).hidden = id !== key;
+    button("tools", label, () => switchTo(id), id === key);
+  }
+  $("left").scrollTop = 0;
+  if (key === "layout") layout();
+  render();
+}
+const cache = new WeakMap();
+function solid(p) {
+  if (!cache.has(p)) cache.set(p, build(p));
+  return cache.get(p);
+}
+function clean(p) {
+  const { kind, w, d, h, t } = p;
+  const result = {
+    kind,
+    w,
+    d,
+    h,
+    t,
+    blank: p.blank === true,
+    features: (p.features || []).map((f) => {
+      const g = { shape: f.shape, op: f.op };
+      for (const k of Object.keys(props)) g[k] = f[k];
+      if (f.shape === "Sketch") g.path = f.path;
+      if (f.shape === "STL") g.tris = f.tris;
+      return g;
+    }),
+  };
+  solid(result);
+  return result;
+}
+function change(p, index = -1, record = true) {
+  const next = clean(p);
+  if (current && record) {
+    past.push(current);
+    if (past.length > 25) past.shift();
+    future.length = 0;
+  }
+  current = next;
+  selected = next.blank && index < 0 ? 0 : index;
+  showVehicle = false;
+  if (tab === "layout" || tab === "vehicle") switchTo("model");
+  sync();
+}
+function sync() {
+  const f = current.features[selected];
+  $("base").hidden = !!f;
+  $("featurePanel").hidden = !f;
+  $("editor").textContent = f ? f.shape + " properties" : "Base geometry";
+  const { kind, w, d, h, t } = current;
+  assign({ kind, w, d, h, t });
+  if (f) {
+    for (const key of Object.keys(props))
+      $(key === "w" || key === "h" || key === "d" ? "prop" + key : key).value =
+        f[key];
+    $("mode").value = f.op;
+  }
+  $("history").replaceChildren();
+  const select = (i) => {
+    selected = i;
+    sync();
+  };
+  if (!current.blank)
+    button("history", "Base · " + current.kind, () => select(-1), selected < 0);
+  current.features.forEach((g, i) =>
+    button(
+      "history",
+      i + 1 + " · " + g.op + " " + g.shape,
+      () => select(i),
+      selected === i,
+    ),
+  );
+  $("undo").disabled = !past.length;
+  $("redo").disabled = !future.length;
+  render();
+}
+function edit(p, i) {
+  try {
+    change(p, i);
+  } catch (e) {
+    sync();
+    throw e;
+  }
+}
+action("undo", () => {
+  if (past.length) {
+    future.push(current);
+    change(past.pop(), -1, false);
+  }
+});
+action("redo", () => {
+  if (future.length) {
+    past.push(current);
+    change(future.pop(), -1, false);
+  }
+});
+function baseChange() {
+  edit({ ...current, kind: $("kind").value, ...read(partKeys) }, -1);
+}
+action("kind", baseChange, "change");
+action("dims", baseChange, "change");
+function updateFeature() {
+  const features = current.features.slice(),
+    g = { ...features[selected], op: $("mode").value };
+  for (const key of Object.keys(props))
+    g[key] = $(
+      ["w", "h", "d"].includes(key) ? "prop" + key : key,
+    ).valueAsNumber;
+  features[selected] = g;
+  edit({ ...current, features }, selected);
+}
+action("props", updateFeature, "change");
+action("mode", updateFeature, "change");
+function add(f) {
+  change(
+    { ...current, features: [...current.features, f] },
+    current.features.length,
+  );
+}
+action("duplicate", () => {
+  const f = current.features[selected];
+  add({ ...f, x: f.x + f.w });
+});
+action("remove", () =>
+  change({
+    ...current,
+    features: current.features.filter((_, i) => i !== selected),
+  }),
+);
+for (const shape of shapes.slice(0, -2))
+  button("shapes", shape, () => {
+    const { box, min } = solid(current),
+      op = $("operation").value;
+    const f = {
+      ...feature(shape, op),
+      w: box.w * 0.3,
+      d: box.d * 0.3,
+      h: op === "Join" ? box.h * 0.7 : box.h + 2,
+      z: min[2] + (op === "Join" ? box.h * 0.7 : -1),
+    };
+    if (
+      op === "Join" &&
+      !current.blank &&
+      ["Tray", "Ring", "Sleeve", "Cover"].includes(current.kind)
+    )
+      f.x = current.w / 2;
+    add(f);
+  });
+const examples = {
+  Organizer: [120, 80, 24, 2],
+  "Ventilated tray": [100, 66, 21, 2],
+  "Cable comb": [110, 25, 5, 2],
+  "Round bin": [72, 72, 55, 2],
+  Bezel: [105, 62, 6, 5],
+  Knob: [38, 38, 24, 2],
+  Tray: [98, 64, 22, 2],
+  Plate: [96, 60, 4, 1],
+  Ring: [60, 60, 10, 4],
+  Sleeve: [54, 36, 24, 3],
+  Disc: [72, 72, 4, 1],
+  Cover: [80, 40, 12, 2],
+};
+for (const [name, sizes] of Object.entries(examples))
+  button("presets", name, () => change(preset(name, ...sizes)));
+action("generate", () => {
+  const text = $("prompt").value.toLowerCase();
+  const name = Object.keys(examples).find((k) =>
+    text.includes(k.toLowerCase()),
+  );
+  if (!name)
+    throw Error(
+      "Choose a named starting shape or use Local AI for other requests.",
+    );
+  const dims = text.match(
+    /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/,
+  );
+  const wall = text.match(/(\d+(?:\.\d+)?)\s*mm\s*wall/);
+  if (!dims) throw Error("Include width × depth × height in mm.");
+  change(
+    preset(
+      name,
+      ...dims.slice(1).map(Number),
+      wall ? +wall[1] : examples[name][3],
+    ),
+  );
+});
+function replaceWith(f) {
+  change({
+    kind: "Plate",
+    w: f.w,
+    d: f.d,
+    h: f.h,
+    t: 1,
+    blank: true,
+    features: [f],
+  });
+  switchTo("model");
+}
+action(
+  "importSTL",
+  async () => {
+    const file = $("importSTL").files[0];
+    if (file.size > 8000000) throw Error("STL exceeds 8 MB.");
+    replaceWith(importSTL(await file.arrayBuffer()));
+  },
+  "change",
+);
+action("trace", () => {
+  if (points.length < 2 || distance(...points) < 5)
+    throw Error("Set two ruler points at least five pixels apart.");
+  points = points.slice(0, 2);
+  tracing = true;
+  annotate();
+});
+action("backPoint", () => {
+  if (points.length > (tracing ? 2 : 0)) points.pop();
+  annotate();
+});
+action("extrude", () => {
+  if (!tracing || points.length < 5)
+    throw Error("Trace three or more outline points.");
+  const scale = $("scale").valueAsNumber / distance(...points),
+    p = points.slice(2);
+  const xs = p.map((v) => v.x),
+    ys = p.map((v) => v.y),
+    l = Math.min(...xs),
+    r = Math.max(...xs),
+    t = Math.min(...ys),
+    b = Math.max(...ys);
+  let path = p.map((v) => [(v.x - l) / (r - l), (b - v.y) / (b - t)]);
+  if (
+    path.reduce(
+      (sum, [x, y], i) =>
+        sum +
+        x * path[(i + 1) % path.length][1] -
+        y * path[(i + 1) % path.length][0],
+      0,
+    ) < 0
+  )
+    path.reverse();
+  replaceWith({
+    ...feature("Sketch"),
+    w: (r - l) * scale,
+    d: (b - t) * scale,
+    h: $("thick").valueAsNumber,
+    path,
+  });
+});
+function shifted(model, x, y, z, color, overlay = false) {
+  return {
+    vertices: model.vertices.map(([u, v, w]) => [x + u, y + v, z + w]),
+    faces: model.faces,
+    color,
+    overlay,
+  };
+}
+function render() {
+  const measuring = tab === "mediaPanel" && !photo.hidden;
+  $("referenceStage").hidden = !measuring;
+  $("stage").hidden = measuring;
+  $("views").hidden = measuring;
+  const s = solid(current),
+    { w, d, h } = s.box,
+    mm = (x) => Number(x.toFixed(2)),
+    size = [w, d, h].map(mm).join(" × ") + " mm";
+  $("metrics").textContent =
+    size +
+    "\n" +
+    mm(s.volume / 1000) +
+    " cm³ · " +
+    mm(s.area / 100) +
+    " cm²\n" +
+    s.pieces +
+    " solid(s) · " +
+    s.faces.length +
+    " triangles";
+  $("hint").textContent =
+    s.pieces > 1
+      ? "Separate solids. Check their connections before printing."
+      : "Closed solid · check dimensions and wall thickness.";
+  const mass = (s.volume / 1000) * Number($("material").value);
+  $("estimate").textContent =
+    mm(mass) +
+    " g · $" +
+    ((mass * $("cost").valueAsNumber) / 1000).toFixed(2) +
+    " each at 100% solid. Excludes supports.";
+  $("readout").textContent = size;
+  if (auto) {
+    const { mw, md, mh, mc } = read(fitKeys),
+      cover = $("purpose").value === "Cover";
+    $("fitCheck").textContent = cover
+      ? "Check the internal cavity on the actual trim."
+      : "Opening minus part per side · " +
+        mm((mw - w) / 2) +
+        " × " +
+        mm((md - d) / 2) +
+        " mm\n" +
+        (w + 2 * mc <= mw && d + 2 * mc <= md && h <= mh
+          ? "Within entered bounds"
+          : "Check the opening and clearance");
+    if (showVehicle) {
+      if (!vehicle()) {
+        draw([]);
+        $("readout").textContent = "Enter reference dimensions";
+        return;
+      }
+      const { mx, my, mz } = read(mountKeys),
+        car = vehicleData();
+      const scene = vehicleModel(car).map((o, i) => ({
+        ...o,
+        color: i ? [49, 58, 74] : [122, 155, 196],
+      }));
+      if ([mx, my, mz].every(Number.isFinite))
+        scene.push(shifted(s, mx, my, mz, [255, 132, 27], true));
+      $("readout").textContent =
+        car.L +
+        " × " +
+        car.W +
+        " × " +
+        car.H +
+        " mm · accessory shown through body";
+      draw(scene);
+      return;
+    }
+  }
+  if (tab === "layout" && queue.length) {
+    try {
+      const plate = arrangement()[displayPlate] || arrangement()[0],
+        { X, Y } = read(bedKeys);
+      const bed = mesh({ kind: "Plate", w: X, d: Y, h: 1, t: 1 });
+      draw([
+        shifted(bed, 0, 0, -1, [154, 170, 188]),
+        ...plate.map((item, i) => ({
+          ...placed(item),
+          color: i % 2 ? [31, 166, 145] : [56, 122, 223],
+        })),
+      ]);
+      $("readout").textContent =
+        "Plate " + (displayPlate + 1) + " · " + plate.length + " parts";
+      return;
+    } catch {
+      draw([]);
+      $("readout").textContent = "Check build volume";
+      return;
+    }
+  }
+  draw([s]);
+}
+for (const id of ["material", "cost", "position", "fitDims", "purpose"])
+  action(
+    id,
+    () => {
+      if (id === "material" && tab === "layout") layout();
+      render();
+    },
+    "input",
+  );
+action("assembly", () => {
+  requireVehicle();
+  const { mx, my, mz } = read(mountKeys);
+  if (![mx, my, mz].every(Number.isFinite))
+    throw Error("Supply all three placement offsets.");
+  download(
+    "vehicle-placement.3mf",
+    threeMF([
+      ...vehicleModel(vehicleData()),
+      shifted(solid(current), mx, my, mz),
+    ]),
+  );
+});
+action("pattern", () => {
+  const n = $("repeat").valueAsNumber,
+    step = $("pitch").valueAsNumber,
+    key = $("axis").value,
+    f = current.features[selected];
+  if (!Number.isInteger(n) || n < 2 || n > 40 || !step)
+    throw Error("Choose 2–40 instances and nonzero pitch.");
+  change(
+    {
+      ...current,
+      features: [
+        ...current.features,
+        ...Array.from({ length: n - 1 }, (_, i) => ({
+          ...f,
+          [key]: f[key] + step * (i + 1),
+        })),
+      ],
+    },
+    selected,
+  );
+});
+action("locate", () => {
+  requireVehicle();
+  showVehicle = true;
+  render();
+});
+action("focus", () => {
+  showVehicle = false;
+  render();
+});
+action("fit", () => {
+  const { mw, md, mh, mc } = read(fitKeys);
+  const name = $("purpose").value;
+  if (kinds.includes(name)) change(fit(name, mw, md, mh, current.t, mc));
+  else {
+    const { w, d, h, t } = fit("Plate", mw, md, mh, current.t, mc);
+    change(preset(name, w, d, h, t));
+  }
+});
+action(
+  "identity",
+  () => {
+    customVehicle();
+    assign({ L: "", W: "", H: "", B: "", source: "" });
+    render();
+  },
+  "change",
+);
+action(
+  "carDims",
+  () => {
+    customVehicle();
+    $("source").value = "User edited";
+    render();
+  },
+  "input",
+);
+action("lookup", async () => {
+  const year = $("year").valueAsNumber,
+    make = $("make").value.trim();
+  if (
+    !Number.isInteger(year) ||
+    year < 1981 ||
+    year > new Date().getFullYear() + 2 ||
+    !make
+  )
+    throw Error("Check make and year.");
+  options("models", []);
+  const url =
+    "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/" +
+    encodeURIComponent(make) +
+    "/modelyear/" +
+    year +
+    "?format=json";
+  const result = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
+    referrerPolicy: "no-referrer",
+  });
+  const names = [
+    ...new Set(
+      (await result.json()).Results.map(
+        (r) => year + " " + r.Make_Name + " " + r.Model_Name,
+      ),
+    ),
+  ].sort();
+  if (!names.length) throw Error("No matching models.");
+  options("models", names);
+});
+action("choose", () => {
+  if (!$("models").value) throw Error("Search for a model first.");
+  customVehicle();
+  catalog();
+  $("identity").value = $("models").value;
+});
+function arrangement() {
+  const { X, Y, Z, gap } = read(bedKeys),
+    margin = $("margin").valueAsNumber;
+  if (!Number.isFinite(margin) || margin < 0 || 2 * margin >= Math.min(X, Y))
+    throw Error("Check edge margin.");
+  if (queue.reduce((count, p) => count + solid(p).faces.length, 0) > 450000)
+    throw Error(
+      "Split this plate job into fewer copies or simplify the meshes.",
+    );
+  return pack(
+    queue.map((p) => ({ ...solid(p).box, design: p })),
+    [X - 2 * margin, Y - 2 * margin, Z],
+    gap,
+  ).map((plate) =>
+    plate.map((p) => ({ ...p, x: p.x + margin, y: p.y + margin })),
+  );
+}
+action(
+  "margin",
+  () => {
+    layout();
+    render();
+  },
+  "input",
+);
+action("fromPhoto", () => switchTo("mediaPanel"));
+action("aiMode", () => {
+  $("create").querySelector("details").open = true;
+  $("prompt").focus();
+});
+function placed({ x, y, part, rotate }) {
+  const { vertices, faces } = solid(part.design);
+  return {
+    vertices: vertices.map(([a, b, c]) =>
+      rotate ? [x + part.d - b, y + a, c] : [x + a, y + b, c],
+    ),
+    faces,
+  };
+}
+function layout() {
+  $("plateStats").textContent = "";
+  $("queue").replaceChildren();
+  $("plates").replaceChildren();
+  $("all").hidden = true;
+  if (!queue.length) {
+    $("plates").textContent = "Add your current solid to arrange a plate.";
+    return;
+  }
+  queue.forEach((p, i) => {
+    const { w, d, h } = solid(p).box,
+      row = document.createElement("div");
+    row.textContent =
+      i + 1 + " · " + [w, d, h].map((n) => +n.toFixed(2)).join(" × ");
+    $("queue").append(row);
+    button("queue", "Load copy", () => {
+      change(p);
+      switchTo("model");
+    });
+    button("queue", "Remove", () => {
+      queue.splice(i, 1);
+      displayPlate = 0;
+      layout();
+      render();
+    });
+  });
+  try {
+    const plates = arrangement();
+    const total =
+      (queue.reduce((v, p) => v + solid(p).volume, 0) / 1000) *
+      Number($("material").value);
+    $("plateStats").textContent =
+      plates.length +
+      " plates · " +
+      queue.length +
+      " objects · " +
+      total.toFixed(1) +
+      " g solid";
+    if (displayPlate >= plates.length) displayPlate = 0;
+    plates.forEach((plate, i) => {
+      button(
+        "plates",
+        "Plate " + (i + 1) + " · " + plate.length + " pcs",
+        () => {
+          displayPlate = i;
+          layout();
+          render();
+        },
+        displayPlate === i,
+      );
+      button("plates", "STL", () =>
+        download("plate-" + (i + 1) + ".stl", stl(plate.map(placed))),
+      );
+      button("plates", "3MF", () =>
+        download("plate-" + (i + 1) + ".3mf", threeMF(plate.map(placed))),
+      );
+    });
+    $("all").hidden = false;
+  } catch (e) {
+    $("plates").textContent = e.message;
+  }
+}
+action("stl", () => download("part-mm.stl", stl([solid(current)])));
+action("mf", () => download("part.3mf", threeMF([solid(current)])));
+action("all", () =>
+  download(
+    "plates.zip",
+    zipSync(
+      Object.fromEntries(
+        arrangement().map((plate, i) => [
+          "plate-" + (i + 1) + ".3mf",
+          threeMF(plate.map(placed)),
+        ]),
+      ),
+    ),
+  ),
+);
+action("clear", () => {
+  queue = [];
+  layout();
+  render();
+});
+action(
+  "printer",
+  () => {
+    profile();
+    render();
+  },
+  "change",
+);
+action(
+  "bed",
+  () => {
+    $("printer").value = "Generic / custom";
+    layout();
+    render();
+  },
+  "input",
+);
+function project() {
+  return {
+    version: 2,
+    unit: "mm",
+    physical_validation: false,
+    part: current,
+    queue,
+    printer: $("printer").value,
+    bed: read(bedKeys),
+    margin: $("margin").valueAsNumber,
+    material: $("material").value,
+    cost: $("cost").valueAsNumber,
+    vehicle: auto
+      ? {
+          identity: $("identity").value,
+          source: $("source").value,
+          ...vehicleData(),
+          ...read(mountKeys),
+          ...read(fitKeys),
+          purpose: $("purpose").value,
+        }
+      : reference,
+  };
+}
+function restore(data) {
+  if (
+    ![1, 2].includes(data.version) ||
+    data.unit !== "mm" ||
+    !Array.isArray(data.queue) ||
+    data.queue.length > 100 ||
+    !Object.hasOwn(profiles, data.printer)
+  )
+    throw Error("Expected a Franklin project.");
+  const next = clean(data.part),
+    parts = data.queue.map(clean),
+    { X, Y, Z, gap } = data.bed;
+  if (![X, Y, Z, gap].every(Number.isFinite))
+    throw Error("Invalid printer dimensions.");
+  reference = data.vehicle;
+  if (auto && reference) {
+    customVehicle();
+    resetBody();
+    for (const key of [
+      "identity",
+      "source",
+      "purpose",
+      ...Object.keys(carKeys),
+      ...Object.keys(bodyKeys),
+      ...Object.keys(mountKeys),
+      ...Object.keys(fitKeys),
+    ])
+      if (Object.hasOwn(reference, key)) $(key).value = reference[key] ?? "";
+    vehicle();
+  }
+  queue = parts;
+  $("margin").value = Number.isFinite(data.margin) ? data.margin : 0;
+  if (["1.24", "1.27", "1.04", "1.21"].includes(data.material))
+    $("material").value = data.material;
+  if (Number.isFinite(data.cost)) $("cost").value = data.cost;
+  assign({ printer: data.printer, X, Y, Z, gap });
+  change(next);
+  layout();
+  switchTo("model");
+}
+function serialize() {
+  const json = JSON.stringify(project());
+  if (new Blob([json]).size > 24000000)
+    throw Error(
+      "Project exceeds 24 MB. Save fewer copies or export the plates first.",
+    );
+  return json;
+}
+action("save", () => download("franklin.json", serialize()));
+const versionPrefix = "franklin.parts.version.";
+function versions() {
+  $("saved").replaceChildren();
+  for (const key of Object.keys(localStorage)
+    .filter((k) => k.startsWith(versionPrefix))
+    .sort()
+    .reverse()) {
+    const row = document.createElement("p");
+    row.textContent = key.slice(versionPrefix.length);
+    $("saved").append(row);
+    button("saved", "Restore", () => {
+      restore(JSON.parse(localStorage.getItem(key)));
+      $("versions").close();
+    });
+    button("saved", "Delete", () => {
+      if (confirm("Delete this local version?")) {
+        localStorage.removeItem(key);
+        versions();
+      }
+    });
+  }
+}
+action("library", () => {
+  versions();
+  $("versions").showModal();
+});
+action("snapshot", () => {
+  const name = $("versionName").value.trim() || $("title").textContent;
+  try {
+    localStorage.setItem(
+      versionPrefix + new Date().toISOString() + " · " + name,
+      serialize(),
+    );
+    versions();
+    $("versionStatus").textContent = "Saved locally.";
+  } catch {
+    $("versionStatus").textContent =
+      "Browser storage unavailable or full. Use Save project.";
+  }
+});
+action(
+  "open",
+  async () => {
+    const file = $("open").files[0];
+    if (file.size > 24000000) throw Error("Project exceeds 24 MB.");
+    restore(JSON.parse(await file.text()));
+  },
+  "change",
+);
+action("send", () => {
+  if (auto) {
+    sessionStorage.setItem(
+      "franklin-part",
+      JSON.stringify({ ...project(), queue: [current] }),
+    );
+    location.href = "/print?from=auto";
+    return;
+  }
+  const n = $("copies").valueAsNumber;
+  if (!Number.isInteger(n) || n < 1 || queue.length + n > 100)
+    throw Error("Use up to 100 objects.");
+  queue.push(...Array(n).fill(current));
+  switchTo("layout");
+});
+msg("");
 profile();
 if (auto) catalog();
-render();
+change(preset("Organizer", 120, 80, 24, 2));
+switchTo(auto ? "vehicle" : "create");
 if (!auto && new URLSearchParams(location.search).get("from") === "auto") {
   try {
     restore(JSON.parse(sessionStorage.getItem("franklin-part")));
     msg(
       "Imported " +
         (reference?.identity || "Auto") +
-        " part. Check dimensions before printing.",
+        " design. Verify the dimensions.",
     );
-  } catch {
-    msg("No valid Auto project in this tab. Open a saved project.");
+  } catch (e) {
+    msg("Open an Auto project in this tab. " + e.message);
   }
 }

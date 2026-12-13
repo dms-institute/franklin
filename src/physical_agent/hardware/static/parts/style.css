@@ -188,3 +188,304 @@ footer {
     margin-bottom: 10px;
   }
 }
+body {
+  background: #e9edf2;
+  color: #1e2b3c;
+  font: 14px/1.4 system-ui;
+}
+header,
+main {
+  max-width: 1800px;
+  padding: 0 2vw;
+}
+header {
+  height: 50px;
+  border: 0;
+}
+header a {
+  color: #354558;
+}
+h1 {
+  font-size: 26px;
+  margin: 9px auto 12px 0;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #55687f;
+  margin-top: 18px;
+}
+#tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #18283d;
+  border-radius: 12px 12px 0 0;
+  padding: 8px;
+}
+button,
+.button,
+input,
+select,
+textarea {
+  border-color: #d7dfe9;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+button:hover,
+.button:hover {
+  background: #e9f0ff;
+}
+#tools button {
+  color: #cbd7e7;
+  background: none;
+  border: none;
+  padding: 10px 17px;
+}
+#tools button.active,
+button.primary {
+  background: #215edf;
+  color: white;
+}
+button.active {
+  color: #1747ad;
+  background: #e5edff;
+  border-color: #83adff;
+}
+#desk {
+  display: grid;
+  grid-template-columns: minmax(250px, 22%) minmax(0, 1fr) minmax(226px, 20%);
+  background: white;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+aside,
+#center {
+  min-width: 0;
+  padding: 18px;
+}
+aside {
+  max-height: calc(100vh - 182px);
+  min-height: 520px;
+  overflow: auto;
+}
+#center {
+  background: #f2f5f9;
+  display: flex;
+  flex-direction: column;
+}
+#stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background-image: radial-gradient(#c8d1dd 0.9px, transparent 1px);
+  background-size: 18px 18px;
+}
+#preview {
+  background: transparent;
+  margin: 0;
+  max-height: calc(100vh - 365px);
+  object-fit: contain;
+}
+#readout {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  font: 12px monospace;
+  background: #f2f5f9dc;
+  padding: 5px;
+  pointer-events: none;
+}
+#views,
+#actions {
+  gap: 5px;
+}
+#actions {
+  margin-top: 14px;
+}
+#send,
+#minus {
+  margin-left: auto;
+}
+#presets,
+#shapes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 20px;
+}
+#presets button,
+#shapes button {
+  text-align: left;
+  min-height: 44px;
+}
+#history button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 5px;
+}
+#metrics,
+#fitCheck {
+  font-size: 13px;
+  white-space: pre-line;
+  line-height: 1.9;
+  background: #eff5fd;
+  padding: 12px;
+  border-radius: 8px;
+}
+#fitCheck:empty {
+  display: none;
+}
+#notice {
+  margin-bottom: 0;
+}
+#photo {
+  cursor: crosshair;
+}
+textarea {
+  resize: vertical;
+}
+#generate,
+#all {
+  width: 100%;
+}
+#message:not(:empty) {
+  margin: 4px 0;
+}
+@media (max-width: 960px) {
+  #desk {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  #right {
+    grid-column: 1/-1;
+    min-height: 0;
+    max-height: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #editor {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  aside {
+    max-height: 560px;
+  }
+  #tools button {
+    padding: 9px;
+  }
+}
+@media (max-width: 660px) {
+  #desk,
+  #right {
+    display: flex;
+    flex-direction: column;
+  }
+  #center {
+    order: -1;
+    padding: 10px;
+  }
+  aside {
+    min-height: 0;
+    max-height: none;
+  }
+  #preview {
+    max-height: 33vh;
+  }
+  #stage {
+    min-height: 220px;
+  }
+  #views button,
+  #actions button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  #views,
+  #actions {
+    margin-bottom: 0;
+  }
+  #tools {
+    gap: 0;
+  }
+  header {
+    height: auto;
+    padding: 10px;
+    flex-wrap: wrap;
+  }
+  #tools button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #notice {
+    font-size: 11px;
+  }
+  #right {
+    border-top: 1px solid #ddd;
+  }
+}
+#referenceStage {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+#photo {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 55vh;
+  display: block;
+}
+#plateStats {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+#queue {
+  max-height: 170px;
+  overflow: auto;
+}
+#queue > div {
+  margin-top: 8px;
+}
+#plates {
+  gap: 4px;
+  margin: 12px 0;
+}
+button:disabled {
+  opacity: 0.55;
+}
+#views[hidden],
+#stage[hidden],
+#referenceStage[hidden],
+#photo[hidden] {
+  display: none;
+}
+dialog {
+  width: min(430px, 95vw);
+  border: none;
+  padding: 24px;
+  box-shadow: 0 20px 80px #132f5733;
+  border-radius: 12px;
+  color: inherit;
+}
+dialog form {
+  float: right;
+}
+dialog::backdrop {
+  background: #14274366;
+}
+#saved p {
+  overflow-wrap: anywhere;
+}
+#prompt {
+  margin-top: 10px;
+}
+#actions button {
+  padding-inline: 8px;
+}

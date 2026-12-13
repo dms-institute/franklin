@@ -1129,12 +1129,32 @@ For a console tray, liner, trim insert or cover, measure the opening or trim.
 Fit applies the selected clearance on each side. Check the resulting dimensions
 and use Open in Print in the same tab. Cosmetic accessories only.
 
-In /print choose a shape, adjust dimensions in millimeters and drag to rotate.
+In /print use Create to choose a preset or enter a named starting shape and
+dimensions, for example 'Organizer 120 x 80 x 24 mm with 2 mm walls'. This
+deterministic command is distinct from the optional local AI generator.
+Import closed binary or ASCII STL meshes in mm. In Edit solid select a feature,
+set size, offsets and rotation, or use Join, Cut and Intersect to modify
+the solid. Subsequent features retain their own dimensions when the base changes.
+Linear patterns create independent copies. Undo and redo apply to part edits.
+Versions stores named snapshots locally in the current browser. Save project
+downloads portable JSON. No cloud sync. Project version 2 reads version 1 files.
+
+In Auto, search by year and make through vPIC or select a UK catalog entry.
+Use optional front overhang, tire diameter and roof extents to refine the
+schematic. Placement offsets locate the minimum corner of the part's bounding
+box in the vehicle coordinates. Orange shows the part through the body. Export
+placement includes the accessory and envelope as separate objects. The fit
+readout compares rectangular bounds, not interference or retention.
+
+Drag to orbit and scroll to zoom.
 A cover is a tray printed open side up. Ring and Disc use elliptical axes.
 To sample a planar dimension, load a photo or pause a video and capture a frame.
 Select two ruler endpoints followed by the two endpoints of the feature in
 the same plane. Apply the estimate to the desired field. Perspective, distortion
-and reference uncertainty are uncorrected. Reset the ruler if the view changes.
+and reference uncertainty are uncorrected. Reset the ruler if the view changes. For extrusion select two ruler endpoints,
+start a trace, mark perimeter points in order, and enter a thickness. This
+creates a flat prismatic solid from a single outline. Review the geometry
+for self-intersections and scale errors.
 
 Optional AI proposals require a locally running Ollama model accessible to the
 browser at localhost port 11434. Set OLLAMA_ORIGINS to the exact trusted page
@@ -1144,7 +1164,7 @@ Use a vision model for frames. The result must pass the same geometric checks as
 manual input. Review sizes before export. Save project retains editable geometry,
 vehicle reference and plate queue, excluding VIN, prompts and media.
 
-Add each part to the plates. A greedy placement algorithm allows quarter turns.
+Set copies, edge margin and spacing. Add each part to the plates. A greedy placement algorithm allows quarter turns.
 Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
 ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
 slicer settings independently. This editor neither verifies physical fit nor

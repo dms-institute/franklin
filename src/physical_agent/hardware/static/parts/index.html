@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
     <title>Franklin Parts</title>
-    <link rel="stylesheet" href="/static/parts/style.css" />
+    <link rel="stylesheet" href="/static/parts/style.css?v=4" />
   </head>
   <body>
     <header>
@@ -14,64 +15,102 @@
     <main>
       <div class="bar">
         <h1 id="title"></h1>
-        <button id="save">Save project</button
+        <button id="library">Versions</button
+        ><button id="save">Save project</button
         ><label class="button"
           >Open project<input hidden type="file" id="open" accept=".json"
         /></label>
       </div>
-      <p id="message" role="status"></p>
-      <section id="vehicle" hidden>
-        <div>
-          <h2>Vehicle reference</h2>
-          <select aria-label="Reference" id="catalog"></select>
-          <p id="citation">
-            <a id="manufacturer" target="_blank" rel="noopener"
-              >Honda UK specifications ↗</a
-            >
-            · width excludes mirrors. Jazz height at MRO.
-          </p>
-          <div class="bar">
-            <input
-              id="vin"
-              aria-label="VIN"
-              placeholder="17-character VIN"
-              maxlength="17"
-            /><button id="decode">Identify via NHTSA</button>
-          </div>
-          <p>
-            Only Identify sends the VIN to US vPIC. Check the trim before
-            entering dimensions.
-          </p>
-          <label>Year, make, model and trim<input id="identity" /></label
-          ><label>Dimension source<input id="source" /></label>
-          <div class="grid" id="carDims"></div>
-        </div>
-        <div>
-          <svg
-            id="car"
-            viewBox="0 0 640 340"
-            aria-label="Dimensioned vehicle envelope"
-          ></svg>
-          <p>
-            Scaled side and plan envelopes. Axles centered by assumption. Body
-            contours and wheel sizes are illustrative. Measure the actual
-            mounting area independently.
-          </p>
-          <button id="diagram">Save SVG</button>
-          <button id="envelope">Concept model · 3MF</button>
-        </div>
-      </section>
-      <section>
-        <div>
-          <h2 id="editor">Part dimensions</h2>
-          <label>Geometry<select id="kind"></select></label>
-          <div class="grid" id="dims"></div>
-          <p id="hint"></p>
-          <details id="fitPanel">
-            <summary>Fit a trim part or organizer</summary>
+      <p id="message" role="status">Loading solid modeling engine…</p>
+      <dialog id="versions">
+        <form method="dialog"><button>Close</button></form>
+        <h2>Local versions</h2>
+        <p>
+          Saved on this browser only. Includes editable parts and vehicle
+          information. Excludes media, VIN and prompts.
+        </p>
+        <label>Version name<input id="versionName" maxlength="60" /></label
+        ><button id="snapshot">Save version</button>
+        <p id="versionStatus"></p>
+        <div id="saved"></div>
+      </dialog>
+      <nav id="tools"></nav>
+      <div id="desk">
+        <aside id="left">
+          <article id="vehicle" hidden>
+            <div>
+              <h2>Vehicle library</h2>
+              <select aria-label="Reference" id="catalog"></select>
+              <p id="citation">
+                <a id="manufacturer" target="_blank" rel="noopener"
+                  >Honda UK specifications ↗</a
+                >
+                · width excludes mirrors. Jazz height at MRO.
+              </p>
+              <div class="bar">
+                <input
+                  id="vin"
+                  aria-label="VIN"
+                  placeholder="17-character VIN"
+                  maxlength="17"
+                /><button id="decode">Identify via NHTSA</button>
+              </div>
+              <p>
+                Only Identify sends the VIN to US vPIC. Check the trim before
+                entering dimensions.
+              </p>
+              <details>
+                <summary>Find by year and make</summary>
+                <div class="grid">
+                  <label
+                    >Year<input type="number" id="year" value="2024" /></label
+                  ><label>Make<input id="make" value="Toyota" /></label>
+                </div>
+                <button id="lookup">Search vPIC</button
+                ><select id="models" aria-label="US vehicle models"></select
+                ><button id="choose">Use model</button>
+                <p>
+                  US identification data only. Enter dimensions from the
+                  manufacturer.
+                </p>
+              </details>
+              <label>Year, make, model and trim<input id="identity" /></label
+              ><label>Dimension source<input id="source" /></label>
+              <div class="grid" id="carDims"></div>
+              <details>
+                <summary>Calibrate body and axles</summary>
+                <p>
+                  Optional reference dimensions. Empty fields use estimated
+                  geometry.
+                </p>
+                <div class="grid" id="bodyDims"></div>
+              </details>
+            </div>
+            <div>
+              <svg
+                id="car"
+                viewBox="0 0 640 340"
+                aria-label="Dimensioned vehicle envelope"
+              ></svg>
+              <p>
+                Scaled side and plan envelopes. Axles centered unless specified.
+                Body contours and wheel sizes are illustrative. Measure the
+                actual mounting area independently.
+              </p>
+              <button id="diagram">Save SVG</button>
+              <button id="envelope">Concept model · 3MF</button>
+            </div>
+          </article>
+          <article id="fitPanel">
+            <h2>Fit a trim part or organizer</h2>
             <label
               >Use<select id="purpose">
                 <option value="Tray">Console tray insert</option>
+                <option>Organizer</option>
+                <option>Bezel</option>
+                <option>Round bin</option>
+                <option>Ventilated tray</option>
+                <option>Cable comb</option>
                 <option value="Disc">Cup holder liner</option>
                 <option value="Plate">Cosmetic trim insert</option>
                 <option value="Cover">Slip-on trim cover</option>
@@ -84,28 +123,45 @@
             </p>
             <div class="grid" id="fitDims"></div>
             <button id="fit">Size to measurements</button>
-          </details>
-          <details>
-            <summary>Design with a local AI model</summary>
-            <label
-              >Describe your part<textarea
-                id="prompt"
-                placeholder="A 90 × 60 × 20 mm organizer with 2 mm walls"
-              ></textarea>
-            </label>
-            <label>Ollama model<input id="model" value="llama3.2" /></label
-            ><label
-              ><input type="checkbox" id="vision" /> Include displayed reference
-              frame (vision model)</label
-            >
-            <button id="suggest">Propose dimensions</button>
+            <div id="fitCheck"></div>
+          </article>
+          <article id="create">
+            <h2>Create a part</h2>
+            <button id="fromPhoto">From photo or video</button>
+            <button id="aiMode">Use AI</button>
+            <textarea
+              id="prompt"
+              rows="4"
+              aria-label="Describe a part"
+              placeholder="Organizer 120 × 80 × 25 mm with 2 mm walls"
+            ></textarea>
+            <button id="generate" class="primary">
+              Build from description
+            </button>
             <p>
-              Uses localhost:11434 only. Allow this origin in Ollama. Review all
-              estimated dimensions.
+              Use a preset name and three dimensions in mm, or ask a local model
+              for a custom design.
             </p>
-          </details>
-          <details>
-            <summary>Measure a photo or video</summary>
+            <details>
+              <summary>Local AI · Ollama</summary>
+              <label>Model<input id="ollamaModel" value="llama3.2" /></label>
+              <label
+                ><input type="checkbox" id="vision" /> Include selected photo or
+                video frame</label
+              ><button id="suggest">Generate with AI</button>
+              <p>
+                Requires Ollama on localhost:11434 with this origin allowed.
+                Check estimated dimensions.
+              </p>
+            </details>
+            <h3>Starting shapes</h3>
+            <div id="presets"></div>
+            <label class="button"
+              >Import STL<input type="file" hidden id="importSTL" accept=".stl"
+            /></label>
+          </article>
+          <article id="mediaPanel">
+            <h2>Reference studio</h2>
             <input type="file" id="media" accept="image/*,video/*" /><video
               hidden
               id="video"
@@ -120,51 +176,170 @@
               Tap both ends of the ruler, then two points on the same plane.
               Keep the camera square to the surface.
             </p>
-            <canvas hidden id="photo"></canvas>
+
             <p id="measure"></p>
             <select id="target" aria-label="Measured dimension"></select
             ><button id="apply">Apply length</button
             ><button id="reset">Reset ruler</button>
-          </details>
-        </div>
-        <div>
-          <canvas
-            id="preview"
-            width="1080"
-            height="660"
-            aria-label="Rotatable CAD model"
-          ></canvas>
-          <div class="bar">
-            <small>Drag to orbit · mm</small><button id="stl">STL</button
-            ><button id="mf">3MF</button
-            ><button class="primary" id="send"></button>
+
+            <h3>Trace an outline</h3>
+            <p>
+              Mark two ruler points, start tracing, then tap the perimeter in
+              order. The final edge closes automatically.
+            </p>
+            <button id="trace">Start trace</button
+            ><button id="backPoint">Undo point</button
+            ><label
+              >Extrusion (mm)<input type="number" id="thick" value="4" /></label
+            ><button id="extrude" class="primary">Create solid</button>
+          </article>
+          <article id="model">
+            <h2>Features</h2>
+            <div id="history"></div>
+            <h3>New feature</h3>
+            <select id="operation" aria-label="Boolean operation">
+              <option>Join</option>
+              <option>Cut</option>
+              <option>Intersect</option>
+            </select>
+            <div id="shapes"></div>
+            <p>
+              Offsets use the center of the base footprint and the bottom face
+              as zero. Rotations use degrees.
+            </p>
+          </article>
+          <article id="layout" hidden>
+            <div>
+              <h2>Build plates</h2>
+              <label>Printer<select id="printer"></select></label>
+              <div class="grid" id="bed"></div>
+              <label
+                >Edge margin (mm)<input
+                  type="number"
+                  id="margin"
+                  value="3"
+                  min="0"
+              /></label>
+              <p>
+                Nominal rectangular volume. Check purge zones and clips in your
+                slicer.
+              </p>
+              <div id="plateStats"></div>
+              <div id="queue"></div>
+              <button id="clear">Clear plates</button>
+            </div>
+            <div>
+              <div id="plates"></div>
+              <button id="all">Download plates · 3MF ZIP</button>
+            </div>
+          </article>
+        </aside>
+        <div id="center">
+          <div class="bar" id="views">
+            <button id="iso">3D</button><button id="top">Top</button
+            ><button id="front">Front</button><button id="side">Side</button
+            ><button id="minus">−</button><button id="plus">+</button
+            ><button id="wire">Edges</button>
           </div>
-          <p>
-            For cosmetic accessories and non-load-bearing replacements only. No
-            verified fit, physical testing or printer control. Check clearances
-            and slice before printing.
+          <div id="referenceStage" hidden>
+            <canvas hidden id="photo"></canvas>
+          </div>
+          <div id="stage">
+            <canvas
+              id="preview"
+              width="1040"
+              height="840"
+              aria-label="Orbit model"
+            ></canvas>
+            <div id="readout"></div>
+          </div>
+          <div class="bar" id="actions">
+            <button id="undo">Undo</button><button id="redo">Redo</button
+            ><button id="stl">Part STL</button><button id="mf">Part 3MF</button
+            ><button id="send" class="primary"></button>
+          </div>
+          <p id="notice">
+            Drag to orbit · Scroll to zoom · Dimensions in mm. Review fit and
+            slicing before fabrication. Cosmetic, non-load-bearing applications
+            only. No physical verification or printer control.
           </p>
         </div>
-      </section>
-      <section id="layout" hidden>
-        <div>
-          <h2>Build plates</h2>
-          <label>Printer<select id="printer"></select></label>
-          <div class="grid" id="bed"></div>
-          <p>
-            Nominal rectangular volume. Check purge zones and clips in your
-            slicer.
-          </p>
-          <div id="queue"></div>
-          <button id="clear">Clear plates</button>
-        </div>
-        <div>
-          <div id="plates"></div>
-          <button id="all">Download plates · 3MF ZIP</button>
-        </div>
-      </section>
+        <aside id="right">
+          <h2 id="editor">Base geometry</h2>
+          <div id="base">
+            <label>Geometry<select id="kind"></select></label>
+            <div class="grid" id="dims"></div>
+          </div>
+          <div id="featurePanel" hidden>
+            <label
+              >Operation<select id="mode">
+                <option>Join</option>
+                <option>Cut</option>
+                <option>Intersect</option>
+              </select></label
+            >
+            <div class="grid" id="props"></div>
+            <details>
+              <summary>Linear pattern</summary>
+              <div class="grid">
+                <label>Count<input id="repeat" type="number" value="3" /></label
+                ><label
+                  >Pitch (mm)<input id="pitch" type="number" value="10"
+                /></label>
+              </div>
+              <select id="axis" aria-label="Pattern axis">
+                <option>x</option>
+                <option>y</option>
+                <option>z</option></select
+              ><button id="pattern">Repeat feature</button>
+            </details>
+            <button id="duplicate">Duplicate</button
+            ><button id="remove">Delete</button>
+          </div>
+          <p id="hint"></p>
+          <div id="metrics"></div>
+          <div id="printing">
+            <h3>Print estimate</h3>
+            <label
+              >Material<select id="material">
+                <option value="1.24">PLA</option>
+                <option value="1.27">PETG</option>
+                <option value="1.04">ABS</option>
+                <option value="1.21">TPU</option>
+              </select></label
+            >
+            <div class="grid">
+              <label
+                >Cost / kg ($)<input
+                  type="number"
+                  id="cost"
+                  value="22" /></label
+              ><label
+                >Copies<input
+                  id="copies"
+                  type="number"
+                  value="1"
+                  min="1"
+                  max="100"
+              /></label>
+            </div>
+            <p id="estimate"></p>
+          </div>
+          <div id="mount">
+            <h3>Placement in vehicle</h3>
+            <p>
+              Concept only. Offsets from front, left edge and ground. No panel
+              fit inferred.
+            </p>
+            <div class="grid" id="position"></div>
+            <button id="assembly">Export placement · 3MF</button
+            ><button id="locate">Show in vehicle</button
+            ><button id="focus">Isolate part</button>
+          </div>
+        </aside>
+      </div>
       <footer id="digest"></footer>
     </main>
-    <script type="module" src="/static/parts/app.js"></script>
+    <script type="module" src="/static/parts/app.js?v=4"></script>
   </body>
 </html>

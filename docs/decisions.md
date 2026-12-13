@@ -2852,3 +2852,13 @@ dimensions and fixed templates. Generate closed triangulated shells and standard
 avoid slicer-specific project metadata. The local zip.js is the zipSync export
 of fflate 0.8.3, bundled from esm/browser.js with esbuild 0.28.2 (ESM, minified).
 Its MIT license travels with the static assets.
+
+## Solid editing and references
+
+Auto and Print share an ordered solid feature list. Manifold 3.3.2 runs locally
+as WebAssembly. The whitespace-normalized manifold.js and manifold.wasm files and the
+Apache 2.0 license in hardware/static/parts come from manifold-3d@3.3.2.
+Reuse the evaluated triangle mesh for display, measurements, packing bounds
+and fabrication file exports. Normalize output to the part bounding box.
+Local storage contains versions only on explicit save. Reference photos and
+video stay in memory unless the user opts into sending a frame to local Ollama.

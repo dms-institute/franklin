@@ -180,20 +180,47 @@ export function threeMF(meshes) {
 
 // Approximate the body with transverse sections. Only overall dimensions and
 // axle separation come from the reference, never infer local panel geometry.
-export function vehicleModel({ L, W, H, B }) {
+export function vehicleDimensions({
+  L,
+  W,
+  H,
+  B,
+  overhang,
+  diameter,
+  roofStart,
+  roofEnd,
+}) {
   if (
     ![L, W, H, B].every((v) => Number.isFinite(v) && v > 0 && v <= 30000) ||
     B >= L
   )
     throw Error("Invalid vehicle envelope.");
-  const r = Math.min(0.21 * H, (L - B) / 4, B / 5);
+  const front = overhang ?? (L - B) / 2,
+    r =
+      diameter == null
+        ? Math.min(0.21 * H, front / 2, (L - front - B) / 2, B / 5)
+        : diameter / 2;
+  const start = roofStart ?? 0.37 * L,
+    end = roofEnd ?? 0.81 * L;
+  if (
+    ![front, r, start, end].every((v) => Number.isFinite(v) && v > 0) ||
+    r > Math.min(front, L - front - B, B / 2, 0.42 * H) ||
+    start >= end ||
+    end >= L
+  )
+    throw Error("Check axle, tire and roof dimensions.");
+  return { front, r, start, end };
+}
+export function vehicleModel(car) {
+  const { L, W, H, B } = car,
+    { front, r, start, end } = vehicleDimensions(car);
   const vertices = [],
     faces = [];
   for (const [x, width, height] of [
     [0, 0.88, 0.43],
-    [0.19, 0.99, 0.52],
-    [0.37, 1, 1],
-    [0.81, 1, 1],
+    [(start / L) * 0.51, 0.99, 0.52],
+    [start / L, 1, 1],
+    [end / L, 1, 1],
     [1, 0.9, 0.6],
   ]) {
     const half = (W * width) / 2,
@@ -214,7 +241,7 @@ export function vehicleModel({ L, W, H, B }) {
   }
   faces.push([0, 2, 1], [0, 3, 2], [16, 17, 18], [16, 18, 19]);
   const result = [{ vertices, faces }];
-  for (const x of [(L - B) / 2, (L + B) / 2])
+  for (const x of [front, front + B])
     for (const y of [0, W * 0.9]) {
       const wheel = mesh({ kind: "Disc", w: 100, d: 100, h: 10, t: 1 });
       wheel.vertices = wheel.vertices.map(([u, v, z]) => [
