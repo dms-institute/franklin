@@ -37,7 +37,7 @@ import math
 from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class JointErrorSource(BaseModel):
@@ -46,6 +46,7 @@ class JointErrorSource(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     joint: str
+    lever_arm_m: float = Field(ge=0, allow_inf_nan=False)
     #: Encoder quantisation, radians. Repeatable and unavoidable.
     encoder_resolution_rad: float = 0.0
     #: Transmission backlash, radians. Repeatable only within one direction.
@@ -250,6 +251,7 @@ def budget_from_design(
         for item in assembly.instances
         if item.part.parameters.get("eccentricity_deg") is not None
     ]
+    eccentricity = min(eccentricities) if eccentricities else 0.0
     resolution = min(resolutions) if resolutions else None
     backlash = (
         min(backlashes)

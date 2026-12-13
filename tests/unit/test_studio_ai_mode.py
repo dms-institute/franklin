@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from physical_agent.hardware.editor import EditSession
 from physical_agent.hardware.studio_ai_mode import llm_status, propose_from_goal
 
@@ -153,6 +155,9 @@ def test_hollow_llm_batch_falls_back_to_morphology(tmp_path, monkeypatch) -> Non
 
     monkeypatch.setenv("FRANKLIN_LLM_URL", "http://127.0.0.1:9/v1")
     monkeypatch.setenv("FRANKLIN_LLM_API_KEY", "test-key")
+    # Hand/arm codesign normally owns this goal. Exercise the hollow reply
+    # path explicitly and prove that deterministic recovery still owns the arm.
+    monkeypatch.setattr(mode, "_codesign_owns_goal", lambda goal: False)
     monkeypatch.setattr(mode, "_llm_tool_batch", _hollow_batch)
 
     editor = EditSession()
@@ -243,51 +248,36 @@ def test_llm_tool_batch_clears_hollow_parsed_calls(monkeypatch) -> None:
     assert call_count["n"] == 2  # initial + one retry
 
 
-def test_llm_tool_batch_accepts_nested_arguments(monkeypatch) -> None:
-    """Mock LLM returning nested arguments with a real builder passes validation."""
-
+@pytest.mark.parametrize("legacy_json", [False, True])
+def test_legacy_batch_parses_but_cannot_bypass_design_tree(monkeypatch, legacy_json):
     import json
+
     from physical_agent.hardware import studio_ai_mode as mode
+    from physical_agent.hardware.studio_ai_harness import (
+        batch_calls_are_valid,
+        parse_batch_from_llm_message,
+    )
 
     monkeypatch.setenv("FRANKLIN_LLM_URL", "http://127.0.0.1:9/v1")
     monkeypatch.setenv("FRANKLIN_LLM_API_KEY", "test-key")
     monkeypatch.setenv("FRANKLIN_LLM_MODEL", "mock-model")
-
-    filled_payload = {
-        "choices": [
-            {
-                "message": {
-                    "role": "assistant",
-                    "content": "",
-                    "tool_calls": [
-                        {
-                            "type": "function",
-                            "function": {
-                                "name": "batch_design_tools",
-                                "arguments": json.dumps(
-                                    {
-                                        "summary": "place extrusion",
-                                        "calls": [
-                                            {
-                                                "tool": "add_part",
-                                                "arguments": {
-                                                    "builder": "tslot_extrusion",
-                                                    "instance_id": "rail_0",
-                                                    "parameters": {"length_m": 0.2},
-                                                },
-                                            }
-                                        ],
-                                    }
-                                ),
-                            },
-                        }
-                    ],
-                }
-            }
-        ]
+    arguments = {
+        "builder": "tslot_extrusion",
+        "instance_id": "rail_0",
+        "parameters": {"length_m": 0.2},
     }
+    call = {"tool": "add_part"}
+    if legacy_json:
+        call["arguments_json"] = json.dumps(arguments)
+    else:
+        call["arguments"] = arguments
+    fn = {"name": "batch_design_tools", "arguments": json.dumps({"calls": [call]})}
+    message = {"tool_calls": [{"type": "function", "function": fn}]}
+    calls, _ = parse_batch_from_llm_message(message)
+    assert batch_calls_are_valid(calls) == (True, "ok")
+    assert len(calls) == 1 and calls[0].arguments == arguments
 
-    class _Resp:
+    class Response:
         def __enter__(self):
             return self
 
@@ -295,96 +285,34 @@ def test_llm_tool_batch_accepts_nested_arguments(monkeypatch) -> None:
             return False
 
         def read(self):
-            return json.dumps(filled_payload).encode("utf-8")
+            return json.dumps({"choices": [{"message": message}]}).encode()
 
-    monkeypatch.setattr(mode.urllib.request, "urlopen", lambda *_a, **_k: _Resp())
+    monkeypatch.setattr(mode.urllib.request, "urlopen", lambda *_a, **_k: Response())
     monkeypatch.setattr(mode, "_llm_rate_limit_check", lambda: None)
     monkeypatch.setattr(mode, "_llm_rate_limit_record", lambda: None)
 
-    result = mode._llm_tool_batch(
-        "place a rail",
-        digests={"scene_sha256": "a", "design_sha256": "b"},
-        instance_ids=[],
-        editor=EditSession(),
-    )
-    assert result["status"] == "model"
-    assert len(result["calls"]) == 1
-    assert result["calls"][0].arguments["builder"] == "tslot_extrusion"
+    def propose():
+        return mode._llm_tool_batch(
+            "place a rail",
+            digests={"scene_sha256": "a", "design_sha256": "b"},
+            instance_ids=[],
+            editor=EditSession(),
+        )
 
-
-def test_llm_tool_batch_accepts_arguments_json(monkeypatch) -> None:
-    """Legacy arguments_json payloads still pass validation (compat)."""
-
-    import json
-    from physical_agent.hardware import studio_ai_mode as mode
-
-    monkeypatch.setenv("FRANKLIN_LLM_URL", "http://127.0.0.1:9/v1")
-    monkeypatch.setenv("FRANKLIN_LLM_API_KEY", "test-key")
-    monkeypatch.setenv("FRANKLIN_LLM_MODEL", "mock-model")
-
-    filled_payload = {
-        "choices": [
-            {
-                "message": {
-                    "role": "assistant",
-                    "content": "",
-                    "tool_calls": [
-                        {
-                            "type": "function",
-                            "function": {
-                                "name": "batch_design_tools",
-                                "arguments": json.dumps(
-                                    {
-                                        "summary": "place extrusion",
-                                        "calls": [
-                                            {
-                                                "tool": "add_part",
-                                                "arguments_json": json.dumps(
-                                                    {
-                                                        "builder": "tslot_extrusion",
-                                                        "instance_id": "rail_0",
-                                                        "parameters": {
-                                                            "length_m": 0.2
-                                                        },
-                                                    }
-                                                ),
-                                            }
-                                        ],
-                                    }
-                                ),
-                            },
-                        }
-                    ],
-                }
-            }
-        ]
-    }
-
-    class _Resp:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
-
-        def read(self):
-            return json.dumps(filled_payload).encode("utf-8")
-
-    monkeypatch.setattr(
-        mode.urllib.request, "urlopen", lambda *_a, **_k: _Resp()
-    )
-    monkeypatch.setattr(mode, "_llm_rate_limit_check", lambda: None)
-    monkeypatch.setattr(mode, "_llm_rate_limit_record", lambda: None)
-
-    result = mode._llm_tool_batch(
-        "add a 2020 extrusion",
-        digests={"scene_sha256": "a", "design_sha256": "b"},
-        instance_ids=[],
-        editor=EditSession(),
-    )
-    assert result["status"] == "model"
+    rejected = propose()
+    assert rejected["calls"] == []
+    assert rejected["validation_reason"] == "skipped_tree:batch_design_tools"
+    assert rejected["retried"] is True
+    fn["name"] = "propose_design_tree"
+    fn["arguments"] = json.dumps({
+        "kinds": [{"role": "rail", "category": "structure", "why": "support the carriage"}],
+        "selections": [{"role": "rail", **arguments}],
+        "placements": [{"instance_id": "rail_0", "position_m": [0, 0, 0]}],
+    })
+    result = propose()
+    assert result["status"] == "model", result
     assert len(result["calls"]) == 1
     assert result["calls"][0].tool == "add_part"
     assert result["calls"][0].arguments["builder"] == "tslot_extrusion"
-    assert result.get("retried") is not True
-    assert result.get("validation_reason") == "ok"
+    assert result["retried"] is False
+    assert result["validation_reason"] == "ok"

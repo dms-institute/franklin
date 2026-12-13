@@ -296,6 +296,13 @@ def test_the_compiled_model_declares_one_joint_per_declared_joint() -> None:
     assert "<exclude" in xml
 
 
+def test_floating_axis_does_not_drop_unattached_power_supplies() -> None:
+    xml, _, local = compile_articulated(linear_axis(), float_base=True, samples=1500)
+    assert "psu" not in local
+    assert 'name="psu_free"' not in xml
+    assert "rail" in local
+
+
 def test_a_revolute_joint_turns_about_the_mating_axis() -> None:
     assembly = Assembly(id="hinge", name="Hinge")
     assembly.add(

@@ -229,7 +229,7 @@ def resolve_drive_targets(
 
 
 def _physics_kit_bag(instance: Any) -> bool:
-    """Harness-bag instances keep document placement but are not MJCF roots.
+    """Exclude loose harness-bag roots only for floating machines.
 
     Scaffolded PSU/connectors/drivers and declared mate spacers must not become
     extra freejoint bodies on float-base holds (CoM / compile noise).
@@ -255,7 +255,9 @@ def _physics_kit_bag(instance: Any) -> bool:
     )
 
 
-def _tree(assembly: Assembly) -> tuple[list[str], dict[str, list[str]], dict[str, Mate]]:
+def _tree(
+    assembly: Assembly, *, float_base: bool
+) -> tuple[list[str], dict[str, list[str]], dict[str, Mate]]:
     by_child = {mate.child: mate for mate in assembly.tree_mates()}
     children: dict[str, list[str]] = defaultdict(list)
     for mate in assembly.tree_mates():
@@ -263,7 +265,8 @@ def _tree(assembly: Assembly) -> tuple[list[str], dict[str, list[str]], dict[str
     roots = [
         item.instance_id
         for item in assembly.instances
-        if item.world_transform is not None and not _physics_kit_bag(item)
+        if item.world_transform is not None
+        and (not float_base or not _physics_kit_bag(item))
     ]
     if not roots:
         # Fall back to every anchored instance if the machine is only harness bag
@@ -407,7 +410,7 @@ def compile_articulated(
             "instances": [item for item in assembly.instances
                           if getattr(item.part, "category", "") != "environment"]})
 
-    roots, children, by_child = _tree(assembly)
+    roots, children, by_child = _tree(assembly, float_base=float_base)
     placements = assembly.solve()
     approximated: dict[str, int] = {}
     exact = 0
@@ -1153,7 +1156,7 @@ def simulate_motion(
     roots = [
         item.instance_id
         for item in assembly.instances
-        if item.world_transform is not None and not _physics_kit_bag(item)
+        if item.world_transform is not None and item.instance_id in local_frames
     ]
     root_id = roots[0] if roots else None
 
@@ -1360,7 +1363,7 @@ def simulate_drop(
     roots = [
         item.instance_id
         for item in assembly.instances
-        if item.world_transform is not None and not _physics_kit_bag(item)
+        if item.world_transform is not None and item.instance_id in local_frames
     ]
     root_id = roots[0] if roots else None
 

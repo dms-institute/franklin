@@ -57,6 +57,7 @@ def gear_metrics(module_m: float, teeth: int, *,
         "addendum_m": module,
         "dedendum_m": 1.25 * module,
         "outside_diameter_m": pitch_d + 2.0 * module,
+        "tip_diameter_m": pitch_d + 2.0 * module,
         "root_diameter_m": pitch_d - 2.5 * module,
         "circular_pitch_m": math.pi * module,
         "standard": "ISO 53 profile, addendum 1m / dedendum 1.25m",
@@ -196,8 +197,16 @@ def tslot_section(size_m: float, slot_m: float, bore_m: float, *,
 
     half = size_m / 2.0
     mouth = slot_m / 2.0
-    channel = mouth + wall_m * 0.9               # undercut behind the mouth
-    depth = size_m * 0.22                        # how far the slot runs in
+    # Leave one wall around the bore and between adjacent channels. The
+    # diagonal web has perpendicular thickness wall_m, so each side sits
+    # wall_m / sqrt(2) away from the corner bisector in axis coordinates.
+    floor = bore_m / 2.0 + wall_m
+    lip = half - wall_m
+    offset = wall_m / math.sqrt(2.0)
+    channel = lip - offset
+    throat = floor - offset
+    if not (wall_m > 0 and 0 < mouth < channel and 0 < throat < channel):
+        raise ValueError("slot, bore and wall leave no room for the diagonal webs")
 
     points: list[tuple[float, float]] = []
     for quarter in range(4):
@@ -211,8 +220,8 @@ def tslot_section(size_m: float, slot_m: float, bore_m: float, *,
         points.append(place(half, -mouth))        # up to the slot mouth
         points.append(place(half - wall_m, -mouth))
         points.append(place(half - wall_m, -channel))
-        points.append(place(half - depth, -channel))
-        points.append(place(half - depth, channel))
+        points.append(place(floor, -throat))
+        points.append(place(floor, throat))
         points.append(place(half - wall_m, channel))
         points.append(place(half - wall_m, mouth))
         points.append(place(half, mouth))

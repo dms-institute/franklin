@@ -793,7 +793,7 @@ def run_balance_controller(
                 peak_torque_nm=round(peak, 3),
                 joint_torque_nm=[round(float(v), 3)
                                  for v in torque[base_dof:]],
-                saturated=residual > 0.05 * max(float(np.linalg.norm(wrench)), 1e-6),
+                saturated=residual > 0.05,
             )
         )
         frames.append(

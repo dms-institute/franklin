@@ -59,6 +59,26 @@ def test_linear_axis_gauntlet_runs_against_the_sample(tmp_path) -> None:
     assert len(report["stage_reports"]) == report["stage_count"]
 
 
+def test_blocked_gauntlet_does_not_credit_or_run_later_stages(tmp_path, monkeypatch):
+    from physical_agent.hardware import gauntlet
+
+    visited = []
+
+    def fail_stage(session, stage):
+        visited.append(stage.id)
+        return [{"passed": False, "required": True} for _ in stage.checks]
+
+    monkeypatch.setattr(gauntlet, "_run_stage_checks", fail_stage)
+    contract = GAUNTLETS["linear_axis_survival"].model_copy(update={"max_repair_cycles": 0})
+    report = run_gauntlet_campaign(contract=contract, workspace=tmp_path)
+    assert visited == [contract.stages[0].id]
+    assert not report["ok"] and report["stages_passed"] == 0
+    assert report["stage_reports"][0]["status"] == "blocked"
+    for stage in report["stage_reports"][1:]:
+        assert stage["status"] == "not_run"
+        assert stage["attempts"] == 0 and stage["checks"] == []
+
+
 def test_report_artifact_hash_is_stable_after_rewrite(tmp_path) -> None:
     from physical_agent.hardware.gauntlet import load_gauntlet_report
 

@@ -57,7 +57,11 @@ class TestBalanceController:
         _forces, achieved, residual = distribute_contact_forces(
             contacts, np.array([2000.0, 0, 600.0, 0, 0, 0]), np.zeros(3)
         )
-        assert residual > 1.0
+        requested = np.array([2000.0, 0.0, 600.0])
+        fraction = np.linalg.norm(requested - achieved[:3]) / np.linalg.norm(requested)
+        assert residual == pytest.approx(fraction)
+        assert residual > 0.5
+        assert abs(achieved[0]) <= 0.7 * achieved[2] + 1e-6
         # It supplies what friction allows and no more.
         assert achieved[0] < 2000.0
 
@@ -670,6 +674,22 @@ class TestFunctionalSafety:
 
 
 class TestToolAccuracy:
+    def test_design_budget_distinguishes_missing_and_declared_eccentricity(self):
+        from physical_agent.hardware.accuracy import budget_from_design
+        from physical_agent.hardware.samples import build_sample
+
+        assembly = build_sample("robot-arm").model_copy(deep=True)
+        for item in assembly.instances:
+            item.part.parameters.pop("eccentricity_deg", None)
+        missing = budget_from_design(assembly)
+        assert not missing["ok"]
+        assert "no encoder declares eccentricity_deg" in missing["assumptions"]
+        assembly.instances[0].part.parameters["eccentricity_deg"] = 0.2
+        declared = budget_from_design(assembly)
+        assert "no encoder declares eccentricity_deg" not in declared["assumptions"]
+        assert declared["accuracy_m"] > missing["accuracy_m"]
+        assert declared["physical_validation"] is False
+
     def _sources(self):
         return [
             {

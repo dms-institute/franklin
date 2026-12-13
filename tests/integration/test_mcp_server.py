@@ -529,6 +529,8 @@ async def test_blocked_grasp_returns_actionable_evidence_over_the_wire() -> None
 @pytest.mark.anyio
 async def test_unknown_session_and_fixture_are_structured_errors() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        before = await _call(client, "observe", {"session_id": "nope"})
+        assert not before["ok"] and before["error"] == "harness_orientation_required"
         await orient_client(client)
         missing = await _call(client, "observe", {"session_id": "nope"})
         assert missing["ok"] is False

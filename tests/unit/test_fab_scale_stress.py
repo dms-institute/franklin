@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 from physical_agent.hardware.fabrication_readiness import (
@@ -88,14 +89,34 @@ def test_known_failure_missing_export() -> None:
     assert any(cause.startswith("unexported_fabricate:") for cause in report.causes)
 
 
-def test_src_has_no_anthropometry_table_or_product_template() -> None:
+def test_fab_compilers_have_no_anthropometry_table_or_product_template() -> None:
+    """Body-plan proposals are allowed, but generic compilers must stay independent."""
+
     root = Path("src/physical_agent/hardware")
+    # The dedicated morphology author and planar biped benchmark legitimately
+    # use anatomical terms. No compiler should depend on the stress fixture.
+    authors = {"body_plan.py", "autonomous_designer.py", "planar_biped.py"}
     forbidden = ("anthropometr", "pelvis", "femur", "tibia", "humeral")
     offenders: list[str] = []
     for path in root.rglob("*.py"):
-        text = path.read_text(encoding="utf-8").lower()
-        if any(token in text for token in forbidden):
-            offenders.append(str(path))
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [entry.name for entry in node.names]
+                if isinstance(node, ast.ImportFrom):
+                    names.append(node.module or "")
+                if any("fab_scale" in name for name in names):
+                    offenders.append(str(path))
+        if path.name in authors:
+            continue
+        # Look for data and identifiers, not narrative comments or docstrings.
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.Assign, ast.AnnAssign, ast.Dict)):
+                continue
+            text = ast.unparse(node).lower()
+            if any(token in text for token in forbidden):
+                offenders.append(str(path))
+                break
     assert offenders == []
 
 

@@ -355,6 +355,19 @@ def run_gauntlet_campaign(
             status = "blocked"
             break
 
+    # Preserve the contract order without presenting blocked successors as run.
+    for stage in resolved.stages[len(stage_reports):]:
+        stage_reports.append({
+            "stage_id": stage.id,
+            "name": stage.name,
+            "description": stage.description,
+            "status": "not_run",
+            "attempts": 0,
+            "repairs_applied": 0,
+            "checks": [],
+            "recovery_hint": stage.recovery_hint,
+        })
+
     # Preserved-constraint regression check: every check that passed in an
     # earlier stage must still pass after any repairs to the live design.
     regressions: list[dict[str, Any]] = []

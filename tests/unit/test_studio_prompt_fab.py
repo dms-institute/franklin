@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from physical_agent.hardware.editor import EditSession
 from physical_agent.hardware.studio_prompt_fab import run_studio_prompt_to_fab_ready
 from physical_agent.hardware.studio_sessions import COOKIE_NAME, StudioSessionRegistry
@@ -45,7 +47,8 @@ def test_studio_prompt_to_fab_ready_empty_goal(tmp_path: Path) -> None:
     assert result["progress"]["status"] == "error"
 
 
-def test_build_path_attempts_harness_before_part0(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("reason", ["unconfigured", "unavailable", "hollow_batch"])
+def test_build_path_attempts_harness_before_part0(tmp_path: Path, monkeypatch, reason) -> None:
     """Build from goal must invoke the LLM harness attempt before Part-0."""
 
     from physical_agent.hardware import studio_prompt_fab as fab
@@ -57,8 +60,8 @@ def test_build_path_attempts_harness_before_part0(tmp_path: Path, monkeypatch) -
         return {
             "ok": False,
             "path": "harness",
-            "reason": "hollow_batch",
-            "llm": {"status": "hollow_batch"},
+            "reason": reason,
+            "llm": {"status": reason},
             "physical_validation": False,
         }
 
@@ -89,6 +92,15 @@ def test_build_path_attempts_harness_before_part0(tmp_path: Path, monkeypatch) -
         prefer_llm_harness=True,
     )
     assert seen["harness"] is True
+    assert result["harness_attempt"]["reason"] == reason
+    if reason == "hollow_batch":
+        assert not seen["part0"]
+        assert result["path"] == "harness"
+        assert result["status"] == "harness_failed"
+        assert not result["ok"] and not result["pending"]
+        assert not result["fab_ready"] and not result["physical_validation"]
+        assert not editor.assembly.instances
+        return
     assert seen["part0"] is True
     assert result["path"] == "part0"
     assert result["physical_validation"] is False
@@ -96,7 +108,6 @@ def test_build_path_attempts_harness_before_part0(tmp_path: Path, monkeypatch) -
     ids = [row["id"] for row in result["progress"]["stages"]]
     assert "harness_attempt" in ids or "harness_fallback" in ids
     assert "fab_ready_loop" in ids
-    assert result["harness_attempt"]["reason"] == "hollow_batch"
 
 
 def test_build_path_uses_harness_when_valid(tmp_path: Path, monkeypatch) -> None:

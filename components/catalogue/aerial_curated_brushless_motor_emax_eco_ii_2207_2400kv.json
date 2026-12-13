@@ -43,6 +43,8 @@
     "rigid_body": "estimated"
   },
   "provenance": {
+    "record_source": "Curated catalogue entry, see source_urls for references",
+    "geometry_source": "Declared bounding envelope from curated entry, no verified CAD or physical measurement",
     "retrieved_on": "2026-12-07",
     "physical_validation": false
   }

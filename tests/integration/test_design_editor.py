@@ -1198,12 +1198,12 @@ def test_guide_and_simulate_pages_render_for_the_edited_design(
     studio: _Studio,
 ) -> None:
     studio.call("/api/load-sample", {"name": "chair"})
-    with urllib.request.urlopen(studio.base + "/guide", timeout=90) as response:
+    with studio._opener.open(studio.base + "/guide", timeout=90) as response:
         body = response.read().decode()
     assert response.status == 200
     assert "Franklin" in body
 
-    with urllib.request.urlopen(studio.base + "/simulate?push=0", timeout=90) as response:
+    with studio._opener.open(studio.base + "/simulate?push=0", timeout=90) as response:
         body = response.read().decode()
     assert response.status == 200
     # The Physics test page must have stepped MuJoCo, not just rendered HTML.
