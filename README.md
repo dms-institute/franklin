@@ -43,6 +43,29 @@ python3 -m physical_agent discover --benchmark all
 python3 -m physical_agent discover --benchmark failure-ladder
 ```
 
+## Mechanical benchmark
+
+After installing the development and simulation dependencies, the printer-axis
+benchmark uses the included component records and scenario fixtures:
+
+```bash
+pa validate-component components/printer_axis/linear_rail.json
+pa build-scene benchmarks/printer_axis/scenario.json
+pa plan benchmarks/printer_axis/scenario.json
+pa benchmark benchmarks/printer_axis/scenario.json --episodes 12
+```
+
+For a generated run directory (replace the placeholder with the actual run ID):
+
+```bash
+pa render-view runs/<run_id>
+pa review runs/<run_id>
+pa render-tutorial runs/<run_id> --mode beginner
+```
+
+The offline view is written to viewer/viewer.html within the run directory.
+These benchmark results are digital evidence, not physical validation.
+
 ## Status
 
 Active development. All simulations and checks report explicit fidelity (`declared`, `estimated`, `measured`) and `physical_validation: false` unless backed by physical hardware runs.

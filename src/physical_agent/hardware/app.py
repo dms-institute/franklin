@@ -2709,7 +2709,8 @@ class _Handler(BaseHTTPRequestHandler):
             if route == "/guide":
                 return self._send(self._guide_page())
             if route == "/shopping":
-                return self._send(self._shopping_page())
+                query = parse_qs(parsed.query).get("q", [""])[0]
+                return self._send(self._shopping_page(query))
             if route == "/fabrication":
                 return self._send(self._fabrication_page())
             if route in ("/reference", "/docs"):
@@ -4378,27 +4379,22 @@ class _Handler(BaseHTTPRequestHandler):
         text = build_guide_markdown(assembly, plan_build(assembly))
         return _simple_page("Build guide", f"<h1>Build guide</h1><pre>{html.escape(text)}</pre>")
 
-    def _shopping_page(self) -> bytes:
+    def _shopping_page(self, query: str = "") -> bytes:
+        from .public_price_catalog import price_panel
         from .sourcing import shopping_list_markdown
 
         assembly = self.session.assembly
-        if not assembly.instances:
-            return _simple_page(
-                "Shopping list",
-                "<h1>Shopping list</h1><p>The design is empty.</p>",
-            )
-        text = shopping_list_markdown(assembly)
+        panel = price_panel(os.environ.get("FRANKLIN_PUBLIC_PRICE_CATALOG"), query)
+        text = shopping_list_markdown(assembly) if assembly.instances else "The design is empty."
         return _simple_page(
             "Shopping list",
-            f"<h1>Shopping list</h1>"
-            "<p class='lede'>Find direct merchant links and compare delivered prices "
-            "with the AI procurement prompt below. Franklin does not place orders.</p>"
-            "<h2>Franklin price index</h2>"
-            "<p>Local price history, offer search and shipping-aware basket optimization. "
-            "Import permitted retailer or reviewed AI offers, or perform an explicit "
-            "merchant product-page lookup. No live prices have been fetched by this page.</p>"
-            "<p><code>python -m physical_agent.hardware.procurement_cli --help</code></p>"
-            f"<pre>{html.escape(text)}</pre>",
+            "<h1>Shopping list</h1>"
+            "<p class='lede'>Find direct merchant links and compare recorded prices. "
+            "Franklin does not place orders.</p>"
+            + panel
+            + "<h2>Design BOM and AI procurement</h2>"
+            + f"<pre>{html.escape(text)}</pre>",
+            wide=True,
         )
 
     def _fabrication_page(self) -> bytes:
