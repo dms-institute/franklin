@@ -1,102 +1,273 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Customize hobby and classroom airframes, compare geometry, and export parts for your slicer.">
-  <title>PhysIDE Drones · Airframe configurator</title>
-  <link rel="stylesheet" href="/static/drones/workspace.css?v=3">
-  <script type="module" src="/static/drones/workspace.mjs?v=4"></script>
-</head>
-<body>
-<header class="topbar">
-  <div class="identity">
-    <span class="brand-mark" aria-hidden="true">✦</span>
-    <div><h1>PhysIDE <b>Drones</b></h1><p>Airframe configurator</p></div>
-  </div>
-  <div class="project-actions">
-    <button id="open" type="button">Open project</button>
-    <button id="save" type="button">Save project</button>
-    <a id="studio" href="https://physide.org/studio">Franklin Studio <span aria-hidden="true">↗</span></a>
-    <a href="https://dmsinstitute.org" data-dms-institute="nav">DMS Institute</a>
-    <input id="project-file" type="file" accept=".json,application/json" hidden>
-  </div>
-</header>
-<main class="workspace">
-  <aside class="side settings" aria-label="Design settings">
-    <div class="panel-heading">
-      <h2>Design settings</h2>
-      <button id="reset" type="button" class="quiet">Reset</button>
-    </div>
-    <div class="top-settings">
-      <fieldset class="categories">
-        <legend>Airframe</legend>
-        <label><input type="radio" name="category" value="fixed" checked>Fixed wing</label>
-        <label><input type="radio" name="category" value="hybrid">Hybrid</label>
-        <label><input type="radio" name="category" value="quad">Quadcopter</label>
-      </fieldset>
-      <label class="select-field" for="preset">Starting template</label>
-      <select id="preset"></select>
-    </div>
-    <div id="settings"></div>
-  </aside>
-  <section class="center" aria-labelledby="preview-heading">
-    <div class="toolbar">
-      <div class="preview-title"><h2 id="preview-heading">Airframe preview</h2><span id="dimensions"></span></div>
-      <div class="views" aria-label="Camera">
-        <button type="button" data-view="iso" aria-pressed="true">3D</button>
-        <button type="button" data-view="top" aria-pressed="false">Top</button>
-        <button type="button" data-view="side" aria-pressed="false">Side</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Customize hobby and classroom airframes, compare geometry, and export parts for your slicer."
+    />
+    <title>Wren 4 · PhysIDE Drones | Airframe configurator</title>
+    <link rel="stylesheet" href="/static/drones/workspace.css?v=6" />
+    <script type="module" src="/static/drones/workspace.mjs?v=6"></script>
+  </head>
+  <body>
+    <section id="collection" aria-label="Franklin design collection">
+      <div class="mast">
+        <a class="word" href="https://physide.org"><i></i>PhysIDE</a
+        ><span>FRANKLIN &nbsp; / &nbsp; DESIGN LIBRARY</span
+        ><a href="#editor">Airframe editor ↗</a>
       </div>
-    </div>
-    <div class="viewport">
-      <canvas id="viewport" tabindex="0" aria-label="Interactive airframe model. Use arrow keys to orbit and plus or minus to zoom."></canvas>
-      <div class="corner-label"><span></span><strong id="scene-mode">ASSEMBLY</strong></div>
-      <div class="zoom" aria-label="Zoom">
-        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <div class="exhibit">
+        <div class="brief">
+          <div class="kicker" id="discipline">FLIGHT &nbsp; / &nbsp; 02</div>
+          <h1 id="machine">Wren 4</h1>
+          <p id="intro">
+            A compact camera quadcopter with a removable vented crown, fixed
+            camera pod and four outboard feet.
+          </p>
+          <div id="facts"></div>
+          <a
+            class="action"
+            id="package"
+            href="https://physide.org/package/wren-4"
+            >Explore Wren 4 ↗</a
+          >
+          <a
+            id="kitLink"
+            href="https://physide.org/static/designs/wren-v04-mechanical.zip"
+            >Mechanical kit ↓</a
+          >
+          <small id="evidence"
+            >Unpowered fit prototype. Flight and fit unverified.</small
+          >
+        </div>
+        <div class="stage">
+          <img
+            id="poster"
+            src="/static/drones/collection/wren.webp"
+            alt="Wren 4 CAD render"
+          />
+          <canvas
+            id="orbit"
+            tabindex="0"
+            aria-label="3D design. Use arrow keys to rotate and plus or minus to zoom."
+            hidden
+          ></canvas>
+          <div class="mode">
+            <button id="still">Studio</button
+            ><button id="inspect">3D view</button
+            ><button id="separate">Explode</button>
+          </div>
+          <span id="guidance" role="status"
+            >CAD render · illustrative propellers</span
+          >
+          <div id="camera" hidden>
+            <button id="near" aria-label="Zoom in">+</button
+            ><button id="far" aria-label="Zoom out">−</button
+            ><button id="homeView">Reset</button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="viewport-foot">
-      <label for="preview-part">View</label><select id="preview-part"><option value="">Assembled airframe</option></select>
-      <span id="part-size"></span>
-    </div>
-  </section>
-  <aside class="side results" aria-label="Design results">
-    <div class="panel-heading"><h2>Prepare &amp; export</h2><span id="part-count"></span></div>
-    <div class="result-section">
-      <div id="checks"></div>
-      <p class="subtle">Geometry prototypes. Joinery, slicer settings, component fit and flight behavior require validation.</p>
-      <button id="export" type="button" class="primary">Export STL package <span aria-hidden="true">↓</span></button>
-      <div class="output-links">
-        <button id="export-part" type="button" class="quiet">Download selected STL</button>
-        <a id="kit" href="https://physide.org/build-quote">Request a kit or print quote <span aria-hidden="true">↗</span></a>
+      <div class="shelf">
+        <div class="shelfhead">
+          <b>Design studies</b><span>08 &nbsp; / &nbsp; Drone to humanoid</span
+          ><a href="https://physide.org/designs">Hardware repository ↗</a>
+        </div>
+        <nav id="studies" aria-label="Choose a design"></nav>
+        <p class="purpose">
+          <b>Useful at every stage.</b> Each design solves a problem of its own,
+          from testing a motor to moving an object. We reuse what works in the
+          next machine. These are initial concepts and will change substantially
+          through prototyping and testing.
+        </p>
       </div>
-      <p id="status" role="status"></p>
+    </section>
+    <div id="editor" hidden>
+      <header class="topbar">
+        <div class="identity">
+          <a href="#wren" class="brand-mark" aria-label="Back to Wren 4">←</a>
+          <div>
+            <h1>PhysIDE <b>Drones</b></h1>
+            <p>Custom frame · independent of Wren CAD</p>
+          </div>
+        </div>
+        <div class="project-actions">
+          <button id="open" type="button">Open project</button>
+          <button id="save" type="button">Save project</button>
+          <a id="studio" href="https://physide.org/studio"
+            >Franklin Studio <span aria-hidden="true">↗</span></a
+          >
+          <a href="https://dmsinstitute.org" data-dms-institute="nav"
+            >DMS Institute</a
+          >
+          <input
+            id="project-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+        </div>
+      </header>
+      <main class="workspace">
+        <aside class="side settings" aria-label="Design settings">
+          <div class="panel-heading">
+            <h2>Design settings</h2>
+            <button id="reset" type="button" class="quiet">Reset</button>
+          </div>
+          <div class="top-settings">
+            <fieldset class="categories">
+              <legend>Airframe</legend>
+              <label
+                ><input
+                  type="radio"
+                  name="category"
+                  value="fixed"
+                  checked
+                />Fixed wing</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="category"
+                  value="hybrid"
+                />Hybrid</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="category"
+                  value="quad"
+                />Quadcopter</label
+              >
+            </fieldset>
+            <label class="select-field" for="preset">Starting template</label>
+            <select id="preset"></select>
+          </div>
+          <div id="settings"></div>
+        </aside>
+        <section class="center" aria-labelledby="preview-heading">
+          <div class="toolbar">
+            <div class="preview-title">
+              <h2 id="preview-heading">Airframe preview</h2>
+              <span id="dimensions"></span>
+            </div>
+            <div class="views" aria-label="Camera">
+              <button
+                type="button"
+                id="hardware"
+                aria-pressed="true"
+                title="Illustrative motors and propellers. Excluded from all exports."
+              >
+                Hardware
+              </button>
+              <button type="button" data-view="iso" aria-pressed="true">
+                3D
+              </button>
+              <button type="button" data-view="top" aria-pressed="false">
+                Top
+              </button>
+              <button type="button" data-view="side" aria-pressed="false">
+                Side
+              </button>
+            </div>
+          </div>
+          <div class="viewport">
+            <canvas
+              id="viewport"
+              tabindex="0"
+              aria-label="Interactive airframe model. Use arrow keys to orbit and plus or minus to zoom."
+            ></canvas>
+            <div class="corner-label">
+              <span></span><strong id="scene-mode">ASSEMBLY</strong>
+            </div>
+            <div class="zoom" aria-label="Zoom">
+              <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+              <button id="zoom-out" type="button" aria-label="Zoom out">
+                −
+              </button>
+            </div>
+          </div>
+          <div class="viewport-foot">
+            <label for="preview-part">View</label
+            ><select id="preview-part">
+              <option value="">Assembled airframe</option>
+            </select>
+            <span id="part-size"></span>
+          </div>
+        </section>
+        <aside class="side results" aria-label="Design results">
+          <div class="panel-heading">
+            <h2>Prepare &amp; export</h2>
+            <span id="part-count"></span>
+          </div>
+          <div class="result-section">
+            <div id="checks"></div>
+            <p class="subtle">
+              Geometry prototypes. Joinery, slicer settings, component fit and
+              flight behavior require validation.
+            </p>
+            <button id="export" type="button" class="primary">
+              Export STL package <span aria-hidden="true">↓</span>
+            </button>
+            <div class="output-links">
+              <button id="export-part" type="button" class="quiet">
+                Download selected STL
+              </button>
+              <a id="kit" href="https://physide.org/build-quote"
+                >Request a kit or print quote
+                <span aria-hidden="true">↗</span></a
+              >
+            </div>
+            <p id="status" role="status"></p>
+          </div>
+          <details id="analysis" open>
+            <summary>Analysis &amp; comparison</summary>
+            <div class="result-section detail-body">
+              <p class="subtle">
+                Enter your measurements and assumptions to compare estimated
+                performance.
+              </p>
+              <div id="analysis-inputs"></div>
+              <div id="estimates"></div>
+              <details class="assumptions">
+                <summary>Model assumptions</summary>
+                <p>
+                  Uses a steady level-flight drag polar, air density of 1.225
+                  kg/m³, and a span efficiency estimate of 0.75. Hover uses
+                  ideal actuator-disc power. Selected profile masses are added
+                  to the remaining mass. Swaps compare weight effects only.
+                  Motor efficiency, voltage compatibility and endurance are
+                  unverified. Speed sweeps exclude stall, stability, transition,
+                  losses, and prop–wing effects.
+                </p>
+              </details>
+              <button id="compare" type="button" class="secondary">
+                Compare revisions
+              </button>
+              <div id="comparison" aria-live="polite"></div>
+              <button id="run-review" type="button" class="secondary">
+                Run AI review
+              </button>
+              <p id="review-status" class="subtle" role="status"></p>
+              <a id="review" href="https://physide.org/build-quote"
+                >Get a quote for AI-assisted review
+                <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </details>
+          <details>
+            <summary>Parts &amp; components</summary>
+            <div class="result-section detail-body"><ul id="bom"></ul></div>
+          </details>
+        </aside>
+      </main>
+      <noscript
+        ><p class="no-script">
+          Enable JavaScript to use the configurator.
+        </p></noscript
+      >
     </div>
-    <details id="analysis" open>
-      <summary>Analysis &amp; comparison</summary>
-      <div class="result-section detail-body">
-        <p class="subtle">Enter your measurements and assumptions to compare estimated performance.</p>
-        <div id="analysis-inputs"></div>
-        <div id="estimates"></div>
-        <details class="assumptions">
-          <summary>Model assumptions</summary>
-          <p>Uses a steady level-flight drag polar, air density of 1.225 kg/m³, and a span efficiency estimate of 0.75. Hover uses ideal actuator-disc power. Selected profile masses are added to the remaining mass. Swaps compare weight effects only. Motor efficiency, voltage compatibility and endurance are unverified. Speed sweeps exclude stall, stability, transition, losses, and prop–wing effects.</p>
-        </details>
-        <button id="compare" type="button" class="secondary">Compare revisions</button>
-        <div id="comparison" aria-live="polite"></div>
-        <button id="run-review" type="button" class="secondary">Run AI review</button>
-        <p id="review-status" class="subtle" role="status"></p>
-        <a id="review" href="https://physide.org/build-quote">Get a quote for AI-assisted review <span aria-hidden="true">↗</span></a>
-      </div>
-    </details>
-    <details>
-      <summary>Parts &amp; components</summary>
-      <div class="result-section detail-body"><ul id="bom"></ul></div>
-    </details>
-  </aside>
-</main>
-<noscript><p class="no-script">Enable JavaScript to use the configurator.</p></noscript>
-</body>
+    <script type="module" src="/static/drones/collection.mjs?v=6"></script>
+  </body>
 </html>

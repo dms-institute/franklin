@@ -1,6 +1,19 @@
-import {componentSlots, componentAlternatives, swap, analysisFields, alternatives, bounds, build, categories, design, fieldsFor, readDesign, simulate} from "./model.mjs?v=4";
-import {makePackage, stl} from "./export.mjs?v=4";
-import {Viewport} from "./viewport.mjs?v=3";
+import {
+  componentSlots,
+  componentAlternatives,
+  swap,
+  analysisFields,
+  alternatives,
+  bounds,
+  build,
+  categories,
+  design,
+  fieldsFor,
+  readDesign,
+  simulate,
+} from "./model.mjs?v=4";
+import { makePackage, stl } from "./export.mjs?v=4";
+import { Viewport } from "./viewport.mjs?v=6";
 
 const $ = (id) => document.getElementById(id);
 const text = (tag, value, className) => {
@@ -15,7 +28,7 @@ function restore() {
   try {
     return readDesign(JSON.parse(localStorage.getItem(storageKey)));
   } catch {
-    return design();
+    return design("quad");
   }
 }
 function restoreTransfer() {
@@ -34,6 +47,11 @@ let project = restoreTransfer();
 let model;
 let pending = 0;
 const viewport = new Viewport($("viewport"));
+$("hardware").onclick = () => {
+  viewport.showHardware = !viewport.showHardware;
+  $("hardware").setAttribute("aria-pressed", String(viewport.showHardware));
+  viewport.draw();
+};
 
 function remember() {
   try {
@@ -48,7 +66,9 @@ function status(message) {
 }
 
 function download(filename, data, type) {
-  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type}));
+  const url = URL.createObjectURL(
+    data instanceof Blob ? data : new Blob([data], { type }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -58,19 +78,35 @@ function download(filename, data, type) {
 
 function redrawSoon() {
   remember();
-  if (!pending) pending = requestAnimationFrame(() => {
-    pending = 0;
-    refresh();
-  });
+  if (!pending)
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      refresh();
+    });
 }
 
 function inputs() {
-  for (const input of document.querySelectorAll("[name=category]")) input.checked = input.value === project.type;
-  const presetNames = project.type === "quad" ? ["Open-frame quad", "Compact bench quad", "Wide-frame quad"] :
-    [categories[project.type].preset, "Compact prototype", "Long-span prototype"];
-  $("preset").replaceChildren(...["trainer", "compact", "glide"].map((key, i) => new Option(presetNames[i], key)));
+  for (const input of document.querySelectorAll("[name=category]"))
+    input.checked = input.value === project.type;
+  const presetNames =
+    project.type === "quad"
+      ? ["Open-frame quad", "Compact bench quad", "Wide-frame quad"]
+      : [
+          categories[project.type].preset,
+          "Compact prototype",
+          "Long-span prototype",
+        ];
+  $("preset").replaceChildren(
+    ...["trainer", "compact", "glide"].map(
+      (key, i) => new Option(presetNames[i], key),
+    ),
+  );
   $("preset").value = project.preset;
-  const open = new Set([...$("settings").querySelectorAll("details[open]")].map((entry) => entry.dataset.group));
+  const open = new Set(
+    [...$("settings").querySelectorAll("details[open]")].map(
+      (entry) => entry.dataset.group,
+    ),
+  );
   if (!$("settings").children.length) open.add("Airframe");
   const groups = new Map();
   for (const [key, spec] of Object.entries(fieldsFor(project.type))) {
@@ -80,7 +116,7 @@ function inputs() {
       details.open = open.has(spec.group);
       const container = text("div", "", "settings-group");
       details.append(text("summary", spec.group), container);
-      groups.set(spec.group, {details, container});
+      groups.set(spec.group, { details, container });
     }
     const field = text("div", "", "setting");
     const label = text("label", spec.label);
@@ -89,9 +125,13 @@ function inputs() {
     if (spec.options) {
       const select = document.createElement("select");
       select.id = label.htmlFor;
-      for (const [value, option] of Object.entries(spec.options)) select.add(new Option(option, value));
+      for (const [value, option] of Object.entries(spec.options))
+        select.add(new Option(option, value));
       select.value = project.values[key];
-      select.addEventListener("change", () => { project.values[key] = select.value; redrawSoon(); });
+      select.addEventListener("change", () => {
+        project.values[key] = select.value;
+        redrawSoon();
+      });
       field.append(select);
     } else {
       const row = text("div", "", "number-row");
@@ -122,7 +162,12 @@ function inputs() {
       number.addEventListener("change", () => {
         const raw = number.valueAsNumber;
         const clamped = Math.min(spec.max, Math.max(spec.min, raw));
-        const stepped = Number((spec.min + spec.step * Math.round((clamped - spec.min) / spec.step)).toFixed(4));
+        const stepped = Number(
+          (
+            spec.min +
+            spec.step * Math.round((clamped - spec.min) / spec.step)
+          ).toFixed(4),
+        );
         if (Number.isFinite(stepped) && stepped !== project.values[key]) {
           invalidateThrust();
           project.values[key] = stepped;
@@ -140,8 +185,16 @@ function inputs() {
   components.open = open.has("Components") || !$("settings").children.length;
   const choices = text("div", "", "settings-group");
   components.append(text("summary", "Components"), choices);
-  choices.append(text("p", "Example profiles resize mounts or trays. Verify ratings, fit and thrust separately. Select a profile to compare swaps.", "subtle"));
-  for (const [slot, {label, count, options}] of Object.entries(componentSlots(project.type))) {
+  choices.append(
+    text(
+      "p",
+      "Example profiles resize mounts or trays. Verify ratings, fit and thrust separately. Select a profile to compare swaps.",
+      "subtle",
+    ),
+  );
+  for (const [slot, { label, count, options }] of Object.entries(
+    componentSlots(project.type),
+  )) {
     const field = text("div", "", "setting");
     const title = text("label", label + (count > 1 ? " × " + count : ""));
     const select = document.createElement("select");
@@ -153,48 +206,66 @@ function inputs() {
     select.value = project.components[slot] ?? "";
     select.addEventListener("change", () => {
       const next = swap(project, slot, select.value);
-      setProject(next, "Components updated. Check remaining mass and re-enter measured thrust if applicable.");
-      $(select.id).focus({preventScroll: true});
+      setProject(
+        next,
+        "Components updated. Check remaining mass and re-enter measured thrust if applicable.",
+      );
+      $(select.id).focus({ preventScroll: true });
     });
     field.append(title, select);
     choices.append(field);
   }
-  $("settings").replaceChildren(components, ...[...groups.values()].map(({details}) => details));
-  const analysisInputs = Object.entries(analysisFields).filter(([, spec]) =>
-    !spec.mode || (spec.mode === "wing" ? project.type !== "quad" : project.type !== "fixed"));
-  $("analysis-inputs").replaceChildren(...analysisInputs.map(([key, spec]) => {
-    const item = text("label", "", "analysis-field");
-    const field = document.createElement("input");
-    field.id = "analysis-" + key;
-    field.type = "number";
-    field.step = "any";
-    field.min = spec.min;
-    field.max = spec.max;
-    field.placeholder = "—";
-    field.value = project.inputs[key] ?? "";
-    field.addEventListener("input", () => {
-      delete project.inputs[key];
-      if (field.validity.valid && Number.isFinite(field.valueAsNumber)) project.inputs[key] = field.valueAsNumber;
-      remember();
-      renderEstimates();
-      $("comparison").replaceChildren();
-      $("review-status").replaceChildren();
-    });
-    const label = key === "mass" && Object.keys(project.components).length ?
-      "Mass excluding selected profiles" : spec.label;
-    item.append(text("span", label), field, text("span", spec.unit, "unit"));
-    return item;
-  }));
+  $("settings").replaceChildren(
+    components,
+    ...[...groups.values()].map(({ details }) => details),
+  );
+  const analysisInputs = Object.entries(analysisFields).filter(
+    ([, spec]) =>
+      !spec.mode ||
+      (spec.mode === "wing"
+        ? project.type !== "quad"
+        : project.type !== "fixed"),
+  );
+  $("analysis-inputs").replaceChildren(
+    ...analysisInputs.map(([key, spec]) => {
+      const item = text("label", "", "analysis-field");
+      const field = document.createElement("input");
+      field.id = "analysis-" + key;
+      field.type = "number";
+      field.step = "any";
+      field.min = spec.min;
+      field.max = spec.max;
+      field.placeholder = "—";
+      field.value = project.inputs[key] ?? "";
+      field.addEventListener("input", () => {
+        delete project.inputs[key];
+        if (field.validity.valid && Number.isFinite(field.valueAsNumber))
+          project.inputs[key] = field.valueAsNumber;
+        remember();
+        renderEstimates();
+        $("comparison").replaceChildren();
+        $("review-status").replaceChildren();
+      });
+      const label =
+        key === "mass" && Object.keys(project.components).length
+          ? "Mass excluding selected profiles"
+          : spec.label;
+      item.append(text("span", label), field, text("span", spec.unit, "unit"));
+      return item;
+    }),
+  );
 }
 
-const sizeLabel = (values) => values.map((value) => Math.round(value)).join(" × ") + " mm";
+const sizeLabel = (values) =>
+  values.map((value) => Math.round(value)).join(" × ") + " mm";
 
 function updatePreview() {
   const selected = $("preview-part").value;
-  const item = model.parts.find(({name}) => name === selected);
+  const item = model.parts.find(({ name }) => name === selected);
   $("scene-mode").textContent = item ? "PRINT ORIENTATION" : "ASSEMBLY";
   $("part-size").textContent = item ? sizeLabel(item.printSize) : "";
   $("export-part").disabled = !item;
+  $("hardware").hidden = !!item || !model.rotors.length;
   viewport.setScene(model, project, selected);
 }
 
@@ -205,25 +276,37 @@ function format(value, unit, digits) {
 function renderEstimates() {
   const estimate = simulate(project, model);
   const values = [];
-  if (model.componentMass) values.push(["Selected components", format(model.componentMass, "g", 0)],
-    ["Estimated all-up mass", format(estimate.totalMass, "g", 1)]);
+  if (model.componentMass)
+    values.push(
+      ["Selected components", format(model.componentMass, "g", 0)],
+      ["Estimated all-up mass", format(estimate.totalMass, "g", 1)],
+    );
   if (model.wing) {
-    values.push(["Projected wing area", format(model.wing.area * 100, "dm²", 1)],
+    values.push(
+      ["Projected wing area", format(model.wing.area * 100, "dm²", 1)],
       ["Wing loading", format(estimate.wingLoading, "N/m²", 1)],
       ["Required lift coefficient", format(estimate.liftCoefficient, "", 2)],
-      ["Estimated cruise drag", format(estimate.drag, "N", 2)]);
+      ["Estimated cruise drag", format(estimate.drag, "N", 2)],
+    );
   }
-  if (model.rotors.length) values.push(["Ideal hover power", format(estimate.hoverPower, "W", 1)],
-    ["Static thrust / weight", format(estimate.thrustRatio, "", 2)]);
-  $("estimates").replaceChildren(...values.map(([label, value]) => {
-    const metric = text("div", "", "metric");
-    metric.append(text("span", label), text("b", value));
-    return metric;
-  }));
+  if (model.rotors.length)
+    values.push(
+      ["Ideal hover power", format(estimate.hoverPower, "W", 1)],
+      ["Static thrust / weight", format(estimate.thrustRatio, "", 2)],
+    );
+  $("estimates").replaceChildren(
+    ...values.map(([label, value]) => {
+      const metric = text("div", "", "metric");
+      metric.append(text("span", label), text("b", value));
+      return metric;
+    }),
+  );
 }
 
 function reviewHost() {
-  return ["localhost", "127.0.0.1", "[::1]", "physide.org"].includes(location.hostname);
+  return ["localhost", "127.0.0.1", "[::1]", "physide.org"].includes(
+    location.hostname,
+  );
 }
 
 function quoteLink(service) {
@@ -233,40 +316,59 @@ function quoteLink(service) {
     url.host = location.host;
   }
   url.searchParams.set("service", service);
-  const name = $("preset").selectedOptions[0]?.textContent || categories[project.type].preset;
+  const name =
+    $("preset").selectedOptions[0]?.textContent ||
+    categories[project.type].preset;
   url.searchParams.set("design", `PhysIDE Drones · ${name}`);
   const v = project.values;
-  const description = project.type === "quad" ? `${v.wheelbase} mm motor diagonal` : `${v.span} mm wingspan`;
-  url.searchParams.set("details", `${categories[project.type].label}, ${description}. I will attach my project JSON and the STL package.`);
+  const description =
+    project.type === "quad"
+      ? `${v.wheelbase} mm motor diagonal`
+      : `${v.span} mm wingspan`;
+  url.searchParams.set(
+    "details",
+    `${categories[project.type].label}, ${description}. I will attach my project JSON and the STL package.`,
+  );
   return url.href;
 }
 
 function refresh() {
   model = build(project);
   const selected = $("preview-part").value;
-  $("preview-part").replaceChildren(new Option("Assembled airframe", ""),
-    ...model.parts.map(({name}) => new Option(name.replaceAll("-", " "), name)));
-  if (model.parts.some(({name}) => name === selected)) $("preview-part").value = selected;
+  $("preview-part").replaceChildren(
+    new Option("Assembled airframe", ""),
+    ...model.parts.map(
+      ({ name }) => new Option(name.replaceAll("-", " "), name),
+    ),
+  );
+  if (model.parts.some(({ name }) => name === selected))
+    $("preview-part").value = selected;
   $("part-count").textContent = `${model.parts.length} printable parts`;
-  const {size} = bounds(model.parts.flatMap(({triangles}) => triangles));
+  const { size } = bounds(model.parts.flatMap(({ triangles }) => triangles));
   $("dimensions").textContent = sizeLabel(size);
-  $("checks").replaceChildren(...model.checks.map(({pass, label, detail}) => {
-    const row = text("div", "", pass ? "check pass" : "check");
-    const mark = text("span", pass ? "✓" : "!", "mark");
-    mark.setAttribute("aria-label", pass ? "Pass" : "Review");
-    const body = text("div", "");
-    body.append(text("b", label), text("p", detail));
-    row.append(mark, body);
-    return row;
-  }));
-  const printed = model.parts.map(({name, printSize}) => [
-    name.replaceAll("-", " "), 1, sizeLabel(printSize) + " in print orientation",
+  $("checks").replaceChildren(
+    ...model.checks.map(({ pass, label, detail }) => {
+      const row = text("div", "", pass ? "check pass" : "check");
+      const mark = text("span", pass ? "✓" : "!", "mark");
+      mark.setAttribute("aria-label", pass ? "Pass" : "Review");
+      const body = text("div", "");
+      body.append(text("b", label), text("p", detail));
+      row.append(mark, body);
+      return row;
+    }),
+  );
+  const printed = model.parts.map(({ name, printSize }) => [
+    name.replaceAll("-", " "),
+    1,
+    sizeLabel(printSize) + " in print orientation",
   ]);
-  $("bom").replaceChildren(...[...model.bom, ...printed].map(([label, count, details]) => {
-    const item = text("li", `${count} × ${label}`);
-    item.append(text("span", details));
-    return item;
-  }));
+  $("bom").replaceChildren(
+    ...[...model.bom, ...printed].map(([label, count, details]) => {
+      const item = text("li", `${count} × ${label}`);
+      item.append(text("span", details));
+      return item;
+    }),
+  );
   $("kit").href = quoteLink("Parts kit");
   $("review").href = quoteLink("AI-assisted design review");
   renderEstimates();
@@ -288,22 +390,48 @@ function comparison() {
   const output = $("comparison");
   const baseline = simulate(project, model);
   const getMetric = (entry, estimate) => {
-    const mass = entry.componentMass ? entry.componentMass + " g components · " : "";
-    if (project.type === "quad") return mass + `Rotor gap ${format(entry.rotorGap, "mm", 1)} · hover ${format(estimate.hoverPower, "W", 1)}`;
-    const wingMetric = mass + `Wing area ${format(entry.wing.area * 100, "dm²", 1)} · cruise drag ${format(estimate.drag, "N", 2)}`;
-    return project.type === "hybrid" ? wingMetric + ` · rotor gap ${format(entry.rotorGap, "mm", 1)}` : wingMetric;
+    const mass = entry.componentMass
+      ? entry.componentMass + " g components · "
+      : "";
+    if (project.type === "quad")
+      return (
+        mass +
+        `Rotor gap ${format(entry.rotorGap, "mm", 1)} · hover ${format(estimate.hoverPower, "W", 1)}`
+      );
+    const wingMetric =
+      mass +
+      `Wing area ${format(entry.wing.area * 100, "dm²", 1)} · cruise drag ${format(estimate.drag, "N", 2)}`;
+    return project.type === "hybrid"
+      ? wingMetric + ` · rotor gap ${format(entry.rotorGap, "mm", 1)}`
+      : wingMetric;
   };
   const current = text("div", "", "candidate");
-  current.append(text("h3", "Current design"), text("p", getMetric(model, baseline)));
+  current.append(
+    text("h3", "Current design"),
+    text("p", getMetric(model, baseline)),
+  );
   output.replaceChildren(current);
-  const candidates = [...componentAlternatives(project), ...alternatives(project)];
+  const candidates = [
+    ...componentAlternatives(project),
+    ...alternatives(project),
+  ];
   for (const candidate of candidates) {
     const block = text("div", "", "candidate");
-    const review = candidate.model.checks.filter(({pass}) => !pass).map(({label}) => label);
+    const review = candidate.model.checks
+      .filter(({ pass }) => !pass)
+      .map(({ label }) => label);
     const button = text("button", "Apply revision");
     button.type = "button";
-    button.addEventListener("click", () => setProject(candidate.candidate, `Applied ${candidate.label.toLowerCase()}.`));
-    block.append(text("h3", candidate.label), text("p", getMetric(candidate.model, candidate.estimate)));
+    button.addEventListener("click", () =>
+      setProject(
+        candidate.candidate,
+        `Applied ${candidate.label.toLowerCase()}.`,
+      ),
+    );
+    block.append(
+      text("h3", candidate.label),
+      text("p", getMetric(candidate.model, candidate.estimate)),
+    );
     if (review.length) block.append(text("p", "Review: " + review.join(", ")));
     block.append(button);
     output.append(block);
@@ -311,34 +439,47 @@ function comparison() {
   if (baseline.sweep.length && baseline.drag !== null) {
     output.append(dragPlot(baseline.sweep));
   }
-  if (!candidates.length) output.append(text("p", "Settings are at the comparison limits.", "subtle"));
+  if (!candidates.length)
+    output.append(
+      text("p", "Settings are at the comparison limits.", "subtle"),
+    );
 }
 
 function dragPlot(points) {
-  const caption = text("figcaption", "Estimated drag across the cruise-speed sweep", "subtle");
+  const caption = text(
+    "figcaption",
+    "Estimated drag across the cruise-speed sweep",
+    "subtle",
+  );
   const figure = text("figure", "", "drag-plot");
   const canvas = document.createElement("canvas");
   canvas.width = 450;
   canvas.height = 210;
-  const left = 77, right = 425, top = 22, bottom = 155;
-  const minSpeed = points[0].speed, maxSpeed = points.at(-1).speed;
+  const left = 77,
+    right = 425,
+    top = 22,
+    bottom = 155;
+  const minSpeed = points[0].speed,
+    maxSpeed = points.at(-1).speed;
   const drag = points.map((point) => point.drag);
   const maxDrag = Math.max(...drag) * 1.07;
   const context = canvas.getContext("2d");
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label",
-    `Drag from ${Math.min(...drag).toFixed(2)} to ${Math.max(...drag).toFixed(2)} newtons across ${minSpeed.toFixed(1)} to ${maxSpeed.toFixed(1)} metres per second.`);
+  canvas.setAttribute(
+    "aria-label",
+    `Drag from ${Math.min(...drag).toFixed(2)} to ${Math.max(...drag).toFixed(2)} newtons across ${minSpeed.toFixed(1)} to ${maxSpeed.toFixed(1)} metres per second.`,
+  );
   context.font = "21px system-ui";
   context.fillStyle = "#bab9bf";
   context.strokeStyle = "#55565a";
   context.lineWidth = 1;
   for (let i = 0; i <= 3; i++) {
-    const y = bottom - (bottom - top) * i / 3;
+    const y = bottom - ((bottom - top) * i) / 3;
     context.beginPath();
     context.moveTo(left, y);
     context.lineTo(right, y);
     context.stroke();
-    context.fillText((maxDrag * i / 3).toFixed(1), 5, y + 7);
+    context.fillText(((maxDrag * i) / 3).toFixed(1), 5, y + 7);
   }
   context.fillText(`${minSpeed.toFixed(1)} m/s`, left, 188);
   context.textAlign = "right";
@@ -347,8 +488,10 @@ function dragPlot(points) {
   context.lineWidth = 3;
   context.beginPath();
   for (const [index, point] of points.entries()) {
-    const x = left + (right - left) * (point.speed - minSpeed) / (maxSpeed - minSpeed);
-    const y = bottom - (bottom - top) * point.drag / maxDrag;
+    const x =
+      left +
+      ((right - left) * (point.speed - minSpeed)) / (maxSpeed - minSpeed);
+    const y = bottom - ((bottom - top) * point.drag) / maxDrag;
     if (index === 0) context.moveTo(x, y);
     else context.lineTo(x, y);
   }
@@ -358,17 +501,21 @@ function dragPlot(points) {
 }
 
 function reviewPayload() {
-  const entries = [{label: "Current design", model, estimate: simulate(project, model)}, ...alternatives(project)];
+  const entries = [
+    { label: "Current design", model, estimate: simulate(project, model) },
+    ...alternatives(project),
+  ];
   return {
     airframe: project.type,
-    comparisons: entries.map(({label, model: airframe, estimate}) => ({
+    comparisons: entries.map(({ label, model: airframe, estimate }) => ({
       variant: label,
       wing_area_dm2: airframe.wing ? airframe.wing.area * 100 : null,
       wing_loading_n_m2: estimate.wingLoading,
       cruise_drag_n: estimate.drag,
       ideal_hover_power_w: estimate.hoverPower,
       rotor_gap_mm: airframe.rotorGap,
-      geometry_checks_to_review: airframe.checks.filter(({pass}) => !pass).length,
+      geometry_checks_to_review: airframe.checks.filter(({ pass }) => !pass)
+        .length,
     })),
   };
 }
@@ -376,11 +523,14 @@ function reviewPayload() {
 $("run-review").addEventListener("click", async () => {
   if (!reviewHost()) {
     const url = new URL("https://physide.org/drones");
-    url.hash = new URLSearchParams({project: JSON.stringify(project)}).toString();
+    url.hash = new URLSearchParams({
+      project: JSON.stringify(project),
+    }).toString();
     location.href = url.href;
     return;
   }
-  const button = $("run-review"), result = $("review-status");
+  const button = $("run-review"),
+    result = $("review-status");
   const payload = reviewPayload();
   const submitted = JSON.stringify(project);
   button.disabled = true;
@@ -388,14 +538,17 @@ $("run-review").addEventListener("click", async () => {
   try {
     const response = await fetch("/api/drones/review", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     const body = await response.json();
     if (submitted !== JSON.stringify(project)) return;
     if (response.status === 401) {
       const invite = body.error === "invite_required";
-      const link = text("a", invite ? "Unlock Studio access" : "Sign in to Franklin Studio");
+      const link = text(
+        "a",
+        invite ? "Unlock Studio access" : "Sign in to Franklin Studio",
+      );
       link.href = invite ? "/auth/invite" : "/auth/google/login";
       link.target = "_blank";
       link.rel = "noopener";
@@ -404,7 +557,8 @@ $("run-review").addEventListener("click", async () => {
       result.textContent = body.ok ? body.commentary : body.error;
     }
   } catch {
-    if (submitted === JSON.stringify(project)) result.textContent = "Online review is unavailable.";
+    if (submitted === JSON.stringify(project))
+      result.textContent = "Online review is unavailable.";
   } finally {
     button.disabled = false;
   }
@@ -417,23 +571,40 @@ for (const input of document.querySelectorAll("[name=category]")) {
     setProject(savedProjects.get(input.value) || design(input.value), "");
   });
 }
-$("preset").addEventListener("change", () => setProject(design(project.type, $("preset").value), ""));
-$("reset").addEventListener("click", () => setProject(design(project.type, project.preset), "Template defaults restored."));
+$("preset").addEventListener("change", () =>
+  setProject(design(project.type, $("preset").value), ""),
+);
+$("reset").addEventListener("click", () =>
+  setProject(
+    design(project.type, project.preset),
+    "Template defaults restored.",
+  ),
+);
 $("open").addEventListener("click", () => $("project-file").click());
 $("project-file").addEventListener("change", async () => {
   const [file] = $("project-file").files;
   if (!file) return;
   try {
-    if (file.size > 128 * 1024) throw new Error("Project files must be smaller than 128 KB.");
+    if (file.size > 128 * 1024)
+      throw new Error("Project files must be smaller than 128 KB.");
     setProject(readDesign(JSON.parse(await file.text())), "Project opened.");
   } catch (error) {
-    status(error instanceof SyntaxError ? "The project file is not valid JSON." : error.message);
+    status(
+      error instanceof SyntaxError
+        ? "The project file is not valid JSON."
+        : error.message,
+    );
   } finally {
     $("project-file").value = "";
   }
 });
-$("save").addEventListener("click", () => download(
-  `physide-${project.type}.physide-drone.json`, JSON.stringify(project, null, 2) + "\n", "application/json"));
+$("save").addEventListener("click", () =>
+  download(
+    `physide-${project.type}.physide-drone.json`,
+    JSON.stringify(project, null, 2) + "\n",
+    "application/json",
+  ),
+);
 $("export").addEventListener("click", async () => {
   const button = $("export");
   button.disabled = true;
@@ -446,22 +617,27 @@ $("export").addEventListener("click", async () => {
     }
     const filename = `physide-${project.type}-airframe.zip`;
     download(filename, await makePackage(project, model));
-    status("Package exported with individual STLs, project, parts list and check results.");
+    status(
+      "Package exported with individual STLs, project, parts list and check results.",
+    );
   } catch {
-    status("The package could not be prepared. Open PhysIDE Drones over HTTPS or on localhost.");
+    status(
+      "The package could not be prepared. Open PhysIDE Drones over HTTPS or on localhost.",
+    );
   } finally {
     button.disabled = false;
   }
 });
 $("preview-part").addEventListener("change", updatePreview);
 $("export-part").addEventListener("click", () => {
-  const item = model.parts.find(({name}) => name === $("preview-part").value);
+  const item = model.parts.find(({ name }) => name === $("preview-part").value);
   if (item) download(`${item.name}.stl`, stl(item), "model/stl");
 });
 for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     viewport.orient(button.dataset.view);
-    for (const other of document.querySelectorAll("[data-view]")) other.setAttribute("aria-pressed", String(other === button));
+    for (const other of document.querySelectorAll("[data-view]"))
+      other.setAttribute("aria-pressed", String(other === button));
   });
 }
 $("zoom-in").addEventListener("click", () => viewport.magnify(1.19));
