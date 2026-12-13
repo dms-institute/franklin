@@ -1,0 +1,20 @@
+[Unit]
+Description=Refresh approved Franklin merchant offers
+After=network-online.target
+ConditionPathExists=/etc/franklin-procurement/approved-pages.json
+
+[Service]
+Type=oneshot
+User=ubuntu
+UMask=0077
+ExecStart=/usr/local/bin/franklin-procurement refresh /etc/franklin-procurement/approved-pages.json
+TimeoutStartSec=25min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/franklin-procurement
+InaccessiblePaths=-/srv -/etc/cloudflared -/var/lib/physide
+MemoryMax=256M
+CPUQuota=25%

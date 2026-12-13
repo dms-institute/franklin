@@ -102,3 +102,9 @@ merchant permission exists). A missing or ambiguous variant fails that entry and
 command exits nonzero after processing remaining pages. History is retained. A newer
 unreviewed observation prevents an older reviewed price from winning. Review updated
 variants before regenerating a public snapshot. Never store credentials in this file.
+
+On the existing private host, the units under scripts/procurement schedule the CLI daily.
+The timer is inert without /etc/franklin-procurement/approved-pages.json. Install only
+reviewed entries, keep the manifest operator-controlled, and confirm each source permits
+daily checks. The service has no permission to modify the public site. Refreshes never
+replace the approved public projection automatically.
