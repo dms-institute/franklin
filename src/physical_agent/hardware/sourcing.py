@@ -578,6 +578,8 @@ def shopping_list(assembly: Any) -> dict[str, Any]:
 def shopping_list_markdown(assembly: Any) -> str:
     """Human-readable shopping list: what to type into McMaster / MISUMI / etc."""
 
+    from .procurement import procurement_handoff
+
     result = shopping_list(assembly)
     name = getattr(assembly, "name", "") or getattr(assembly, "id", "design")
     lines = [
@@ -631,6 +633,13 @@ def shopping_list_markdown(assembly: Any) -> str:
         "---",
         "",
         result["note"],
+        "",
+        "## Find live prices and prepare a cart with an AI agent",
+        "",
+        "Copy the prompt below into ChatGPT, Grok/Grokbot or another browsing agent. "
+        "The external agent must verify offers and obtain explicit approval before checkout.",
+        "",
+        procurement_handoff(result, name)["prompt"],
         "",
     ]
     return "\n".join(lines)

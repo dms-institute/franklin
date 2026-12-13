@@ -2330,6 +2330,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._json(self.session.report())
             if route == "/api/sourcing":
                 from .partspec import load_pack_manifests
+                from .procurement import procurement_handoff
                 from .sourcing import bom_completeness, shopping_list, shopping_list_markdown
 
                 report = bom_completeness(self.session.assembly)
@@ -2338,6 +2339,7 @@ class _Handler(BaseHTTPRequestHandler):
                     {
                         **report.as_dict(),
                         "shopping_list": shop,
+                        "procurement": procurement_handoff(shop, self.session.assembly.name),
                         "shopping_markdown": shopping_list_markdown(self.session.assembly),
                         "packs": [pack.model_dump(mode="json") for pack in load_pack_manifests()],
                         "note": (
@@ -4389,8 +4391,13 @@ class _Handler(BaseHTTPRequestHandler):
         return _simple_page(
             "Shopping list",
             f"<h1>Shopping list</h1>"
-            f"<p class='lede'>Type these into McMaster, MISUMI, or an "
-            f"equivalent search. No prices or checkout.</p>"
+            "<p class='lede'>Find direct merchant links and compare delivered prices "
+            "with the AI procurement prompt below. Franklin does not place orders.</p>"
+            "<h2>Franklin price index</h2>"
+            "<p>Local price history, offer search and shipping-aware basket optimization. "
+            "Import permitted retailer or reviewed AI offers, or perform an explicit "
+            "merchant product-page lookup. No live prices have been fetched by this page.</p>"
+            "<p><code>python -m physical_agent.hardware.procurement_cli --help</code></p>"
             f"<pre>{html.escape(text)}</pre>",
         )
 
