@@ -4391,6 +4391,11 @@ class _Handler(BaseHTTPRequestHandler):
             f"<h1>Shopping list</h1>"
             "<p class='lede'>Find direct merchant links and compare delivered prices "
             "with the AI procurement prompt below. Franklin does not place orders.</p>"
+            "<h2>Franklin price index</h2>"
+            "<p>Local price history, offer search and shipping-aware basket optimization. "
+            "Import permitted retailer or reviewed AI offers, or perform an explicit "
+            "merchant product-page lookup. No live prices have been fetched by this page.</p>"
+            "<p><code>python -m physical_agent.hardware.procurement_cli --help</code></p>"
             f"<pre>{html.escape(text)}</pre>",
         )
 
