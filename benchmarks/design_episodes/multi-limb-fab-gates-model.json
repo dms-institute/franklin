@@ -285,7 +285,7 @@
           }
         }
       },
-      "design_sha256": "f612fa390d46ada55953ce50cb464cd016c2f3826128ea32f65f33ab4f1cba6a",
+      "design_sha256": "3581c318d362066bfe87edf1c4b8a9ab5c0e9e4abebb892710227c6af5188267",
       "error": null,
       "index": 0,
       "ok": true,
@@ -325,7 +325,7 @@
         "gearset_builder": "strain_wave_gearset",
         "mount": true
       },
-      "design_sha256": "e8b9aeb8efa2b92e4477db704f177c8498efb3c4c1ed11cc80dcf629a3371dd0",
+      "design_sha256": "d3858edb6b48e675d1be208418ec8ec821c178a8b82527af36fbeb1610fb6d17",
       "error": null,
       "index": 2,
       "ok": true,
@@ -342,7 +342,7 @@
         "supply_voltage_v": 6.0,
         "supply_watts": 120.0
       },
-      "design_sha256": "5237b1ecb7f8623c77187b2aeedf30f5755217f312b486f5a15b1723e44aaf88",
+      "design_sha256": "25a6f46d00217e2dcf425e3d9497e6f9b18255ad9aa2a119cba183829270d2b1",
       "error": null,
       "index": 3,
       "ok": true,
@@ -360,7 +360,7 @@
         ],
         "reason": "analytic beam checks do not cover articulated custom links; FEA pending"
       },
-      "design_sha256": "d72f3b3e44a31c4da314d5572bcffc6058a9664adf45c952ab254785571a693a",
+      "design_sha256": "a2b46676fe27b6a04c755be5c2830422a7a2096c4ca65a90886be52a920f95ba",
       "error": null,
       "index": 4,
       "ok": true,
@@ -374,7 +374,7 @@
         "samples": 1500,
         "targets": {}
       },
-      "design_sha256": "9e13714037da925737ca48a9765004431c9f1b8a1a1ad6a0b334dc03e6e26d05",
+      "design_sha256": "5c737024e3b722bf81a8755f64c35c5727e2602a0f7cd5b62d729b4bbeea9851",
       "error": null,
       "index": 5,
       "ok": true,
@@ -384,7 +384,7 @@
     },
     {
       "arguments": {},
-      "design_sha256": "428a8bbb006c6eb98ee3adae5c69a40dd1639af96055b03d4e00547e659507cc",
+      "design_sha256": "3b61d0b4ba6963842ff703e0ddbcead40defb608baf167df1fafe307aeb99702",
       "error": null,
       "index": 6,
       "ok": true,
@@ -408,7 +408,7 @@
         },
         "subsystem": ""
       },
-      "design_sha256": "84159abfdd03babbd630c86d7f2d04b0df92c52b85d4e2d5792abbf1b0f3286a",
+      "design_sha256": "adea71c0853fae91ec85700a01f246973f2452f9e82d62b5e5ff2a7f4f2508ba",
       "error": null,
       "index": 7,
       "ok": true,
@@ -418,7 +418,7 @@
     }
   ],
   "document_id": null,
-  "final_design_sha256": "84159abfdd03babbd630c86d7f2d04b0df92c52b85d4e2d5792abbf1b0f3286a",
+  "final_design_sha256": "adea71c0853fae91ec85700a01f246973f2452f9e82d62b5e5ff2a7f4f2508ba",
   "final_scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
   "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
   "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

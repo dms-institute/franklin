@@ -2834,3 +2834,12 @@ absent constructive solids. A declared mass can be retained; otherwise the
 mass field is null and the report says missing. DXF registration tests reflect
 the existing planar-profile importer and still require rejection of empty DXF
 profiles. These changes do not certify fabrication readiness or physical safety.
+
+### Replay baselines and private test inputs
+Pin the simulation extra to MuJoCo 3.10.0, the backend stored in the seven
+agent transcripts. 3.17.0 changed floating point observations. Keep exact
+observation comparisons. The recovered profile geometry changed design
+metadata including modelled cross-section and mass. Four design transcript
+baselines were regenerated after the guarded replay confirmed identical
+scene hashes and tool outcomes. This does not qualify a profile for load
+calculations. Historical design hashes remain in Git.

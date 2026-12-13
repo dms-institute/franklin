@@ -16,7 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 agent = ["mcp>=1.28,<2"]
 cad = ["cadquery>=2.4,<3"]
-simulation = ["mujoco>=3.2,<4"]
+simulation = ["mujoco==3.10.0"]
 # Franklin Nano lives under modules/nano and is a separate top-level package
 # (franklin_nano). Nothing in src/physical_agent imports it, so Franklin Core
 # runs unchanged whether or not this extra is installed.

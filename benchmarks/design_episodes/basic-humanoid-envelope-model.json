@@ -1209,7 +1209,7 @@
           }
         }
       },
-      "design_sha256": "2aa7063d8d5fe401c7cda3ab1666b23073943a656dc6ba8a433adde4d34f4681",
+      "design_sha256": "ce2571f1d57993749c4ff03a4050af42ec38764569a519b8bd663516302da850",
       "error": null,
       "index": 0,
       "ok": true,
@@ -1235,7 +1235,7 @@
           0.0
         ]
       },
-      "design_sha256": "10cb179d1576cd0d675f9959af9b70dd2831650b6def3f6d01357c05f500eca7",
+      "design_sha256": "b75565e1c94622564952f82b5c792a1b45b10b3a070a8d3280b8158e92722124",
       "error": null,
       "index": 1,
       "ok": true,
@@ -1261,7 +1261,7 @@
           0.0
         ]
       },
-      "design_sha256": "72af09c295667d7c665736cf0b1f8e3da12bd20e48fb219122a98b2cb200e2cf",
+      "design_sha256": "4b72de5d4051f6fcf56aff78d94b6971d4092753d99f94da6353111ccdd0c036",
       "error": null,
       "index": 2,
       "ok": true,
@@ -1287,7 +1287,7 @@
           0.0
         ]
       },
-      "design_sha256": "e5e33579afbc0d8e8033b2350da2200ef93c7e4468c4eab91ca7d2c20d0e1f17",
+      "design_sha256": "013c9b5cf3b8f0423e58f7ab23155cbcb812731187ab402f885eb3697c487466",
       "error": null,
       "index": 3,
       "ok": true,
@@ -1313,7 +1313,7 @@
           0.0
         ]
       },
-      "design_sha256": "636cfcb655bde95532c469d588278b68a1bda9a39b822b6f73145c8d1f5c515d",
+      "design_sha256": "e5e90f31a0ca1aa1b771cde06f154164327f9cbdd538fa5e3147d70a0851a2d8",
       "error": null,
       "index": 4,
       "ok": true,
@@ -1337,7 +1337,7 @@
         "transmission": "direct",
         "viscous_friction": 0.0
       },
-      "design_sha256": "272c2f86d2a31f31b5d567d721eebf146db119ca19fd138df3ebd9de992be254",
+      "design_sha256": "66632b1abffe5904af54607e15da03056bf56c064426ae36bdfc48a78164d6a5",
       "error": null,
       "index": 5,
       "ok": true,
@@ -1361,7 +1361,7 @@
         "transmission": "direct",
         "viscous_friction": 0.0
       },
-      "design_sha256": "ff6c36b38e75af8f43ad82f909219bb043484ff85b378d1c9fffd288c0104e07",
+      "design_sha256": "1635081ab60eec59de0cd55e275135be8d4e5298e2795ca847dcc275c60fa126",
       "error": null,
       "index": 6,
       "ok": true,
@@ -1385,7 +1385,7 @@
         "transmission": "direct",
         "viscous_friction": 0.0
       },
-      "design_sha256": "81f7f80728a09894ab0f71397e62af11db92a9b4aa0dced39035eaf8c2386597",
+      "design_sha256": "afede998ed097803f13c4aa249e3cbfe31b61ca3014d90c0ff31b447fab70358",
       "error": null,
       "index": 7,
       "ok": true,
@@ -1409,7 +1409,7 @@
         "transmission": "direct",
         "viscous_friction": 0.0
       },
-      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "design_sha256": "88195ac42718bbe8051a418dc63f6a5efeba44fe9896c80c29e040e790c3e6df",
       "error": null,
       "index": 8,
       "ok": true,
@@ -1421,7 +1421,7 @@
       "arguments": {
         "samples": 5
       },
-      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "design_sha256": "88195ac42718bbe8051a418dc63f6a5efeba44fe9896c80c29e040e790c3e6df",
       "error": null,
       "index": 9,
       "ok": true,
@@ -1445,7 +1445,7 @@
           "j_torso_left_upper_arm": 0.3
         }
       },
-      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "design_sha256": "88195ac42718bbe8051a418dc63f6a5efeba44fe9896c80c29e040e790c3e6df",
       "error": null,
       "index": 10,
       "ok": true,
@@ -1457,7 +1457,7 @@
       "arguments": {
         "document_id": "basic_humanoid_envelope"
       },
-      "design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+      "design_sha256": "88195ac42718bbe8051a418dc63f6a5efeba44fe9896c80c29e040e790c3e6df",
       "error": null,
       "index": 11,
       "ok": true,
@@ -1467,7 +1467,7 @@
     }
   ],
   "document_id": "basic_humanoid_envelope",
-  "final_design_sha256": "ea8ac5094adfa0897da583a73158f28d3796a01d01c1bc44c6eb68eb080e899f",
+  "final_design_sha256": "88195ac42718bbe8051a418dc63f6a5efeba44fe9896c80c29e040e790c3e6df",
   "final_scene_sha256": "33664de2ac4b4bc395ef394fc4ef2a6672cffdbc795d06c0d5e529a499d6e915",
   "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
   "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
