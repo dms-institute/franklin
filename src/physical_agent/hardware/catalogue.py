@@ -2113,6 +2113,8 @@ def gt2_pulley(
     # alongside it.
     land = 0.0075
     flange = 0.001
+    # The bore port and belt share z=0. Center the toothed land on that plane.
+    bottom = -land / 2 - flange
     design = PartDesign(
         id=f"{part.id}_brep",
         name=part.name,
@@ -2121,16 +2123,16 @@ def gt2_pulley(
         sketches=[
             # Stacked by sketch offset -- a pad grows from its own plane, so
             # the plane is where the stacking happens.
-            Sketch(id="lower", outer=circle(flange_radius), inner=[circle(bore_m / 2.0)]),
+            Sketch(id="lower", offset_m=bottom, outer=circle(flange_radius), inner=[circle(bore_m / 2.0)]),
             Sketch(
                 id="teeth",
-                offset_m=flange,
+                offset_m=bottom + flange,
                 outer=gt2_pulley_loop(teeth),
                 inner=[circle(bore_m / 2.0)],
             ),
             Sketch(
                 id="upper",
-                offset_m=flange + land,
+                offset_m=bottom + flange + land,
                 outer=circle(flange_radius),
                 inner=[circle(bore_m / 2.0)],
             ),

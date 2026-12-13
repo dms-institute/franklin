@@ -238,3 +238,10 @@ def test_the_finished_drive_has_no_interference_anywhere():
     assert unresolved == [], [
         f"{item.instance_a}/{item.instance_b}" for item in unresolved
     ]
+
+
+@pytest.mark.parametrize("teeth", [20, 36, 60])
+def test_pulley_groove_entrances_do_not_double_back(teeth):
+    from physical_agent.hardware.profiles import gt2_pulley_loop
+
+    assert not gt2_pulley_loop(teeth).is_self_intersecting()

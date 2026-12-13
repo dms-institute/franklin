@@ -137,10 +137,10 @@ def gt2_pulley_loop(teeth: int, *, pitch_m: float = 0.002) -> Loop:
     points: list[tuple[float, float]] = []
     for index in range(count):
         centre = index * step
-        # Land between grooves, on the pitch circle.
-        for fraction in (0.30, 0.50):
-            angle = centre + step * fraction
-            points.append((pitch_r * math.cos(angle), pitch_r * math.sin(angle)))
+        # The previous groove ends before this angle and the next starts
+        # after it. Advancing to half a pitch here doubles back across the
+        # groove entrance, making the profile self-intersect.
+        points.append((pitch_r * math.cos(centre), pitch_r * math.sin(centre)))
         # The groove itself, swept as an arc into the pulley body.
         inner_r = pitch_r - groove_depth
         span = min(groove_r / max(pitch_r, 1e-9), step * 0.45)
