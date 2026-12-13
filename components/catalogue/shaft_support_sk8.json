@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "shaft_support_sk8",
+  "kind": "shaft_support",
+  "manufacturer": "generic SK8 family",
+  "part_number": "SK8",
+  "source_urls": [
+    "https://www.omc-stepperonline.com/sk8-8mm-linear-rail-shaft-support-cnc-router-parts"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.03,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.042,
+      0.02,
+      0.032
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_support",
+      "parameters": {
+        "shaft_diameter_m": 0.008
+      }
+    }
+  ],
+  "performance": {},
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 25,
+    "note": "SK8 is a common industry outline sold by many vendors; dimensions follow the common SK8 envelope"
+  },
+  "provenance": {
+    "record_source": "distributor product family page for SK8 outline",
+    "geometry_source": "common SK8 pillow outline for 8 mm shaft; mass estimated",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26",
+    "unresolved": [
+      "SK8 is a multi-vendor outline, not a single manufacturer exclusive SKU",
+      "mass estimated"
+    ]
+  }
+}

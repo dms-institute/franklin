@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_onboard_computer_compute_module_4_8gb",
+  "kind": "onboard_computer",
+  "manufacturer": "Raspberry Pi",
+  "part_number": "Compute Module 4 8GB",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.03,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.055,
+      0.04,
+      0.005
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "compute_tops": 0.0,
+    "power_w": 7.0,
+    "voltage_v": 12.0,
+    "thermal_design_power_w": 7.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 20,
+    "notes": "Module only. Carrier board, heatsink and fan are separate mass and separate power."
+  },
+  "provenance": {
+    "record_source": "manufacturer product page headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "module outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "id": "stepper_motor_14hm08_0504s",
+  "kind": "rotary_actuator",
+  "manufacturer": "StepperOnline",
+  "part_number": "14HM08-0504S",
+  "source_urls": [
+    "https://www.omc-stepperonline.com/nema-14-bipolar-0-9deg-5ncm-7-08oz-in-0-5a-5v-35x35x20mm-4-wires-14hm08-0504s"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.09,
+    "frame": "component_origin",
+    "bounding_box_m": [0.035, 0.035, 0.035]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotary_shaft",
+      "parameters": {"diameter_m": 0.005, "profile": "D", "length_m": 0.015}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "standard": "NEMA14",
+        "thread": "M3",
+        "square_spacing_m": 0.026,
+        "pilot_diameter_m": 0.022
+      }
+    },
+    {
+      "id": "phases",
+      "type": "electrical.stepper_bipolar",
+      "parameters": {"rated_current_a": 0.5, "phase_count": 2}
+    }
+  ],
+  "performance": {"holding_torque_nm": 0.05, "step_angle_deg": 0.9},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {
+    "mass_percent": 2,
+    "notes": "Overall axial AABB includes the published 20 mm body and 15 mm protruding shaft; cable is excluded."
+  },
+  "provenance": {
+    "record_source": "manufacturer product page and downloadable datasheet",
+    "geometry_source": "manufacturer physical specification",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_ring_encoder_rls_aksim_mb080",
+  "kind": "ring_encoder",
+  "manufacturer": "RLS",
+  "part_number": "AksIM-2 MB080",
+  "source_urls": [
+    "https://www.rls.si/eng/aksim-2-off-axis-rotary-absolute-encoder"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.055,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.08,
+      0.08,
+      0.008
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hollow_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.05
+      }
+    },
+    {
+      "id": "signal",
+      "type": "electrical.signal_out",
+      "parameters": {
+        "protocol": "BiSS-C",
+        "voltage_v": 5.0
+      }
+    }
+  ],
+  "performance": {
+    "resolution_bits": 20,
+    "accuracy_arcsec": 20.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "Off-axis magnetic ring encoder"
+  },
+  "provenance": {
+    "record_source": "RLS AksIM-2 Technical Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "AksIM-2 MB080 outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "battery_pack_tattu_taa160006s30x",
+  "kind": "battery_pack",
+  "manufacturer": "Tattu",
+  "part_number": "TAA160006S30X",
+  "source_urls": [
+    "https://genstattu.com/ta-30c-16000-6s1p-xt90.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 1.988,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.192,
+      0.076,
+      0.065
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "power",
+      "type": "electrical.dc_battery_pack",
+      "parameters": {
+        "connector": "XT90-S",
+        "nominal_voltage_v": 22.2,
+        "series_cells": 6
+      }
+    }
+  ],
+  "performance": {
+    "capacity_ah": 16.0,
+    "nominal_energy_wh": 355.2,
+    "nominal_voltage_v": 22.2,
+    "published_burst_discharge_rate_c": 60.0,
+    "published_discharge_rate_c": 30.0,
+    "series_cells": 6
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 fd773055262f042c5d659fad729d73c21f1d2af6d053a680080787cd70399487; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published pack length, width, height, and net weight",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "fd773055262f042c5d659fad729d73c21f1d2af6d053a680080787cd70399487"
+  }
+}

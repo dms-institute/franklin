@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "brushless_motor_tmotor_antigravity_mn2806_evo",
+  "kind": "brushless_motor",
+  "manufacturer": "T-MOTOR",
+  "part_number": "Antigravity MN2806 EVO",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2025/Antigravity_0108/1268.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.045,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.034,
+      0.034,
+      0.026
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {}
+    },
+    {
+      "id": "phases",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.motor_mount",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "battery_series_cells_max": 4,
+    "battery_series_cells_min": 4,
+    "kv_rpm_per_v": 650.0,
+    "max_power_w": 160.0,
+    "peak_current_a": 16.0
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 cce9e84bff6e5a3421f702c42b1c13685f5a8edb7d3de6268a8e7e8186f001dd; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published Φ34*26mm from field 'Motor Size'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "cce9e84bff6e5a3421f702c42b1c13685f5a8edb7d3de6268a8e7e8186f001dd"
+  }
+}

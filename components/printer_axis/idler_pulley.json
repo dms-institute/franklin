@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "idler_pulley_openbuilds_smooth",
+  "kind": "belt_idler",
+  "manufacturer": "OpenBuilds",
+  "part_number": "Smooth Idler Pulley Wheel",
+  "source_urls": [
+    "https://us.openbuilds.com/smooth-idler-pulley-wheel.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.014,
+    "frame": "shaft_axis",
+    "bounding_box_m": [0.018, 0.009, 0.018]
+  },
+  "interfaces": [
+    {
+      "id": "bearing_bore",
+      "type": "mechanical.idler_axis",
+      "parameters": {"diameter_m": 0.005}
+    },
+    {
+      "id": "belt_surface",
+      "type": "mechanical.smooth_belt_back",
+      "parameters": {"maximum_belt_width_m": 0.006}
+    }
+  ],
+  "performance": {"bearing_type": "625-2RS"},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"mass_percent": 10, "bearing_friction": "estimated", "world_pose_orientation": "estimated"},
+  "provenance": {
+    "record_source": "supplier product page",
+    "geometry_source": "supplier nominal dimensions; world AABB orients wheel axis along +Y for the bench drive",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25",
+    "unresolved": [
+      "World AABB orients the idler wheel with rotation axis along +Y; this is estimated scene framing."
+    ]
+  }
+}

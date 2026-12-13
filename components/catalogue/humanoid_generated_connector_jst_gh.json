@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_connector_jst_gh",
+  "kind": "connector",
+  "manufacturer": "generic",
+  "part_number": "JST-GH",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.000605,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.00416,
+      0.00416,
+      0.007488
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "circuits": 4.0,
+    "rated_current_a": 1.0,
+    "max_voltage_v": 60.0,
+    "wire_awg_min": 24.0,
+    "wire_awg_max": -1.0,
+    "anti_spark": 0.0,
+    "signal_only": 1.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from Franklin hardware.protection CONNECTORS current ratings. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "Franklin hardware.protection CONNECTORS current ratings; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

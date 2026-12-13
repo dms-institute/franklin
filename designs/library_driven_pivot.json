@@ -1,0 +1,812 @@
+{
+  "analysis": null,
+  "assembly": {
+    "allowed_contacts": [],
+    "constraint_records": [],
+    "description": "Created in Franklin Design Studio.",
+    "free_standing": true,
+    "id": "untitled",
+    "instances": [
+      {
+        "instance_id": "column",
+        "nested_assembly": null,
+        "part": {
+          "category": "structure",
+          "id": "extrusion_2020_300mm",
+          "mass_kg": null,
+          "material": "6063-T5 aluminium",
+          "name": "2020 T-slot extrusion, 300 mm",
+          "parameters": {
+            "builder": "tslot_extrusion",
+            "display_geometry": "brep",
+            "display_triangles": 648,
+            "length_m": 0.3,
+            "linear_mass_kg_m": 0.5369737762737062,
+            "modelled_volume_m3": 5.966375291930071e-05,
+            "order_as": "2020 T-slot profile, 6 mm slot",
+            "procurement": "standard",
+            "profile": "2020",
+            "section_area_m2": 0.000198879176397669,
+            "slot_width_m": 0.0062
+          },
+          "ports": [
+            {
+              "designation": "2020 T-slot",
+              "id": "slot_xp",
+              "kind": "tslot",
+              "parameters": {
+                "length_m": 0.3,
+                "slot_width_m": 0.0062
+              },
+              "transform": {
+                "position_m": [
+                  0.01,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  -3.141592653589793,
+                  -1.5707963267948966,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "2020 T-slot",
+              "id": "slot_xn",
+              "kind": "tslot",
+              "parameters": {
+                "length_m": 0.3,
+                "slot_width_m": 0.0062
+              },
+              "transform": {
+                "position_m": [
+                  -0.01,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  -0.0,
+                  -1.5707963267948966,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "2020 T-slot",
+              "id": "slot_yp",
+              "kind": "tslot",
+              "parameters": {
+                "length_m": 0.3,
+                "slot_width_m": 0.0062
+              },
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.01,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  -1.5707963267948966,
+                  -1.5707963267948966,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "2020 T-slot",
+              "id": "slot_yn",
+              "kind": "tslot",
+              "parameters": {
+                "length_m": 0.3,
+                "slot_width_m": 0.0062
+              },
+              "transform": {
+                "position_m": [
+                  0.0,
+                  -0.01,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  1.5707963267948966,
+                  -1.5707963267948966,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "M5",
+              "id": "end_a",
+              "kind": "tapped_hole",
+              "parameters": {
+                "depth_m": 0.012
+              },
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  -0.15
+                ],
+                "rotation_euler_xyz_rad": [
+                  3.141592653589793,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "M5",
+              "id": "end_b",
+              "kind": "tapped_hole",
+              "parameters": {
+                "depth_m": 0.012
+              },
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  0.15
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "solids": [
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0069,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  -0.00655,
+                  -0.009000000000000001,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0069,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  -0.009000000000000001,
+                  -0.00655,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0069,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  -0.00655,
+                  0.009000000000000001,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0069,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  -0.009000000000000001,
+                  0.00655,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0069,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.00655,
+                  -0.009000000000000001,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0069,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.009000000000000001,
+                  -0.00655,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0069,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.00655,
+                  0.009000000000000001,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0069,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.009000000000000001,
+                  0.00655,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0062,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  -0.0040999999999999995,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.002,
+                0.0062,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.0040999999999999995,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0062,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.0,
+                  -0.0040999999999999995,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6063-T5 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.0062,
+                0.002,
+                0.3
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0040999999999999995,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#B8C0C9",
+              "height_m": 0.3,
+              "inner_radius_m": 0.0021,
+              "material": "6063-T5 aluminium",
+              "radius_m": 0.0031,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "tube",
+              "size_m": null,
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "standard": "2020 T-slot profile, 6 mm slot"
+        },
+        "world_transform": {
+          "position_m": [
+            0.0,
+            0.0,
+            0.15
+          ],
+          "rotation_euler_xyz_rad": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "instance_id": "pivot_housing_1",
+        "nested_assembly": null,
+        "part": {
+          "category": "structure",
+          "id": "pivot_housing",
+          "mass_kg": 0.040824000176733585,
+          "material": "6061-T6 aluminium",
+          "name": "Bearing housing for 6001-2RS",
+          "parameters": {
+            "archetype": "bored_plate",
+            "backend": "cadquery",
+            "builder": "part_design",
+            "collision_kind": "aabb",
+            "collision_status": "estimated",
+            "design_sha256": "599fb289231f2a0b80768e9d1903f3d584bbc32df4885912c54608e8cdb5e7c4",
+            "designation": "6001-2RS housing",
+            "dim_bore": 0.028,
+            "dim_corner": 0.005279999999999999,
+            "dim_depth": 0.044,
+            "dim_hole_diameter": 0.0034,
+            "dim_thickness": 0.012,
+            "dim_width": 0.044,
+            "display_geometry": "brep",
+            "display_status": "brep_tessellated",
+            "display_triangle_count": 3064,
+            "display_triangles": 3064,
+            "feature_count": 2,
+            "kernel_version": "2.8.0",
+            "mesh_closed": true,
+            "mesh_volume_m3": 1.5120000065456883e-05,
+            "modelled_volume_m3": 1.5120000065456883e-05,
+            "order_as": "6001-2RS housing - bearing housing, 28 mm seat, 12 mm thick",
+            "procurement": "fabricate",
+            "source": "dimension_table",
+            "spec_id": "pivot_housing",
+            "volume_m3": 1.5120000065456883e-05
+          },
+          "ports": [
+            {
+              "designation": "28 mm",
+              "id": "bore",
+              "kind": "bore",
+              "parameters": {
+                "diameter_m": 0.028
+              },
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "",
+              "id": "end_a",
+              "kind": "face",
+              "parameters": {},
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  -0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  3.141592653589793,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "",
+              "id": "end_b",
+              "kind": "face",
+              "parameters": {},
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "3.4 mm clearance",
+              "id": "hole_0",
+              "kind": "clearance_hole",
+              "parameters": {
+                "diameter_m": 0.0034
+              },
+              "transform": {
+                "position_m": [
+                  -0.018,
+                  -0.018,
+                  0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "3.4 mm clearance",
+              "id": "hole_1",
+              "kind": "clearance_hole",
+              "parameters": {
+                "diameter_m": 0.0034
+              },
+              "transform": {
+                "position_m": [
+                  0.018,
+                  -0.018,
+                  0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "3.4 mm clearance",
+              "id": "hole_2",
+              "kind": "clearance_hole",
+              "parameters": {
+                "diameter_m": 0.0034
+              },
+              "transform": {
+                "position_m": [
+                  0.018,
+                  0.018,
+                  0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            {
+              "designation": "3.4 mm clearance",
+              "id": "hole_3",
+              "kind": "clearance_hole",
+              "parameters": {
+                "diameter_m": 0.0034
+              },
+              "transform": {
+                "position_m": [
+                  -0.018,
+                  0.018,
+                  0.006
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "solids": [
+            {
+              "bore_clear": true,
+              "collides": true,
+              "color_hex": "#F5F6F6",
+              "height_m": null,
+              "inner_radius_m": null,
+              "material": "6061-T6 aluminium",
+              "radius_m": null,
+              "recipe": null,
+              "resolution_m": null,
+              "segments": 0,
+              "shape": "box",
+              "size_m": [
+                0.04400318067456809,
+                0.04400318067456809,
+                0.01200870310397715
+              ],
+              "top_radius_m": null,
+              "transform": {
+                "position_m": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rotation_euler_xyz_rad": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "standard": "bearing housing, 28 mm seat, 12 mm thick"
+        },
+        "world_transform": {
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_euler_xyz_rad": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "mates": [],
+    "name": "Untitled design",
+    "parameter_records": {},
+    "requirement_records": []
+  },
+  "author": "mcp",
+  "content_sha256": "a08be370037ae4c197fe823417179a00b91bad2dfd488d25a37c081e24a78d95",
+  "created_utc": "2026-08-07T00:20:29+00:00",
+  "document_id": "library_driven_pivot",
+  "notes": "",
+  "revision": 1,
+  "schema_version": "1.0",
+  "specification": null
+}

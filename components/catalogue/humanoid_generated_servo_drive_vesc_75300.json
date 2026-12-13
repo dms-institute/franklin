@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_servo_drive_vesc_75300",
+  "kind": "servo_drive",
+  "manufacturer": "Trampa / VESC",
+  "part_number": "VESC 75300",
+  "source_urls": [
+    "https://trampaboards.com/vesc-75300-c-1434.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.35,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.1,
+      0.08,
+      0.03
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "power",
+      "type": "electrical.power_in",
+      "parameters": {
+        "voltage_v": 75.0,
+        "current_a": 300.0
+      }
+    }
+  ],
+  "performance": {
+    "max_voltage_v": 75.0,
+    "continuous_current_a": 200.0,
+    "peak_current_a": 300.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "High-power FOC motor controller"
+  },
+  "provenance": {
+    "record_source": "VESC 75300 Product Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "VESC 75300 outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

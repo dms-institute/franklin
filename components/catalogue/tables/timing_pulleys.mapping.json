@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"pulley","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["pitch_mm","teeth","bore_mm","pitch_diameter_mm"],
+ "attributes":{"pitch_mm":"pitch_m","teeth":"teeth","bore_mm":"bore_diameter_m","belt_width_mm":"width_m",
+   "pitch_diameter_mm":"pitch_diameter_m","flange_diameter_mm":"outer_diameter_m","mass_g":"mass_kg"},
+ "_note":"Pitch diameter follows from pitch and tooth count and is exact; it is what a reduction ratio is computed from."}

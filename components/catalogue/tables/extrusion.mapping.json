@@ -1,0 +1,7 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"extrusion","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_per_m_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["width_mm","height_mm","slot_mm"],
+ "attributes":{"width_mm":"section_width_m","height_mm":"section_height_m","slot_mm":"slot_width_m",
+   "second_moment_cm4":"second_moment_cm4","area_mm2":"area_mm2","mass_per_m_kg":"mass_per_length_kg_m",
+   "modulus_gpa":"modulus_pa"},
+ "_note":"Cost is per metre, not per part. Second moment is the profile's published value about its weak axis, which is the one a cantilevered link bends about."}

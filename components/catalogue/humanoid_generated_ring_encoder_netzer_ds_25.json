@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_ring_encoder_netzer_ds_25",
+  "kind": "ring_encoder",
+  "manufacturer": "Netzer Precision",
+  "part_number": "DS-25",
+  "source_urls": [
+    "https://www.netzerprecision.com/rotary-encoders/ds-25/"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.008,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.025,
+      0.025,
+      0.007
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hollow_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.008
+      }
+    },
+    {
+      "id": "signal",
+      "type": "electrical.signal_out",
+      "parameters": {
+        "protocol": "BiSS-C",
+        "voltage_v": 5.0
+      }
+    }
+  ],
+  "performance": {
+    "resolution_bits": 17,
+    "accuracy_arcsec": 45.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "Capacitive hollow-shaft encoder"
+  },
+  "provenance": {
+    "record_source": "Netzer DS-25 Datasheet; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "DS-25 boundary dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

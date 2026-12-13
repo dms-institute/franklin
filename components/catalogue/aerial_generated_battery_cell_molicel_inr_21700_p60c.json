@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "battery_cell_molicel_inr_21700_p60c",
+  "kind": "battery_cell",
+  "manufacturer": "Molicel",
+  "part_number": "INR-21700-P60C",
+  "source_urls": [
+    "https://www.molicel.com/product/inr-21700-p60c/"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.075,
+    "frame": "cell_axis",
+    "bounding_box_m": [
+      0.02155,
+      0.02155,
+      0.07021
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "positive",
+      "type": "electrical.dc_cell_positive",
+      "parameters": {
+        "nominal_voltage_v": 3.6
+      }
+    },
+    {
+      "id": "negative",
+      "type": "electrical.dc_cell_negative",
+      "parameters": {
+        "nominal_voltage_v": 3.6
+      }
+    }
+  ],
+  "performance": {
+    "gravimetric_energy_density_wh_per_kg": 284.0,
+    "nominal_energy_wh": 21.6,
+    "nominal_voltage_v": 3.6,
+    "published_charge_current_a": 30.0,
+    "published_discharge_current_a": 100.0,
+    "typical_capacity_ah": 6.0,
+    "volumetric_energy_density_wh_per_l": 871.0
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 f6bfc8dba3ff49dcd54d338be7015a3358a4735db21aff75548d0efe450cce2f; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published maximum cylindrical diameter and height",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "f6bfc8dba3ff49dcd54d338be7015a3358a4735db21aff75548d0efe450cce2f"
+  }
+}

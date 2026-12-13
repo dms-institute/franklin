@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"belt","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["pitch_mm","width_mm","teeth","pitch_length_mm"],
+ "attributes":{"pitch_mm":"pitch_m","width_mm":"width_m","teeth":"teeth","pitch_length_mm":"pitch_length_m",
+   "allowable_tension_n":"allowable_tension_n","mass_g":"mass_kg"},
+ "_note":"Pitch, width and length are ordered dimensions. Allowable tension is the manufacturer's working figure for the belt class, not a breaking load."}

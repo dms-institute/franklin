@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "linear_bushing_misumi_lmu8",
+  "kind": "linear_bushing",
+  "manufacturer": "MISUMI",
+  "part_number": "LMU8",
+  "source_urls": [
+    "https://us.misumi-ec.com/vona2/detail/110300026540/?HissuCode=LMU8"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.015,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.015,
+      0.015,
+      0.024
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.linear_bushing",
+      "parameters": {
+        "shaft_diameter_m": 0.008,
+        "od_m": 0.015,
+        "length_m": 0.024
+      }
+    }
+  ],
+  "performance": {
+    "dynamic_load_rating_n": 265,
+    "static_load_rating_n": 380
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 10
+  },
+  "provenance": {
+    "record_source": "manufacturer catalog page",
+    "geometry_source": "manufacturer LMU8 envelope and load ratings",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26"
+  }
+}

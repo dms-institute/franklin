@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "stepper_motor_17hs19_2004s1",
+  "kind": "rotary_actuator",
+  "manufacturer": "StepperOnline",
+  "part_number": "17HS19-2004S1",
+  "source_urls": [
+    "https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-59ncm-84oz-in-2a-42x48mm-4-wires-17hs19-2004s1"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.39,
+    "frame": "component_origin",
+    "bounding_box_m": [0.0423, 0.048, 0.0423]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotary_shaft",
+      "parameters": {"diameter_m": 0.005, "profile": "D", "length_m": 0.024}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "standard": "NEMA17",
+        "thread": "M3",
+        "square_spacing_m": 0.031,
+        "pilot_diameter_m": 0.022
+      }
+    },
+    {
+      "id": "phases",
+      "type": "electrical.stepper_bipolar",
+      "parameters": {"rated_current_a": 2.0, "phase_count": 2}
+    }
+  ],
+  "performance": {"holding_torque_nm": 0.59, "step_angle_deg": 1.8},
+  "models": {"cad": "simplified", "rigid_body": "estimated", "world_pose": "estimated"},
+  "uncertainty": {
+    "mass_percent": 2,
+    "holding_torque_percent": 10,
+    "world_pose_orientation": "estimated"
+  },
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "manufacturer drawing; world AABB orients 48 mm body along shaft (+Y) for the bench drive",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25",
+    "unresolved": [
+      "World placement orients the manufacturer 42x48 mm envelope with shaft along +Y; this is estimated scene framing, not a new measured part."
+    ]
+  }
+}

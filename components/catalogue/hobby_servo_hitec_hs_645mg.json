@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "hobby_servo_hitec_hs_645mg",
+  "kind": "hobby_servo",
+  "manufacturer": "Hitec",
+  "part_number": "HS-645MG",
+  "source_urls": [
+    "https://hitecrcd.com/products/servos/analog/sport-servos/hs-645mg/product"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0552,
+    "frame": "component_origin",
+    "bounding_box_m": [0.0406, 0.0198, 0.0378]
+  },
+  "interfaces": [
+    {
+      "id": "output_horn",
+      "type": "mechanical.servo_spline",
+      "parameters": { "spline": "24T" }
+    }
+  ],
+  "performance": {
+    "stall_torque_kgcm": 9.6,
+    "notes": "at 6.0 V per manufacturer rating"
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5
+  },
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "published case dimensions 40.6 x 19.8 x 37.8 mm",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-27"
+  }
+}

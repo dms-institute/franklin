@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "frame_extrusion_hfs5_2020_400",
+  "kind": "structural_extrusion",
+  "manufacturer": "MISUMI",
+  "part_number": "HFS5-2020-400",
+  "source_urls": [
+    "https://us.misumi-ec.com/vona2/detail/110302686450/?HissuCode=HFS5-2020-400"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.37,
+    "frame": "component_origin",
+    "bounding_box_m": [0.4, 0.02, 0.02]
+  },
+  "interfaces": [
+    {
+      "id": "top_t_slot",
+      "type": "mechanical.t_slot",
+      "parameters": {"series": 5, "slot_width_m": 0.006}
+    },
+    {
+      "id": "end_mount",
+      "type": "mechanical.extrusion_end",
+      "parameters": {"cross_section_m": [0.02, 0.02]}
+    }
+  ],
+  "performance": {"material": "A6N01SS-T5 aluminum"},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"mass_percent": 3, "straightness_m": {"low": 0, "high": 0.0003}},
+  "provenance": {
+    "record_source": "manufacturer catalog page",
+    "geometry_source": "manufacturer nominal dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

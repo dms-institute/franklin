@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_ft_sensor_ati_mini45",
+  "kind": "ft_sensor",
+  "manufacturer": "ATI Industrial Automation",
+  "part_number": "Mini45",
+  "source_urls": [
+    "https://www.ati-ia.com/products/ft/sensor_models.aspx?id=Mini45"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.092,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.045,
+      0.045,
+      0.0157
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "tool_side",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "pcd_m": 0.0315,
+        "screws": 6,
+        "size": "M3"
+      }
+    }
+  ],
+  "performance": {
+    "force_xy_max_n": 290.0,
+    "force_z_max_n": 580.0,
+    "torque_xy_max_nm": 5.0,
+    "torque_z_max_nm": 5.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 3,
+    "notes": "6-axis Force/Torque Transducer"
+  },
+  "provenance": {
+    "record_source": "ATI Force/Torque Sensor Manual; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "ATI Mini45 outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"connector","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["rated_current_a","rated_voltage_v","circuits","pitch_mm"],
+ "attributes":{"circuits":"circuits","rated_current_a":"rated_current_a","rated_voltage_v":"max_voltage_v",
+   "pitch_mm":"pitch_m","wire_awg_min":"wire_awg_min","wire_awg_max":"wire_awg_max","mass_g":"mass_kg"},
+ "_note":"Rated current is per circuit and assumes the connector is not fully loaded on every way; derate for a full harness."}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "controller_btt_skr_mini_e3_v3",
+  "kind": "motion_controller",
+  "manufacturer": "BIGTREETECH",
+  "part_number": "SKR Mini E3 V3.0",
+  "source_urls": [
+    "https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.07,
+    "frame": "board_center",
+    "bounding_box_m": [0.103, 0.07, 0.025]
+  },
+  "interfaces": [
+    {
+      "id": "x_motor",
+      "type": "electrical.stepper_bipolar",
+      "parameters": {"driver": "TMC2209", "phase_count": 2}
+    },
+    {
+      "id": "x_stop",
+      "type": "electrical.endstop",
+      "parameters": {"logic_voltage_v": 3.3}
+    },
+    {
+      "id": "power",
+      "type": "electrical.dc_power",
+      "parameters": {"nominal_voltage_v": 24}
+    }
+  ],
+  "performance": {"input_voltage_v": [12, 24]},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"connector_geometry": "estimated"},
+  "provenance": {
+    "record_source": "manufacturer repository",
+    "geometry_source": "manufacturer board drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

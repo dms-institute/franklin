@@ -1,0 +1,7 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"limit_switch","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["rated_current_a","rated_voltage_v"],
+ "attributes":{"rated_current_a":"rated_current_a","rated_voltage_v":"max_voltage_v",
+   "operating_force_n":"operating_force_n","repeatability_mm":"repeatability_m","travel_mm":"travel_m",
+   "mass_g":"mass_kg"},
+ "_note":"Repeatability is the switching-point scatter and is what a homing routine inherits; a photomicrosensor beats a mechanical switch by an order of magnitude and costs three times as much."}

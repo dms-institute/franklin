@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_onboard_computer_jetson_agx_orin_64gb",
+  "kind": "onboard_computer",
+  "manufacturer": "NVIDIA",
+  "part_number": "Jetson AGX Orin 64GB",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.7,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.11,
+      0.11,
+      0.072
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "compute_tops": 275.0,
+    "power_w": 60.0,
+    "voltage_v": 19.0,
+    "thermal_design_power_w": 60.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 20,
+    "notes": "Module only. Carrier board, heatsink and fan are separate mass and separate power."
+  },
+  "provenance": {
+    "record_source": "manufacturer product page headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "module outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "id": "heat_set_insert_mcmaster_94459a140",
+  "kind": "heat_set_insert",
+  "manufacturer": "McMaster-Carr",
+  "part_number": "94459A140",
+  "source_urls": [
+    "https://www.mcmaster.com/94459A140"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0004,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.0045,
+      0.0045,
+      0.0057
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "thread",
+      "type": "mechanical.metric_fastener",
+      "parameters": {
+        "thread": "M3x0.5",
+        "installed_length_m": 0.0057
+      }
+    }
+  ],
+  "performance": {
+    "material": "brass"
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 25
+  },
+  "provenance": {
+    "record_source": "supplier catalog entry",
+    "geometry_source": "supplier M3 x 0.5 mm, 5.7 mm installed length",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26"
+  }
+}

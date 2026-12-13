@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_brushless_motor_kollmorgen_kbm_45h01",
+  "kind": "brushless_motor",
+  "manufacturer": "Kollmorgen",
+  "part_number": "KBM-45H01",
+  "source_urls": [
+    "https://www.kollmorgen.com/en-us/products/motors/frameless/kbm-series"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 2.1,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.14,
+      0.14,
+      0.045
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "rotor_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.045
+      }
+    },
+    {
+      "id": "stator_od",
+      "type": "mechanical.housing_od",
+      "parameters": {
+        "outer_diameter_m": 0.14,
+        "width_m": 0.045
+      }
+    }
+  ],
+  "performance": {
+    "holding_torque_nm": 9.5,
+    "rated_torque_nm": 9.5,
+    "peak_torque_nm": 32.0,
+    "ratio": 1.0,
+    "voltage_v": 48.0,
+    "continuous_current_a": 28.0,
+    "peak_current_a": 90.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 4,
+    "notes": "Frameless BLDC motor kit (rotor + stator)"
+  },
+  "provenance": {
+    "record_source": "Kollmorgen KBM Frameless Motor Catalog; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "KBM-45 boundary dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

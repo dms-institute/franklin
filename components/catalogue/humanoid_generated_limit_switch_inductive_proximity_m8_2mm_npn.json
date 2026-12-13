@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_limit_switch_inductive_proximity_m8_2mm_npn",
+  "kind": "limit_switch",
+  "manufacturer": "generic",
+  "part_number": "Inductive proximity M8 2mm NPN",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.02,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.008,
+      0.008,
+      0.045
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "rated_current_a": 0.2,
+    "max_voltage_v": 30.0,
+    "repeatability_m": 2e-05,
+    "contacting": 0.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Switch only, no lever or mounting bracket."
+  },
+  "provenance": {
+    "record_source": "manufacturer datasheet headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "package outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

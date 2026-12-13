@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "tapered_roller_bearing_skf_t2ee_240",
+  "kind": "tapered_roller_bearing",
+  "manufacturer": "SKF",
+  "part_number": "T2EE 240",
+  "source_urls": [
+    "https://cdn.skfmediahub.skf.com/api/public/0901d196807026e8/pdf_preview_medium/0901d196807026e8_pdf_preview_medium.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 4.2,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.18,
+      0.18,
+      0.048
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.12
+      }
+    },
+    {
+      "id": "outer",
+      "type": "mechanical.bearing_od",
+      "parameters": {
+        "outer_diameter_m": 0.18,
+        "width_m": 0.048
+      }
+    }
+  ],
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "Published catalogue reference mass; internal geometry and mass distribution are not represented. Nominal boundary dimensions passed the source's metric/imperial cross-check."
+  },
+  "provenance": {
+    "record_source": "SKF single-row tapered-roller-bearing product tables; generated deterministically by components/catalogue/generate_skf_catalogue.py; source document SHA-256 8a84e00562266c6578433a2be6c0674a37f4d2a8907b3176dce2bd0848211ace",
+    "geometry_source": "manufacturer principal-dimensions table, PDF page 242; source units mm/in and kg/lb cross-checked",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

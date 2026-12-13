@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "strain_wave_harmonic_drive_csf_11_50_2a_r",
+  "kind": "strain_wave_gearset",
+  "manufacturer": "Harmonic Drive",
+  "part_number": "CSF-11-50-2A-R",
+  "source_urls": [
+    "https://www.harmonicdrive.net/products/component-sets/cup-type/csf-2a/csf-11-50-2a-r",
+    "https://www.harmonicdrive.net/_hd/Content/caddownloads/dxf/csf-2a-gr_component_sets/csf-11-2a-r.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.05,
+    "frame": "component_origin",
+    "bounding_box_m": [0.040, 0.040, 0.0258]
+  },
+  "interfaces": [
+    {
+      "id": "input_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {"bore_diameter_m": 0.005, "fit": "H7"}
+    },
+    {
+      "id": "output_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {"bore_diameter_m": 0.009, "fit": "H6"}
+    },
+    {
+      "id": "circular_spline",
+      "type": "mechanical.housing_od",
+      "parameters": {"outer_diameter_m": 0.040, "width_m": 0.0258}
+    }
+  ],
+  "performance": {
+    "ratio": 50,
+    "rated_torque_nm": 3.5,
+    "repeated_peak_torque_nm": 8.3,
+    "momentary_peak_torque_nm": 17.0,
+    "standard_accuracy_arcmin": 1.5
+  },
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {
+    "mass_percent": 2,
+    "notes": "Envelope is the maximum nominal outline from the manufacturer drawing; drawing tolerances are not expanded into the AABB."
+  },
+  "provenance": {
+    "record_source": "manufacturer CSF-2A product table",
+    "geometry_source": "manufacturer CSF-11-XXX-2A-R outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

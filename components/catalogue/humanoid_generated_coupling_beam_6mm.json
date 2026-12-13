@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_coupling_beam_6mm",
+  "kind": "coupling",
+  "manufacturer": "generic",
+  "part_number": "Beam coupling 6-6 mm",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.017041,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.0224,
+      0.0224,
+      0.02912
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "bore_a_m": 0.006,
+    "bore_b_m": 0.006,
+    "rated_torque_nm": 1.944,
+    "outer_diameter_m": 0.0224,
+    "length_m": 0.02912,
+    "max_angular_misalignment_deg": 5.0,
+    "torsional_windup_deg_per_nm": 0.083333
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from coupling-style geometry, torque scaled as bore cubed. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "coupling-style geometry, torque scaled as bore cubed; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

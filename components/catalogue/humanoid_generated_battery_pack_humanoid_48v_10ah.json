@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_battery_pack_humanoid_48v_10ah",
+  "kind": "battery_pack",
+  "manufacturer": "Custom / Standard Modular",
+  "part_number": "Humanoid 48V 10Ah Pack",
+  "source_urls": [
+    "https://franklin-pide.org/spec/battery_pack_humanoid_48v_10ah"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 3.4,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.25,
+      0.12,
+      0.075
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "main_dc",
+      "type": "electrical.power_out",
+      "parameters": {
+        "nominal_voltage_v": 48.1,
+        "connector": "XT90-S",
+        "series_cells": 13
+      }
+    }
+  ],
+  "performance": {
+    "nominal_voltage_v": 48.1,
+    "capacity_ah": 10.0,
+    "nominal_energy_wh": 481.0,
+    "series_cells": 13,
+    "published_discharge_rate_c": 8.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 4,
+    "notes": "13S4P 21700 high-discharge pack"
+  },
+  "provenance": {
+    "record_source": "Humanoid Modular Battery Pack Standard Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Modular 48V 10Ah pack envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

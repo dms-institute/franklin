@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "timing_belt_gates_ll2mr06_cut650",
+  "kind": "synchronous_linear_belt",
+  "manufacturer": "Gates",
+  "part_number": "LL2MR06 / 93960009, cut to 0.650 m",
+  "source_urls": [
+    "https://www.gates.com/us/en/power-transmission/synchronous-belts/rubber-synchronous-belts.p.9396-000000-000000.v.9396-00009.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.018,
+    "frame": "component_origin",
+    "bounding_box_m": [0.3, 0.016, 0.022]
+  },
+  "interfaces": [
+    {
+      "id": "tooth_profile",
+      "type": "mechanical.synchronous_belt",
+      "parameters": {"profile": "2MR", "pitch_m": 0.002, "width_m": 0.006}
+    },
+    {
+      "id": "cut_ends",
+      "type": "mechanical.belt_clamp",
+      "parameters": {"width_m": 0.006, "end_count": 2}
+    }
+  ],
+  "performance": {"cut_length_m": 0.65, "temperature_range_c": [-34, 82]},
+  "models": {"cad": "estimated", "rigid_body": "missing", "installed_envelope": "estimated"},
+  "uncertainty": {
+    "cut_length_m": {"low": 0.649, "high": 0.651},
+    "stiffness": "missing",
+    "installed_envelope": "estimated"
+  },
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "manufacturer nominal belt section; installed AABB is an estimated loop envelope while cut length stays 0.65 m",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25",
+    "unresolved": [
+      "Installed loop envelope is estimated from the bench drive path; stock section remains 0.65 x 0.006 x 0.002 m via cut_length_m."
+    ]
+  }
+}

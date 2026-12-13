@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_shaft_h6_20x150",
+  "kind": "shaft",
+  "manufacturer": "generic",
+  "part_number": "Shaft h6 20x150 hardened chrome steel",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.369923,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.02,
+      0.02,
+      0.15
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "shaft_diameter_m": 0.02,
+    "length_m": 0.15,
+    "tensile_strength_pa": 640000000.0,
+    "yield_strength_pa": 540000000.0,
+    "torsional_capacity_nm": 489.429864,
+    "surface_hardness_hrc": 60.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from ISO 286 h6 tolerance, EN 10277 hardened stock. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "ISO 286 h6 tolerance, EN 10277 hardened stock; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"encoder","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["resolution_bits","counts_per_rev","supply_v"],
+ "attributes":{"resolution_bits":"resolution_bits","counts_per_rev":"counts_per_rev","supply_v":"logic_voltage_v",
+   "max_speed_rpm":"max_speed_rpm","accuracy_deg":"accuracy_deg","mass_g":"mass_kg","interface_type":"interface_type"},
+ "_note":"Resolution and accuracy are different numbers and both matter: a 14 bit encoder with 0.3 deg accuracy resolves finer than it can be trusted. Absolute types need no homing sweep; incremental ones do."}

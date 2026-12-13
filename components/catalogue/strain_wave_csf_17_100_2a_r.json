@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "id": "strain_wave_harmonic_drive_csf_17_100_2a_r",
+  "kind": "strain_wave_gearset",
+  "manufacturer": "Harmonic Drive",
+  "part_number": "CSF-17-100-2A-R",
+  "source_urls": [
+    "https://www.harmonicdrive.net/products/gear-units/gear-units-cup-type/csf-2a"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.15,
+    "frame": "component_origin",
+                "bounding_box_m": [0.062, 0.062, 0.024]
+  },
+  "interfaces": [
+    {
+      "id": "input_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": { "bore_diameter_m": 0.017 }
+    },
+    {
+      "id": "circular_spline",
+      "type": "mechanical.housing_od",
+      "parameters": { "outer_diameter_m": 0.060, "width_m": 0.033 }
+    }
+  ],
+  "performance": {
+    "ratio": 100,
+    "rated_torque_nm": 12.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Catalogue CSF-17 envelope; Franklin size-17 outer 62 mm is estimated vs 60 mm catalog OD"
+  },
+  "provenance": {
+    "record_source": "manufacturer product family CSF-2A",
+    "geometry_source": "published CSF-17 outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-27"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_frameless_motor_kollmorgen_kbm_118h02",
+  "kind": "frameless_motor",
+  "manufacturer": "Kollmorgen",
+  "part_number": "KBM-118H02",
+  "source_urls": [
+    "https://www.kollmorgen.com/en-us/products/motors/direct-drive/kbm-series/"
+  ],
+  "status": "estimated",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 24.958894,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.32832,
+      0.32832,
+      0.188419
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "rotor_bore",
+      "type": "mechanical.bore",
+      "parameters": {
+        "bore_diameter_m": 0.147744
+      }
+    },
+    {
+      "id": "stator_mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "pcd_m": 0.302054
+      }
+    }
+  ],
+  "performance": {
+    "rated_torque_nm": 128.8618,
+    "peak_torque_nm": 405.9146,
+    "holding_torque_nm": 128.8618,
+    "ratio": 1.0,
+    "voltage_v": 48.0,
+    "continuous_current_a": 203.7113,
+    "peak_current_a": 641.6907
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 10,
+    "notes": "MODELLED, not transcribed. Size exists in the Kollmorgen KBM published grid; the ratings come from the model below, which reproduces the transcribed members of this family to within 8.4%. Model: continuous torque = 0.85 N*m * (frame/14)^2.07 * stack factor; mass = 0.22 kg * (frame/14)^1.93; current = 4.5 A * (frame/14)^1.5 * stack factor. Replace with the datasheet row before ordering or before any bounded claim."
+  },
+  "provenance": {
+    "record_source": "Kollmorgen KBM published size grid; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Kollmorgen KBM envelope scaling",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01",
+    "sizing_model": "continuous torque = 0.85 N*m * (frame/14)^2.07 * stack factor; mass = 0.22 kg * (frame/14)^1.93; current = 4.5 A * (frame/14)^1.5 * stack factor"
+  }
+}

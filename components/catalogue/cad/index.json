@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "component_id": "brushless_motor_tmotor_at3530_long_shaft",
+      "file": "synthetic_outrunner_3530.step",
+      "note": "Authored by Franklin to verify the CAD attachment path and to show a real outline in the viewport. NOT the manufacturer's model. T-MOTOR publishes an overall envelope for this motor and no CAD; the proportions here are a plausible outrunner within that envelope, not a measured part. Replace with vendor CAD when available and set origin to 'vendor'.",
+      "origin": "synthetic",
+      "sha256": "074016c761002eeee0d9819dbf25b333890cdd6d781db40aee0d251201cb7d37",
+      "source_url": ""
+    }
+  ],
+  "note": "Provenanced CAD for grounded components. A file present here but absent from 'entries' is ignored, and a digest mismatch is refused: geometry without provenance is what the fidelity tags exist to prevent.",
+  "schema": "franklin.catalogue.cad_index.v1"
+}

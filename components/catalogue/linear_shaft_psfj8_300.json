@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "id": "linear_shaft_misumi_psfj8_300",
+  "kind": "linear_shaft",
+  "manufacturer": "MISUMI",
+  "part_number": "PSFJ8-300",
+  "source_urls": [
+    "https://us.misumi-ec.com/vona2/detail/110302634310/?HissuCode=PSFJ8-300"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.118,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.008,
+      0.008,
+      0.3
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.linear_shaft",
+      "parameters": {
+        "diameter_m": 0.008,
+        "length_m": 0.3,
+        "fit": "g6"
+      }
+    }
+  ],
+  "performance": {
+    "material": "52100 bearing steel equivalent",
+    "surface": "hard chrome"
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 8
+  },
+  "provenance": {
+    "record_source": "manufacturer catalog family PSFJ",
+    "geometry_source": "manufacturer configurable PSFJ8 length 300 mm; mass from steel density \u00d7 volume (estimated)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26",
+    "unresolved": [
+      "mass estimated from solid cylinder volume, not manufacturer-stated piece mass"
+    ]
+  }
+}

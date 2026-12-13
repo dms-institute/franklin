@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_servo_drive_odrive_pro",
+  "kind": "servo_drive",
+  "manufacturer": "ODrive Robotics",
+  "part_number": "ODrive Pro",
+  "source_urls": [
+    "https://odriverobotics.com/shop/odrive-pro"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.065,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.065,
+      0.06,
+      0.02
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "power",
+      "type": "electrical.power_in",
+      "parameters": {
+        "voltage_v": 58.0,
+        "current_a": 120.0
+      }
+    },
+    {
+      "id": "can_bus",
+      "type": "electrical.signal_in",
+      "parameters": {
+        "protocol": "CAN-FD"
+      }
+    }
+  ],
+  "performance": {
+    "max_voltage_v": 58.0,
+    "continuous_current_a": 70.0,
+    "peak_current_a": 120.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 4,
+    "notes": "Single-axis FOC servo controller"
+  },
+  "provenance": {
+    "record_source": "ODrive Pro Technical Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "ODrive Pro CAD outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

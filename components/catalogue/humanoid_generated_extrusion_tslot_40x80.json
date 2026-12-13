@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_extrusion_tslot_40x80",
+  "kind": "extrusion",
+  "manufacturer": "generic",
+  "part_number": "T-slot extrusion 40x80",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 2.7,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.04,
+      0.08,
+      1.0
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "section_width_m": 0.04,
+    "section_height_m": 0.08,
+    "slot_width_m": 0.008,
+    "second_moment_cm4": 26.0,
+    "modulus_pa": 70000000000.0,
+    "mass_per_length_kg_m": 2.7
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from 6063-T5 profile tables, per metre. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "6063-T5 profile tables, per metre; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

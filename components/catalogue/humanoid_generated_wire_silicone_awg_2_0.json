@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_wire_silicone_awg_2_0",
+  "kind": "wire",
+  "manufacturer": "generic",
+  "part_number": "AWG2/0 silicone stranded",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.81527,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.013101,
+      0.013101,
+      1.0
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "conductor_area_mm2": 67.4,
+    "ampacity_a": 283.0,
+    "outer_diameter_m": 0.013101,
+    "bend_radius_m": 0.052403,
+    "max_voltage_v": 600.0,
+    "mass_per_length_kg_m": 0.81527
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from Franklin hardware.electrical AWG_TABLE (chassis wiring ampacity, single conductor in free air). Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "Franklin hardware.electrical AWG_TABLE (chassis wiring ampacity, single conductor in free air); generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

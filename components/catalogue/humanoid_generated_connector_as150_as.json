@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_connector_as150_as",
+  "kind": "connector",
+  "manufacturer": "generic",
+  "part_number": "AS150-AS",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.184397,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.028,
+      0.028,
+      0.0504
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "circuits": 2.0,
+    "rated_current_a": 150.0,
+    "max_voltage_v": 500.0,
+    "wire_awg_min": 2.0,
+    "wire_awg_max": -1.0,
+    "anti_spark": 1.0,
+    "signal_only": 0.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from Franklin hardware.protection CONNECTORS current ratings. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "Franklin hardware.protection CONNECTORS current ratings; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

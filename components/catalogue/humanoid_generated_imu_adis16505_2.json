@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_imu_adis16505_2",
+  "kind": "imu",
+  "manufacturer": "Analog Devices",
+  "part_number": "ADIS16505-2",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.015,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.0472,
+      0.0442,
+      0.0142
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "gyro_range_dps": 500.0,
+    "accel_range_g": 8.0,
+    "gyro_bias_instability_deg_hr": 2.5,
+    "output_rate_hz": 2000.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 10,
+    "notes": "Bias instability is the room-temperature Allan-variance figure; it degrades over the operating temperature range."
+  },
+  "provenance": {
+    "record_source": "manufacturer datasheet headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "package outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

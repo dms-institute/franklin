@@ -1,0 +1,7 @@
+part_number,manufacturer,description,resolution_bits,counts_per_rev,supply_v,max_speed_rpm,accuracy_deg,interface_type,mass_g,price_usd,supplier,lead_days,datasheet
+AS5600,AMS,12 bit magnetic rotary I2C,12,4096,3.3,30000,0.50,1,1.0,3.20,Mouser,5,https://ams.com/as5600
+AS5048A,AMS,14 bit magnetic rotary SPI,14,16384,3.3,30000,0.20,2,1.0,8.40,Mouser,5,https://ams.com/as5048
+MT6701,MagnTek,14 bit magnetic rotary SSI,14,16384,3.3,30000,0.30,2,0.8,2.10,LCSC,10,https://www.magntek.com.cn/mt6701
+AEAT-6012,Broadcom,12 bit absolute magnetic SSI,12,4096,5.0,10000,0.35,2,3.5,14.60,Mouser,7,https://www.broadcom.com/aeat
+AMT102-V,CUI,incremental capacitive quadrature,11,2048,5.0,7500,0.20,3,17.0,29.50,Mouser,7,https://www.cuidevices.com/amt10
+E6B2-CWZ6C,Omron,incremental optical 2000 ppr,11,2000,5.0,6000,0.10,3,100.0,68.00,RS,7,https://www.omron.com/e6b2

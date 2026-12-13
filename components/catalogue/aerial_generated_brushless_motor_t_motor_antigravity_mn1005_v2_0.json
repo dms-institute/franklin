@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "brushless_motor_tmotor_antigravity_mn1005_v2_0",
+  "kind": "brushless_motor",
+  "manufacturer": "T-MOTOR",
+  "part_number": "Antigravity MN1005 V2.0",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2019/Antigravity_0809/283.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.282,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.107,
+      0.107,
+      0.023
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {}
+    },
+    {
+      "id": "phases",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.motor_mount",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "battery_series_cells_max": 12,
+    "battery_series_cells_min": 12
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 5abbf17b71c1269247f92f60710bc694fa7c911815ab18aaccf012bd5d5f10de; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published Φ107*23mm from field 'Motor Size'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "5abbf17b71c1269247f92f60710bc694fa7c911815ab18aaccf012bd5d5f10de"
+  }
+}

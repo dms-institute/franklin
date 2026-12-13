@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_battery_pack_modular_12s_5ah",
+  "kind": "battery_pack",
+  "manufacturer": "Custom / Standard Modular",
+  "part_number": "Modular 12S 5Ah Pack",
+  "source_urls": [
+    "https://franklin-pide.org/spec/battery_pack_modular_12s_5ah"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 1.7,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.2,
+      0.09,
+      0.06
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "main_dc",
+      "type": "electrical.power_out",
+      "parameters": {
+        "nominal_voltage_v": 44.4,
+        "connector": "XT90-S",
+        "series_cells": 12
+      }
+    }
+  ],
+  "performance": {
+    "nominal_voltage_v": 44.4,
+    "capacity_ah": 5.0,
+    "nominal_energy_wh": 222.0,
+    "series_cells": 12,
+    "published_discharge_rate_c": 20.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "12S modular envelope between 6S and 13S humanoid packs"
+  },
+  "provenance": {
+    "record_source": "Modular LiPo Pack Standard Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Modular 12S 5Ah pack envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

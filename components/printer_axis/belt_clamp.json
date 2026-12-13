@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "belt_clamp_2mr6_generated_v1",
+  "kind": "belt_clamp",
+  "manufacturer": "benchmark_generated",
+  "part_number": "PA-BC-2MR6-001",
+  "source_urls": [],
+  "status": "manufacturable_custom",
+  "geometry": {
+    "cad_file": "generated/belt_clamp_2mr6_generated_v1.stl",
+    "mass_kg": 0.012,
+    "frame": "clamp_center",
+    "bounding_box_m": [0.03, 0.02, 0.012]
+  },
+  "interfaces": [
+    {
+      "id": "belt_slot",
+      "type": "mechanical.belt_clamp",
+      "parameters": {"profile": "2MR", "width_m": 0.006, "end_count": 2}
+    },
+    {
+      "id": "carriage_mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {"thread": "M3", "hole_spacing_m": 0.02}
+    }
+  ],
+  "manufacturing": {
+    "process": "fused_filament_fabrication",
+    "material": "PETG",
+    "minimum_wall_m": 0.002,
+    "general_tolerance_m": 0.0002
+  },
+  "models": {"cad": "verified", "rigid_body": "estimated"},
+  "uncertainty": {"clamp_slip_force_n": {"low": 45, "high": 75}},
+  "provenance": {
+    "record_source": "benchmarks/printer_axis generated fixture",
+    "geometry_source": "physical_agent analytic CAD parameters",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

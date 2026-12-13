@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "crossed_roller_iko_crb6013",
+  "kind": "crossed_roller_bearing",
+  "manufacturer": "IKO",
+  "part_number": "CRB6013",
+  "source_urls": [
+    "https://www.ikont.co.jp/eg/product/detail/CRB.html",
+    "https://www.ikont.co.jp/global_data/download/pdf_catalog/cat57151.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.33,
+    "frame": "component_origin",
+    "bounding_box_m": [0.090, 0.090, 0.013]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {"bore_diameter_m": 0.060}
+    },
+    {
+      "id": "outer",
+      "type": "mechanical.bearing_od",
+      "parameters": {"outer_diameter_m": 0.090, "width_m": 0.013}
+    }
+  ],
+  "performance": {
+    "basic_dynamic_load_rating_n": 15400,
+    "basic_static_load_rating_n": 21500
+  },
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"mass_percent": 2, "notes": "Manufacturer reference mass."},
+  "provenance": {
+    "record_source": "manufacturer CRB full-complement series table",
+    "geometry_source": "manufacturer boundary-dimension table",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

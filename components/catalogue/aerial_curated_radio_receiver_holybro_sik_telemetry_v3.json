@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "radio_receiver_holybro_sik_telemetry_v3",
+  "kind": "radio_receiver",
+  "manufacturer": "Holybro",
+  "part_number": "SiK Telemetry Radio V3",
+  "source_urls": [
+    "https://holybro.com/products/sik-telemetry-radio-v3"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.035,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.056,
+      0.033,
+      0.013
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "mount",
+      "type": "mechanical.avionics_mount",
+      "parameters": {}
+    },
+    {
+      "id": "uart",
+      "type": "signal.serial",
+      "parameters": {}
+    },
+    {
+      "id": "power_in",
+      "type": "electrical.dc_power_input",
+      "parameters": {
+        "nominal_voltage_v": 5.0
+      }
+    }
+  ],
+  "performance": {
+    "frequency_mhz": 915.0,
+    "max_series_cells": 12
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "Mass and envelope from Holybro SiK Telemetry Radio V3 documentation.",
+    "unresolved": [
+      "RF link budget and regulatory authorization are not assessed by Franklin."
+    ]
+  },
+  "provenance": {
+    "record_source": "curated from published Holybro product documentation; not scrape-generated",
+    "geometry_source": "published product envelope / mass",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "unresolved": [
+      "No source-page snapshot was captured for this curated record, so provenance.content_hash is absent rather than fabricated."
+    ]
+  }
+}

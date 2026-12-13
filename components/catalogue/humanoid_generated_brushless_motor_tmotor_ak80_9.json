@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_brushless_motor_tmotor_ak80_9",
+  "kind": "brushless_motor",
+  "manufacturer": "T-Motor",
+  "part_number": "AK80-9",
+  "source_urls": [
+    "https://store.tmotor.com/product/ak80-9.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.485,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.098,
+      0.098,
+      0.04
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "output_shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {
+        "shaft_diameter_m": 0.012,
+        "length_m": 0.008
+      }
+    },
+    {
+      "id": "flange",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "pcd_m": 0.088,
+        "screws": 4,
+        "size": "M3"
+      }
+    }
+  ],
+  "performance": {
+    "holding_torque_nm": 18.0,
+    "rated_torque_nm": 9.0,
+    "peak_torque_nm": 18.0,
+    "ratio": 9.0,
+    "kv_rpm_per_v": 100.0,
+    "voltage_v": 24.0,
+    "continuous_current_a": 18.0,
+    "peak_current_a": 38.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 3,
+    "notes": "Published manufacturer spec sheet AK80-9 V1.0"
+  },
+  "provenance": {
+    "record_source": "T-Motor AK Series Product Table; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "T-Motor AK80-9 outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

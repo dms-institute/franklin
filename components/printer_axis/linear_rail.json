@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "linear_rail_hiwin_mgnr12_400",
+  "kind": "linear_guide_rail",
+  "manufacturer": "HIWIN",
+  "part_number": "MGNR12R400C",
+  "source_urls": [
+    "https://www.hiwin.us/wp-content/uploads/Linear_Guideways.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.26,
+    "frame": "component_origin",
+    "bounding_box_m": [0.4, 0.012, 0.008]
+  },
+  "interfaces": [
+    {
+      "id": "mount_holes",
+      "type": "mechanical.linear_bolt_pattern",
+      "parameters": {
+        "thread": "M3",
+        "hole_spacing_m": 0.025,
+        "hole_count_used": 4
+      }
+    },
+    {
+      "id": "carriage_race",
+      "type": "mechanical.linear_guide_race",
+      "parameters": {"series": "MGN12"}
+    }
+  ],
+  "performance": {"nominal_travel_m": 0.35, "static_load_rating_n": 7840},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {
+    "mass_percent": 5,
+    "mounting_surface_parallelism_m": {"low": 0, "high": 0.0002}
+  },
+  "provenance": {
+    "record_source": "manufacturer linear-guide catalog",
+    "geometry_source": "manufacturer MGNR12 section dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

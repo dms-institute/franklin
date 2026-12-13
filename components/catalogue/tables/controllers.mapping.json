@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"controller","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["logic_voltage_v","clock_mhz","timers","adc_channels"],
+ "attributes":{"logic_voltage_v":"logic_voltage_v","clock_mhz":"clock_mhz","flash_kb":"flash_kb","ram_kb":"ram_kb",
+   "timers":"timers","adc_channels":"adc_channels","has_fpu":"has_fpu","mass_g":"mass_kg"},
+ "_note":"Timer count is the constraint people meet first on a multi-axis machine: each stepper axis wants its own timer channel for step generation, and running out is a rewrite rather than a tweak."}

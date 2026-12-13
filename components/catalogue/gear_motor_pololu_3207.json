@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "gear_motor_pololu_3207",
+  "kind": "gear_motor",
+  "manufacturer": "Pololu",
+  "part_number": "3207",
+  "source_urls": [
+    "https://www.pololu.com/product/3207"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.098,
+    "frame": "component_origin",
+    "bounding_box_m": [0.025, 0.025, 0.066]
+  },
+  "interfaces": [
+    {
+      "id": "output_shaft",
+      "type": "mechanical.shaft",
+      "parameters": { "shaft_diameter_m": 0.004, "shaft_length_m": 0.0125 }
+    }
+  ],
+  "performance": {
+    "ratio": 99,
+    "voltage_v": 12
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 10,
+    "notes": "Body 25Dx54L mm plus shaft; bbox includes shaft stick-out"
+  },
+  "provenance": {
+    "record_source": "manufacturer product page 99:1 Metal Gearmotor 25Dx54L mm HP 12V",
+    "geometry_source": "published 25 mm diameter x 54 mm body",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-27"
+  }
+}

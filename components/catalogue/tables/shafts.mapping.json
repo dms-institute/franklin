@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"shaft","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["diameter_mm","length_mm"],
+ "attributes":{"diameter_mm":"shaft_diameter_m","length_mm":"length_m","mass_g":"mass_kg",
+   "tensile_strength_mpa":"tensile_strength_pa","hardness_hrc":"hardness_hrc"},
+ "_note":"Diameter and length are the ordered dimensions and are guaranteed; strength and hardness are material-class typicals."}

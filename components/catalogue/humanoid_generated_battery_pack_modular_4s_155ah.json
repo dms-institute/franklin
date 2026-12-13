@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_battery_pack_modular_4s_155ah",
+  "kind": "battery_pack",
+  "manufacturer": "Custom / Standard Modular",
+  "part_number": "Modular 4S 1.55Ah Pack",
+  "source_urls": [
+    "https://franklin-pide.org/spec/battery_pack_modular_4s_155ah"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.175,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.095,
+      0.038,
+      0.03
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "main_dc",
+      "type": "electrical.power_out",
+      "parameters": {
+        "nominal_voltage_v": 14.8,
+        "connector": "XT60",
+        "series_cells": 4
+      }
+    }
+  ],
+  "performance": {
+    "nominal_voltage_v": 14.8,
+    "capacity_ah": 1.55,
+    "nominal_energy_wh": 22.94,
+    "series_cells": 4,
+    "published_discharge_rate_c": 45.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 6,
+    "notes": "4S LiPo modular envelope"
+  },
+  "provenance": {
+    "record_source": "Modular LiPo Pack Standard Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Modular 4S 1.55Ah pack envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

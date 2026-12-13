@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "id": "frame_fastener_m5x12_shcs_x4",
+  "kind": "fastener_set",
+  "manufacturer": "McMaster-Carr",
+  "part_number": "91292A124 (quantity 4)",
+  "source_urls": ["https://www.mcmaster.com/91292A124"],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.018,
+    "frame": "set_centroid",
+    "bounding_box_m": [0.04, 0.02, 0.012]
+  },
+  "interfaces": [
+    {
+      "id": "threads",
+      "type": "mechanical.metric_fastener",
+      "parameters": {"thread": "M5x0.8", "length_m": 0.012, "quantity": 4}
+    },
+    {
+      "id": "drive",
+      "type": "tool.hex_socket",
+      "parameters": {"across_flats_m": 0.004}
+    }
+  ],
+  "performance": {"property_class": "12.9", "target_torque_nm": 6.0},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"torque_coefficient_percent": 20},
+  "provenance": {
+    "record_source": "supplier catalog entry",
+    "geometry_source": "ISO 4762 nominal dimensions",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

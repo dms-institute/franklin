@@ -1,0 +1,9 @@
+part_number,manufacturer,description,modulus_gpa,tensile_mpa,tensile_z_mpa,density_kg_m3,glass_transition_c,max_service_c,price_per_kg_usd,supplier,lead_days,datasheet
+PLA-PRUSA,Prusament,PLA filament,2.20,50,26,1240,60,50,24.00,Prusa,5,https://prusament.com/pla
+PETG-PRUSA,Prusament,PETG filament,2.02,47,23,1270,80,70,24.00,Prusa,5,https://prusament.com/petg
+ASA-PRUSA,Prusament,ASA filament,1.90,42,21,1070,105,90,29.00,Prusa,5,https://prusament.com/asa
+PA6CF-PRUSA,Prusament,PA6 carbon fibre filament,5.60,89,42,1180,180,140,79.00,Prusa,7,https://prusament.com/pacf
+PC-BLEND,Prusament,polycarbonate blend filament,2.10,58,29,1200,113,100,42.00,Prusa,7,https://prusament.com/pc
+AL6061-T6,generic,aluminium 6061-T6 stock,69.00,310,310,2700,0,150,9.50,Aalco,7,https://www.aalco.co.uk/6061
+AL7075-T6,generic,aluminium 7075-T6 stock,71.70,572,572,2810,0,120,28.00,Aalco,10,https://www.aalco.co.uk/7075
+STEEL-1018,generic,mild steel 1018 cold drawn,200.00,440,440,7870,0,400,3.20,Aalco,5,https://www.aalco.co.uk/1018

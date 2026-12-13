@@ -1,0 +1,9 @@
+part_number,manufacturer,description,pitch_mm,width_mm,teeth,pitch_length_mm,allowable_tension_n,mass_g,price_usd,supplier,lead_days,datasheet
+GT2-6-200,generic,GT2 closed loop 6 mm wide 200 mm,2,6,100,200,50,3,2.10,RobotDigg,7,https://www.gates.com/gt2
+GT2-6-280,generic,GT2 closed loop 6 mm wide 280 mm,2,6,140,280,50,4,2.40,RobotDigg,7,https://www.gates.com/gt2
+GT2-6-400,generic,GT2 closed loop 6 mm wide 400 mm,2,6,200,400,50,6,2.90,RobotDigg,7,https://www.gates.com/gt2
+GT2-9-400,generic,GT2 closed loop 9 mm wide 400 mm,2,9,200,400,75,9,3.60,RobotDigg,7,https://www.gates.com/gt2
+GT2-9-610,generic,GT2 closed loop 9 mm wide 610 mm,2,9,305,610,75,13,4.40,RobotDigg,7,https://www.gates.com/gt2
+HTD5M-15-425,generic,HTD 5M closed loop 15 mm wide 425 mm,5,15,85,425,290,24,6.80,Misumi,10,https://www.gates.com/htd
+HTD5M-15-565,generic,HTD 5M closed loop 15 mm wide 565 mm,5,15,113,565,290,32,7.90,Misumi,10,https://www.gates.com/htd
+HTD5M-25-565,generic,HTD 5M closed loop 25 mm wide 565 mm,5,25,113,565,485,53,10.20,Misumi,10,https://www.gates.com/htd

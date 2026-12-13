@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_brushless_motor_robstride_04",
+  "kind": "brushless_motor",
+  "manufacturer": "Robstride",
+  "part_number": "Robstride 04",
+  "source_urls": [
+    "https://www.robstride.com/products/robstride04"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.52,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.09,
+      0.09,
+      0.038
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "output_shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {
+        "shaft_diameter_m": 0.012,
+        "length_m": 0.008
+      }
+    }
+  ],
+  "performance": {
+    "holding_torque_nm": 30.0,
+    "rated_torque_nm": 8.0,
+    "peak_torque_nm": 30.0,
+    "ratio": 6.0,
+    "voltage_v": 48.0,
+    "continuous_current_a": 20.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5,
+    "notes": "Manufacturer catalog boundary dimensions"
+  },
+  "provenance": {
+    "record_source": "Robstride Actuator Series Specifications; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Robstride 04 outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

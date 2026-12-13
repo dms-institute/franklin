@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_fuse_anl_400a",
+  "kind": "fuse",
+  "manufacturer": "generic",
+  "part_number": "ANL bolt-down fuse 400 A",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.1375,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.069,
+      0.012,
+      0.02
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "rated_current_a": 400.0,
+    "max_voltage_v": 58.0,
+    "interrupt_rating_a": 2000.0,
+    "bolt_down": 1.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from Franklin hardware.protection FUSES_A rating ladder. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "Franklin hardware.protection FUSES_A rating ladder; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_belt_gt3_9_200",
+  "kind": "belt",
+  "manufacturer": "generic",
+  "part_number": "GT3 9 mm x 200T",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.016929,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.190985,
+      0.009,
+      0.002508
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "pitch_m": 0.003,
+    "width_m": 0.009,
+    "pitch_length_m": 0.6,
+    "teeth": 200.0,
+    "allowable_tension_n": 298.762963
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from synchronous belt tooth-shear rating, glass-cord neoprene. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "synchronous belt tooth-shear rating, glass-cord neoprene; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

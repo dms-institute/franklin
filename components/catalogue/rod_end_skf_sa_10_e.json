@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "rod_end_skf_sa_10_e",
+  "kind": "rod_end",
+  "manufacturer": "SKF",
+  "part_number": "SA 10 E",
+  "source_urls": [
+    "https://www.skf.com/binaries/pub12/Images/0901d19680154a05-06116_1-EN_tcm_12-122020.pdf"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.053,
+    "frame": "component_origin",
+    "bounding_box_m": [0.030, 0.009, 0.063]
+  },
+  "interfaces": [
+    {
+      "id": "pivot_bore",
+      "type": "mechanical.spherical_bore",
+      "parameters": {"bore_diameter_m": 0.010}
+    },
+    {
+      "id": "male_thread",
+      "type": "mechanical.male_thread",
+      "parameters": {"designation": "M10", "nominal_diameter_m": 0.010}
+    }
+  ],
+  "performance": {
+    "angle_of_tilt_deg": 12,
+    "basic_dynamic_load_rating_n": 8150,
+    "basic_static_load_rating_n": 18300
+  },
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {
+    "mass_percent": 2,
+    "notes": "Overall axial envelope is derived from published centre height h plus half the published head diameter d2."
+  },
+  "provenance": {
+    "record_source": "manufacturer spherical-plain-bearing catalogue",
+    "geometry_source": "manufacturer SA(L)..E principal-dimensions table",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

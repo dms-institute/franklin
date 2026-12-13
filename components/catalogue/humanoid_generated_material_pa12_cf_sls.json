@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_material_pa12_cf_sls",
+  "kind": "structural_material",
+  "manufacturer": "generic",
+  "part_number": "PA12-CF (SLS)",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 1.06,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.1,
+      0.1,
+      0.1
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "density_kg_m3": 1060.0,
+    "modulus_pa": 4000000000.0,
+    "yield_strength_pa": 62000000.0,
+    "tensile_strength_pa": 68000000.0,
+    "tensile_strength_z_pa": 27900000.0,
+    "specific_stiffness_m2_s2": 3773584.90566,
+    "glass_transition_c": 150.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from print-process datasheet, XY orientation, low end. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "print-process datasheet, XY orientation, low end; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

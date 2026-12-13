@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_crossed_roller_thk_rb10020",
+  "kind": "crossed_roller_bearing",
+  "manufacturer": "THK",
+  "part_number": "RB10020",
+  "source_urls": [
+    "https://www.thk.com/?q=en/node/5323"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 1.45,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.15,
+      0.15,
+      0.02
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.1
+      }
+    },
+    {
+      "id": "outer",
+      "type": "mechanical.bearing_od",
+      "parameters": {
+        "outer_diameter_m": 0.15,
+        "width_m": 0.02
+      }
+    }
+  ],
+  "performance": {
+    "basic_dynamic_load_rating_n": 41500,
+    "basic_static_load_rating_n": 63200
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 3,
+    "notes": "THK RB Series catalog dimensions"
+  },
+  "provenance": {
+    "record_source": "THK Cross-Roller Ring Catalog; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "THK RB10020 dimension table",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

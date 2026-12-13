@@ -1,0 +1,9 @@
+part_number,manufacturer,description,diameter_mm,length_mm,mass_g,tensile_strength_mpa,hardness_hrc,price_usd,supplier,lead_days,datasheet
+SHF-CK45-05-100,generic,ground chrome-plated shaft 5 mm x 100 mm,5,100,15,600,60,3.10,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-CK45-06-100,generic,ground chrome-plated shaft 6 mm x 100 mm,6,100,22,600,60,3.40,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-CK45-08-100,generic,ground chrome-plated shaft 8 mm x 100 mm,8,100,39,600,60,3.90,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-CK45-08-200,generic,ground chrome-plated shaft 8 mm x 200 mm,8,200,79,600,60,5.60,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-CK45-10-200,generic,ground chrome-plated shaft 10 mm x 200 mm,10,200,123,600,60,6.80,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-CK45-12-200,generic,ground chrome-plated shaft 12 mm x 200 mm,12,200,177,600,60,8.20,Accu,5,https://www.accu.co.uk/precision-shafts
+SHF-SS316-08-100,generic,stainless 316 shaft 8 mm x 100 mm,8,100,39,515,25,7.40,Accu,7,https://www.accu.co.uk/precision-shafts
+SHF-SS316-12-200,generic,stainless 316 shaft 12 mm x 200 mm,12,200,177,515,25,14.90,Accu,7,https://www.accu.co.uk/precision-shafts

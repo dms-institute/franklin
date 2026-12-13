@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_crossed_roller_iko_crbh308",
+  "kind": "crossed_roller_bearing",
+  "manufacturer": "IKO",
+  "part_number": "CRBH308",
+  "source_urls": [
+    "https://www.ikont.co.jp/eg/product/detail/CRBH.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.06,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.046,
+      0.046,
+      0.008
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.03
+      }
+    },
+    {
+      "id": "outer",
+      "type": "mechanical.bearing_od",
+      "parameters": {
+        "outer_diameter_m": 0.046,
+        "width_m": 0.008
+      }
+    }
+  ],
+  "performance": {
+    "basic_dynamic_load_rating_n": 4250,
+    "basic_static_load_rating_n": 4100
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 3,
+    "notes": "Manufacturer CRBH boundary table"
+  },
+  "provenance": {
+    "record_source": "IKO Crossed Roller Bearings Catalog; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "IKO CRBH 308 boundary table",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

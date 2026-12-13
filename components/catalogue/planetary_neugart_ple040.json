@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "id": "planetary_neugart_ple040",
+  "kind": "planetary_gearhead",
+  "manufacturer": "Neugart",
+  "part_number": "PLE040",
+  "source_urls": [
+    "https://www.neugart.com/en/products/planetary-gearboxes/ple"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.35,
+    "frame": "component_origin",
+    "bounding_box_m": [0.040, 0.040, 0.089]
+  },
+  "interfaces": [
+    {
+      "id": "motor_face",
+      "type": "mechanical.nema_face",
+      "parameters": { "frame_size_m": 0.040 }
+    },
+    {
+      "id": "output_shaft",
+      "type": "mechanical.shaft",
+      "parameters": { "shaft_diameter_m": 0.010, "shaft_length_m": 0.026 }
+    }
+  ],
+  "performance": {
+    "stages": 1,
+    "notes": "Series designation; full order code is flange/ratio configured"
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 20,
+    "notes": "Mass and length vary with ratio/stages; envelope is 1-stage catalog outline"
+  },
+  "provenance": {
+    "record_source": "manufacturer PLE series catalog",
+    "geometry_source": "published PLE040 outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-27"
+  }
+}

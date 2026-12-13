@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "power_supply_meanwell_lrs_350_24",
+  "kind": "power_supply",
+  "manufacturer": "MEAN WELL",
+  "part_number": "LRS-350-24",
+  "source_urls": [
+    "https://www.digikey.com/product-detail/en/mean-well-usa-inc/LRS-350-24/1866-3346-ND/7705034"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.76,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.215,
+      0.115,
+      0.03
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "dc_out",
+      "type": "electrical.dc_supply",
+      "parameters": {
+        "voltage_v": 24.0,
+        "current_a": 14.6,
+        "power_w": 350
+      }
+    }
+  ],
+  "performance": {
+    "efficiency_percent": 88,
+    "output_voltage_v": 24.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5
+  },
+  "provenance": {
+    "record_source": "manufacturer datasheet / distributor listing",
+    "geometry_source": "manufacturer 215x115x30 mm, packing mass 0.76 kg",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26"
+  }
+}

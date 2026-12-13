@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "id": "stepper_motor_23hs22_2804s",
+  "kind": "rotary_actuator",
+  "manufacturer": "StepperOnline",
+  "part_number": "23HS22-2804S",
+  "source_urls": [
+    "https://www.omc-stepperonline.com/nema-23-bipolar-1-8deg-1-26nm-178-4oz-in-2-8a-2-5v-57x57x56mm-4-wires-23hs22-2804s"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.70,
+    "frame": "component_origin",
+    "bounding_box_m": [0.057, 0.057, 0.077]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotary_shaft",
+      "parameters": {"diameter_m": 0.00635, "profile": "D", "length_m": 0.021}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.bolt_pattern",
+      "parameters": {
+        "standard": "NEMA23",
+        "thread": "M5",
+        "square_spacing_m": 0.04714,
+        "pilot_diameter_m": 0.0381
+      }
+    },
+    {
+      "id": "phases",
+      "type": "electrical.stepper_bipolar",
+      "parameters": {"rated_current_a": 2.8, "phase_count": 2}
+    }
+  ],
+  "performance": {"holding_torque_nm": 1.24, "step_angle_deg": 1.8},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {
+    "mass_percent": 2,
+    "notes": "Overall axial AABB includes the published 56 mm body and 21 mm protruding shaft; cable is excluded."
+  },
+  "provenance": {
+    "record_source": "manufacturer product page and downloadable datasheet",
+    "geometry_source": "manufacturer physical specification",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28"
+  }
+}

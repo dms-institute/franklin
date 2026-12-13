@@ -1,0 +1,10 @@
+part_number,manufacturer,description,circuits,rated_current_a,rated_voltage_v,pitch_mm,wire_awg_min,wire_awg_max,mass_g,price_usd,supplier,lead_days,datasheet
+B4B-PH-K-S,JST,PH series 4 way through hole,4,2.0,100,2.0,32,24,0.6,0.28,Mouser,5,https://www.jst.com/ph
+B6B-PH-K-S,JST,PH series 6 way through hole,6,2.0,100,2.0,32,24,0.9,0.36,Mouser,5,https://www.jst.com/ph
+B2B-XH-A,JST,XH series 2 way through hole,2,3.0,250,2.5,30,22,0.5,0.18,Mouser,5,https://www.jst.com/xh
+B4B-XH-A,JST,XH series 4 way through hole,4,3.0,250,2.5,30,22,0.8,0.26,Mouser,5,https://www.jst.com/xh
+5557-02R,Molex,Mini-Fit Jr 2 circuit,2,9.0,600,4.2,18,24,2.1,0.62,Mouser,5,https://www.molex.com/minifit
+5557-04R,Molex,Mini-Fit Jr 4 circuit,4,9.0,600,4.2,18,24,3.4,0.88,Mouser,5,https://www.molex.com/minifit
+1729128,Phoenix,screw terminal 2 way 5.08 mm,2,17.5,320,5.08,26,12,3.8,1.95,RS,3,https://www.phoenixcontact.com
+1729131,Phoenix,screw terminal 3 way 5.08 mm,3,17.5,320,5.08,26,12,5.4,2.60,RS,3,https://www.phoenixcontact.com
+XT60-M,Amass,XT60 high current 2 pole,2,60.0,500,0,14,10,9.6,1.40,HobbyKing,7,https://www.amass.net.cn/xt60

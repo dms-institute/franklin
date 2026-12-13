@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_imu_microstrain_3dm_gx5_25",
+  "kind": "imu",
+  "manufacturer": "MicroStrain",
+  "part_number": "3DM-GX5-25",
+  "source_urls": [
+    "https://www.microstrain.com/inertial-sensors/3dm-gx5-25"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0165,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.036,
+      0.0366,
+      0.0111
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "signal",
+      "type": "electrical.signal_out",
+      "parameters": {
+        "protocol": "UART/USB",
+        "voltage_v": 5.0
+      }
+    }
+  ],
+  "performance": {
+    "gyro_range_dps": 2000.0,
+    "accel_range_g": 8.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 2,
+    "notes": "Miniature AHRS IMU"
+  },
+  "provenance": {
+    "record_source": "MicroStrain 3DM-GX5 Data Sheet; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "3DM-GX5 outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_material_al_7075_t6",
+  "kind": "structural_material",
+  "manufacturer": "generic",
+  "part_number": "Al 7075-T6",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 2.81,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.1,
+      0.1,
+      0.1
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "density_kg_m3": 2810.0,
+    "modulus_pa": 71700000000.0,
+    "yield_strength_pa": 503000000.0,
+    "tensile_strength_pa": 572000000.0,
+    "tensile_strength_z_pa": 503000000.0,
+    "specific_stiffness_m2_s2": 25516014.234875
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from MMPDS / manufacturer datasheet band, low end. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "MMPDS / manufacturer datasheet band, low end; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

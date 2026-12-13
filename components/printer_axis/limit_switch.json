@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "limit_switch_omron_ss_5gl2",
+  "kind": "position_switch",
+  "manufacturer": "Omron",
+  "part_number": "SS-5GL2",
+  "source_urls": [
+    "https://automation.omron.com/en/us/products/family/SS"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.002,
+    "frame": "component_origin",
+    "bounding_box_m": [0.0198, 0.0103, 0.0064]
+  },
+  "interfaces": [
+    {
+      "id": "mount",
+      "type": "mechanical.two_hole_mount",
+      "parameters": {"hole_spacing_m": 0.0095}
+    },
+    {
+      "id": "contacts",
+      "type": "electrical.spdt_switch",
+      "parameters": {"terminal_count": 3}
+    }
+  ],
+  "performance": {"actuation": "hinge_lever"},
+  "models": {"cad": "simplified", "rigid_body": "estimated"},
+  "uncertainty": {"actuation_force": "estimated"},
+  "provenance": {
+    "record_source": "manufacturer product family and datasheet",
+    "geometry_source": "manufacturer dimensional drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-25"
+  }
+}

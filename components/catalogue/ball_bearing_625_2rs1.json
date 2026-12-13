@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "ball_bearing_skf_625_2rs1",
+  "kind": "ball_bearing",
+  "manufacturer": "SKF",
+  "part_number": "625-2RS1",
+  "source_urls": [
+    "https://www.skf.com/us/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-625-2RS1"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.005,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.016,
+      0.016,
+      0.005
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.005
+      }
+    },
+    {
+      "id": "outer",
+      "type": "mechanical.bearing_od",
+      "parameters": {
+        "outer_diameter_m": 0.016,
+        "width_m": 0.005
+      }
+    }
+  ],
+  "performance": {
+    "dynamic_load_rating_n": 1140,
+    "static_load_rating_n": 380
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5
+  },
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "manufacturer 5x16x5 mm designation",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26"
+  }
+}

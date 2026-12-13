@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "id": "battery_pack_tattu_taa220006s30x",
+  "kind": "battery_pack",
+  "manufacturer": "Tattu",
+  "part_number": "TAA220006S30X",
+  "source_urls": [
+    "https://genstattu.com/tattu-22-2v-30c-6s-22000mah-lipo-battery-with-xt90-s-plug-for-uav.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 2.46,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.206,
+      0.091,
+      0.061
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "power",
+      "type": "electrical.dc_battery_pack",
+      "parameters": {
+        "connector": "XT90-S",
+        "nominal_voltage_v": 22.2,
+        "series_cells": 6
+      }
+    }
+  ],
+  "performance": {
+    "capacity_ah": 22.0,
+    "nominal_energy_wh": 488.4,
+    "nominal_voltage_v": 22.2,
+    "published_burst_discharge_rate_c": 150.0,
+    "published_discharge_rate_c": 30.0,
+    "series_cells": 6
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 7a5b3d99f90bca4bf115a115ba8643a51ee234b711edb06ac124dfd852baf777; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published pack length, width, height, and net weight",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "7a5b3d99f90bca4bf115a115ba8643a51ee234b711edb06ac124dfd852baf777"
+  }
+}

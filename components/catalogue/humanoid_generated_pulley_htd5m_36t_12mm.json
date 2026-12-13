@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_pulley_htd5m_36t_12mm",
+  "kind": "pulley",
+  "manufacturer": "generic",
+  "part_number": "HTD5M 36T pulley, 12 mm bore",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.058476,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.061879,
+      0.061879,
+      0.014
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "pitch_m": 0.005,
+    "teeth": 36.0,
+    "bore_diameter_m": 0.012,
+    "pitch_diameter_m": 0.057296
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from synchronous pulley geometry, pitch diameter = pitch * teeth / pi. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "synchronous pulley geometry, pitch diameter = pitch * teeth / pi; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

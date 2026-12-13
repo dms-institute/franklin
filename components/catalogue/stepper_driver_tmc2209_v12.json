@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "stepper_driver_btt_tmc2209_v1_2",
+  "kind": "stepper_driver",
+  "manufacturer": "BIGTREETECH",
+  "part_number": "TMC2209 V1.2",
+  "source_urls": [
+    "https://github.com/bigtreetech/BIGTREETECH-TMC2209-V1.2/",
+    "https://biqu.equipment/products/bigtreetech-tmc2209-stepper-motor-driver-for-3d-printer-board-vs-tmc2208"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.008,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.02032,
+      0.01524,
+      0.01
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "module",
+      "type": "electrical.stepper_driver",
+      "parameters": {
+        "rms_current_a": 2.0,
+        "peak_current_a": 2.8,
+        "interface": "STEP/DIR or UART"
+      }
+    }
+  ],
+  "performance": {
+    "rms_current_a": 2.0,
+    "peak_current_a": 2.8
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 20
+  },
+  "provenance": {
+    "record_source": "manufacturer wiki / product page",
+    "geometry_source": "manufacturer module size 15.24 x 20.32 mm; mass estimated",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26",
+    "unresolved": [
+      "module mass estimated"
+    ]
+  }
+}

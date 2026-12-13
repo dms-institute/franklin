@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "id": "tee_nut_misumi_hntt5_5",
+  "kind": "t_nut",
+  "manufacturer": "MISUMI",
+  "part_number": "HNTT5-5",
+  "source_urls": [
+    "https://us.misumi-ec.com/vona2/detail/110302607960/?HissuCode=HNTT5-5"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.003,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.012,
+      0.01,
+      0.005
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "thread",
+      "type": "mechanical.metric_fastener",
+      "parameters": {
+        "thread": "M5x0.8",
+        "series": 5
+      }
+    }
+  ],
+  "performance": {},
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "mass_note": "estimated from similar series-5 nuts"
+  },
+  "provenance": {
+    "record_source": "manufacturer catalog page",
+    "geometry_source": "manufacturer HNTT5-5 designation; mass estimated",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26",
+    "unresolved": [
+      "exact piece mass not taken from a weighed sample"
+    ]
+  }
+}

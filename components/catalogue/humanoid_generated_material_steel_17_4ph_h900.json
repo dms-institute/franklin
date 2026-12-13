@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_material_steel_17_4ph_h900",
+  "kind": "structural_material",
+  "manufacturer": "generic",
+  "part_number": "Steel 17-4PH H900",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 7.8,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.1,
+      0.1,
+      0.1
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "density_kg_m3": 7800.0,
+    "modulus_pa": 197000000000.0,
+    "yield_strength_pa": 1170000000.0,
+    "tensile_strength_pa": 1310000000.0,
+    "tensile_strength_z_pa": 1170000000.0,
+    "specific_stiffness_m2_s2": 25256410.25641
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from MMPDS / manufacturer datasheet band, low end. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "MMPDS / manufacturer datasheet band, low end; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

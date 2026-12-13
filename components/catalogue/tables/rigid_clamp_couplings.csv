@@ -1,0 +1,11 @@
+part_number,manufacturer,description,bore_a_mm,bore_b_mm,outer_diameter_mm,length_mm,rated_torque_nm,mass_g,max_speed_rpm,price_usd,supplier,lead_days,datasheet
+CPL-A-05-08,generic,aluminium one-piece clamp coupling 5-8 mm,5,8,19,25,2.5,20,10000,7.20,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-0635-08,generic,aluminium one-piece clamp coupling 6.35-8 mm,6.35,8,19,25,2.5,20,10000,7.20,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-06-08,generic,aluminium one-piece clamp coupling 6-8 mm,6,8,19,25,2.5,20,10000,7.20,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-08-08,generic,aluminium one-piece clamp coupling 8-8 mm,8,8,19,25,2.5,20,10000,7.20,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-08-10,generic,aluminium one-piece clamp coupling 8-10 mm,8,10,20,25,3.0,24,10000,7.80,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-08-12,generic,aluminium one-piece clamp coupling 8-12 mm,8,12,25,30,6.0,42,8000,9.40,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-10-14,generic,aluminium one-piece clamp coupling 10-14 mm,10,14,25,30,6.0,42,8000,9.40,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-A-12-14,generic,aluminium one-piece clamp coupling 12-14 mm,12,14,25,30,6.0,42,8000,9.40,Accu,5,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-S-06-08,generic,stainless one-piece clamp coupling 6-8 mm,6,8,19,25,4.0,52,10000,13.50,Accu,7,https://www.accu.co.uk/rigid-shaft-couplings
+CPL-S-08-12,generic,stainless one-piece clamp coupling 8-12 mm,8,12,25,30,9.0,110,8000,17.20,Accu,7,https://www.accu.co.uk/rigid-shaft-couplings

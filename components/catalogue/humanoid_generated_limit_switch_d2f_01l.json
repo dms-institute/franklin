@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_limit_switch_d2f_01l",
+  "kind": "limit_switch",
+  "manufacturer": "Omron",
+  "part_number": "D2F-01L",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0015,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.0125,
+      0.0065,
+      0.0058
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "rated_current_a": 0.1,
+    "max_voltage_v": 30.0,
+    "repeatability_m": 0.0001,
+    "contacting": 1.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Switch only, no lever or mounting bracket."
+  },
+  "provenance": {
+    "record_source": "manufacturer datasheet headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "package outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

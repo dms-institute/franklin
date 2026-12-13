@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_strain_wave_harmonic_drive_csf_14_50_2a_r",
+  "kind": "strain_wave_gearset",
+  "manufacturer": "Harmonic Drive",
+  "part_number": "CSF-14-50-2A-R",
+  "source_urls": [
+    "https://www.harmonicdrive.net/products/gear-units/csf-2a"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.11,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.05,
+      0.05,
+      0.02
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "input_bore",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.014
+      }
+    },
+    {
+      "id": "circular_spline",
+      "type": "mechanical.housing_od",
+      "parameters": {
+        "outer_diameter_m": 0.05,
+        "width_m": 0.02
+      }
+    }
+  ],
+  "performance": {
+    "ratio": 50,
+    "rated_torque_nm": 7.0,
+    "peak_torque_nm": 18.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 10,
+    "notes": "Published CSF-14 component set"
+  },
+  "provenance": {
+    "record_source": "Harmonic Drive CSF-2A Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "CSF-14 outline drawing",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

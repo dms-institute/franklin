@@ -1,0 +1,7 @@
+part_number,manufacturer,description,logic_voltage_v,clock_mhz,flash_kb,ram_kb,timers,adc_channels,has_fpu,mass_g,price_usd,supplier,lead_days,datasheet
+STM32F407VGT6,ST,168 MHz Cortex-M4F,3.3,168,1024,192,14,16,1,2.0,11.00,Mouser,7,https://www.st.com/stm32f407
+STM32G431CBT6,ST,170 MHz Cortex-M4F motor control,3.3,170,128,32,10,16,1,0.4,4.60,Mouser,7,https://www.st.com/stm32g4
+STM32H743VIT6,ST,480 MHz Cortex-M7,3.3,480,2048,1024,22,20,1,2.0,17.50,Mouser,10,https://www.st.com/stm32h7
+RP2040,Raspberry Pi,133 MHz dual Cortex-M0+ with PIO,3.3,133,0,264,8,4,0,0.3,0.90,Mouser,5,https://www.raspberrypi.com/rp2040
+ESP32-S3,Espressif,240 MHz dual Xtensa with WiFi,3.3,240,0,512,4,20,1,0.5,3.10,Mouser,5,https://www.espressif.com/esp32s3
+TEENSY41,PJRC,600 MHz Cortex-M7 board,3.3,600,8192,1024,20,18,1,7.0,31.50,PJRC,7,https://www.pjrc.com/teensy41

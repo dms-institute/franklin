@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_battery_pack_modular_3s_22ah",
+  "kind": "battery_pack",
+  "manufacturer": "Custom / Standard Modular",
+  "part_number": "Modular 3S 2.2Ah Pack",
+  "source_urls": [
+    "https://franklin-pide.org/spec/battery_pack_modular_3s_22ah"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.178,
+    "frame": "pack_origin",
+    "bounding_box_m": [
+      0.105,
+      0.034,
+      0.028
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "main_dc",
+      "type": "electrical.power_out",
+      "parameters": {
+        "nominal_voltage_v": 11.1,
+        "connector": "XT60",
+        "series_cells": 3
+      }
+    }
+  ],
+  "performance": {
+    "nominal_voltage_v": 11.1,
+    "capacity_ah": 2.2,
+    "nominal_energy_wh": 24.42,
+    "series_cells": 3,
+    "published_discharge_rate_c": 30.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 6,
+    "notes": "3S LiPo modular envelope"
+  },
+  "provenance": {
+    "record_source": "Modular LiPo Pack Standard Specification; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "Modular 3S 2.2Ah pack envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

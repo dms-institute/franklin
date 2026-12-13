@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_onboard_computer_jetson_orin_nx_16gb",
+  "kind": "onboard_computer",
+  "manufacturer": "NVIDIA",
+  "part_number": "Jetson Orin NX 16GB",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.19,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.1,
+      0.087,
+      0.03
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "compute_tops": 157.0,
+    "power_w": 25.0,
+    "voltage_v": 12.0,
+    "thermal_design_power_w": 25.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 20,
+    "notes": "Module only. Carrier board, heatsink and fan are separate mass and separate power."
+  },
+  "provenance": {
+    "record_source": "manufacturer product page headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "module outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

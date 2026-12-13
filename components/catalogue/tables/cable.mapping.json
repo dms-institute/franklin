@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"cable","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_per_m_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["awg","conductors","area_mm2","outer_diameter_mm"],
+ "attributes":{"awg":"awg","conductors":"conductors","area_mm2":"conductor_area_mm2","ampacity_a":"ampacity_a",
+   "outer_diameter_mm":"outer_diameter_m","mass_per_m_kg":"mass_per_length_kg_m","bend_radius_mm":"bend_radius_m"},
+ "_note":"Ampacity is free-air single-conductor; a bundle inside a drag chain carries considerably less. Bend radius is the manufacturer's fixed-installation figure and must be doubled for continuous flex."}

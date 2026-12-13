@@ -1,0 +1,6 @@
+{"schema":"franklin.catalogue_mapping.v1","category":"material","part_number":"part_number","manufacturer":"manufacturer","description":"description",
+ "unit_cost":"price_per_kg_usd","supplier":"supplier","lead_time_days":"lead_days","datasheet":"datasheet",
+ "confidence":"assumed","guaranteed":["density_kg_m3"],
+ "attributes":{"modulus_gpa":"modulus_pa","tensile_mpa":"tensile_strength_pa","tensile_z_mpa":"tensile_strength_z_pa",
+   "density_kg_m3":"density_kg_m3","glass_transition_c":"glass_transition_c","max_service_c":"max_service_c"},
+ "_note":"`tensile_z` is the layer-normal strength for printed materials and is roughly half the in-plane figure. It is the one a printed bracket loaded in bending actually sees, and omitting it is how a part is designed to twice its real strength. For wrought metals the two are equal."}

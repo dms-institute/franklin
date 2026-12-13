@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_pulley_gt3_40t_5mm",
+  "kind": "pulley",
+  "manufacturer": "generic",
+  "part_number": "GT3 40T pulley, 5 mm bore",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.025989,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.041253,
+      0.041253,
+      0.014
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "pitch_m": 0.003,
+    "teeth": 40.0,
+    "bore_diameter_m": 0.005,
+    "pitch_diameter_m": 0.038197
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from synchronous pulley geometry, pitch diameter = pitch * teeth / pi. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "synchronous pulley geometry, pitch diameter = pitch * teeth / pi; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

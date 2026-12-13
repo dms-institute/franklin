@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_coupling_oldham_20mm",
+  "kind": "coupling",
+  "manufacturer": "generic",
+  "part_number": "Oldham coupling 20-20 mm",
+  "source_urls": [],
+  "status": "standard",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.266272,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.056,
+      0.056,
+      0.0728
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "bore_a_m": 0.02,
+    "bore_b_m": 0.02,
+    "rated_torque_nm": 93.6,
+    "outer_diameter_m": 0.056,
+    "length_m": 0.0728,
+    "max_angular_misalignment_deg": 0.5,
+    "torsional_windup_deg_per_nm": 0.0035
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Ratings are the standard figure from coupling-style geometry, torque scaled as bore cubed. Mass and envelope are geometric estimates."
+  },
+  "provenance": {
+    "record_source": "coupling-style geometry, torque scaled as bore cubed; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "nominal envelope",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

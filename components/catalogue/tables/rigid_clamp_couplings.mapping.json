@@ -1,0 +1,23 @@
+{
+  "schema": "franklin.catalogue_mapping.v1",
+  "category": "coupling",
+  "part_number": "part_number",
+  "manufacturer": "manufacturer",
+  "description": "description",
+  "unit_cost": "price_usd",
+  "supplier": "supplier",
+  "lead_time_days": "lead_days",
+  "datasheet": "datasheet",
+  "confidence": "assumed",
+  "guaranteed": ["bore_a_mm", "bore_b_mm", "outer_diameter_mm", "length_mm"],
+  "attributes": {
+    "bore_a_mm": "bore_a_m",
+    "bore_b_mm": "bore_b_m",
+    "outer_diameter_mm": "outer_diameter_m",
+    "length_mm": "length_m",
+    "rated_torque_nm": "rated_torque_nm",
+    "mass_g": "mass_kg",
+    "max_speed_rpm": "max_speed_rpm"
+  },
+  "_note": "Dimensions are the standard metric clamp-coupling grid and are declared guaranteed; torque and mass are class-typical figures and stay `assumed`."
+}

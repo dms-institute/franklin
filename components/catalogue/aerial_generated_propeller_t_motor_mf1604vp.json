@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "propeller_tmotor_mf1604vp",
+  "kind": "propeller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "MF1604VP",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2024/PolymerVariable_PitchPropeller_1231/1263.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0383,
+    "frame": "rotor_axis",
+    "bounding_box_m": [
+      0.41656,
+      0.41656,
+      0.010414
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hub",
+      "type": "mechanical.propeller_hub",
+      "parameters": {
+        "diameter_m": 0.41656
+      }
+    }
+  ],
+  "performance": {
+    "diameter_m": 0.41656,
+    "kv_rpm_per_v": 340.0,
+    "max_thrust_n": 29.41995,
+    "pitch_m": 0.14986
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": true,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated. published 16.4 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 cabcb3387a32275d26d272d24ccac880bb87a2291d9d89ab94dd2c60a9211724; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 16.4 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "cabcb3387a32275d26d272d24ccac880bb87a2291d9d89ab94dd2c60a9211724"
+  }
+}

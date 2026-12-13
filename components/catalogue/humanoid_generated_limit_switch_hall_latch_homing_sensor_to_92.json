@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "id": "humanoid_generated_limit_switch_hall_latch_homing_sensor_to_92",
+  "kind": "limit_switch",
+  "manufacturer": "generic",
+  "part_number": "Hall latch homing sensor TO-92",
+  "source_urls": [],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0005,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.004,
+      0.003,
+      0.015
+    ]
+  },
+  "interfaces": [],
+  "performance": {
+    "rated_current_a": 0.02,
+    "max_voltage_v": 24.0,
+    "repeatability_m": 5e-05,
+    "contacting": 0.0
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 15,
+    "notes": "Switch only, no lever or mounting bracket."
+  },
+  "provenance": {
+    "record_source": "manufacturer datasheet headline figures; generated deterministically by components/catalogue/generate_humanoid_catalogue.py",
+    "geometry_source": "package outline",
+    "physical_validation": false,
+    "retrieved_on": "2026-08-01"
+  }
+}

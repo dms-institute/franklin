@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "propeller_tmotor_hep_l_26_8_8",
+  "kind": "propeller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "HEP-L 26*8.8",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2026/hep-l-series-carbon-fiber-prop_0430/1411.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.053,
+    "frame": "rotor_axis",
+    "bounding_box_m": [
+      0.6604,
+      0.6604,
+      0.01651
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hub",
+      "type": "mechanical.propeller_hub",
+      "parameters": {
+        "diameter_m": 0.6604
+      }
+    }
+  ],
+  "performance": {
+    "diameter_m": 0.6604,
+    "max_thrust_n": 156.9064,
+    "pitch_m": 0.22352
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": true,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated. published 26 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 9920aee4b1c28c40211a3aeed660ad537fec19ed484d29d47f60bbc5a7bb918d; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 26 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "9920aee4b1c28c40211a3aeed660ad537fec19ed484d29d47f60bbc5a7bb918d"
+  }
+}

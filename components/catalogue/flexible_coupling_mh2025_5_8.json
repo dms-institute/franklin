@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "id": "flexible_coupling_stepperonline_mh2025_5_8",
+  "kind": "flexible_coupling",
+  "manufacturer": "StepperOnline",
+  "part_number": "MH2025-5-8",
+  "source_urls": [
+    "https://www.omc-stepperonline.com/5mm-8mm-flexible-jaw-coupling-20x25mm-cnc-stepper-motor-shaft-coupler-mh2025-5-8"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.017,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.02,
+      0.02,
+      0.025
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "bore_a",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.005
+      }
+    },
+    {
+      "id": "bore_b",
+      "type": "mechanical.shaft_bore",
+      "parameters": {
+        "bore_diameter_m": 0.008
+      }
+    }
+  ],
+  "performance": {
+    "rated_torque_nm": 2.8,
+    "max_speed_rpm": 17000
+  },
+  "models": {
+    "cad": "simplified",
+    "rigid_body": "estimated"
+  },
+  "uncertainty": {
+    "mass_percent": 5
+  },
+  "provenance": {
+    "record_source": "manufacturer product page",
+    "geometry_source": "manufacturer MH2025-5-8 drawing (20x25 mm, 5\u20138 mm bores)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-26"
+  }
+}
