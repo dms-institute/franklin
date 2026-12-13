@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dest=${XDG_DATA_HOME:-$HOME/.local/share}/franklin-bundles
+mkdir -p "$dest"
+file="$dest/$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD).bundle"
+git bundle create "$file.partial" --all
+git bundle verify "$file.partial"
+mv "$file.partial" "$file"
+echo "$file"
