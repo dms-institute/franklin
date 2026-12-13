@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.mcp_orientation import orient_client
+
 pytest.importorskip("mujoco")
 pytest.importorskip("mcp")
 
@@ -39,6 +41,7 @@ async def test_design_tool_surface_covers_pide_gaps(tmp_path: Path) -> None:
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         listed = await client.list_tools()
     names = {tool.name for tool in listed.tools}
     assert {
@@ -68,6 +71,7 @@ async def test_open_sample_then_analyse_live_session(tmp_path: Path) -> None:
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await _call(
             client, "open_design_session", {"sample": "desk"}
         )
@@ -104,6 +108,7 @@ async def test_undo_restores_scene_digest(tmp_path: Path) -> None:
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await _call(client, "open_design_session")
         session_id = opened["session_id"]
         before = opened["scene_sha256"]
@@ -149,6 +154,7 @@ async def test_design_transcript_round_trip(tmp_path: Path) -> None:
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await _call(client, "open_design_session")
         session_id = opened["session_id"]
         await _call(
@@ -206,6 +212,7 @@ async def test_open_project_into_live_design_session(tmp_path: Path) -> None:
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await _call(client, "open_design_session")
         session_id = opened["session_id"]
         await _call(

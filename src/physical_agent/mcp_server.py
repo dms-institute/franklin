@@ -38,6 +38,7 @@ from physical_agent.task.fixtures import FIXTURES, get_fixture
 
 SERVER_NAME = "franklin-blockmove"
 SERVER_INSTRUCTIONS = """\
+Use the design_machine prompt for a guided design workflow.
 Franklin is a Physical IDE (PIDE) exposed over MCP: a MuJoCo task loop and a
 stateful design session share the same server.
 

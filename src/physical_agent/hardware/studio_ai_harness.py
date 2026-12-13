@@ -1178,6 +1178,7 @@ def build_ai_context_pack(
     from .design_tree import COMPOUND_TOOLS, builders_by_kind
 
     pack["builders_by_kind"] = builders_by_kind(pack)
+    pack["few_shot_example"] = few_shot_batch_example(pack)
     pack["design_tree"] = {
         "tool": "propose_design_tree",
         "layers": ["kinds", "selections", "placements"],

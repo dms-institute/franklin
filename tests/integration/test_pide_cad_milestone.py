@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.mcp_orientation import orient_client
+
 pytest.importorskip("cadquery")
 pytest.importorskip("mujoco")
 
@@ -163,6 +165,7 @@ async def test_mcp_client_inspects_and_modifies_imported_geometry(
     async with create_connected_server_and_client_session(
         server._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await call(client, "open_design_session")
         assert opened["ok"] is True
         session_id = opened["session_id"]

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.mcp_orientation import orient_client
+
 pytest.importorskip("mcp")
 pytest.importorskip("cadquery")
 
@@ -34,6 +36,7 @@ async def test_mcp_export_design_stl_parts_and_roundtrip(tmp_path: Path) -> None
     async with create_connected_server_and_client_session(
         _server(tmp_path)._mcp_server
     ) as client:
+        await orient_client(client)
         opened = await _call(client, "open_design_session")
         session_id = opened["session_id"]
         for index, position in enumerate(

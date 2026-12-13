@@ -11,6 +11,8 @@ import json
 
 import pytest
 
+from tests.mcp_orientation import orient_client
+
 pytest.importorskip("mujoco")
 pytest.importorskip("mcp")
 
@@ -129,6 +131,7 @@ def _agent_actuation() -> dict:
 @pytest.mark.anyio
 async def test_tool_surface_is_discoverable_with_schemas() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         listed = await client.list_tools()
 
     names = {tool.name for tool in listed.tools}
@@ -212,6 +215,7 @@ async def test_simulation_episode_tools_run_and_replay_a_typed_task() -> None:
     async with create_connected_server_and_client_session(
         build_server()._mcp_server
     ) as client:
+        await orient_client(client)
         run = await _call(
             client,
             "run_simulation_episode",
@@ -252,6 +256,7 @@ async def test_creative_connection_loop_over_transport(tmp_path) -> None:
     async with create_connected_server_and_client_session(
         build_server(workspace=str(tmp_path))._mcp_server
     ) as client:
+        await orient_client(client)
         schema = await _call(client, "get_creative_connection_schema")
         assert "hypothesis" in schema
         corpus = await _call(client, "creative_corpus_summary")
@@ -354,6 +359,7 @@ async def test_complete_system_specification_over_transport(tmp_path) -> None:
     async with create_connected_server_and_client_session(
         build_server(workspace=str(tmp_path))._mcp_server
     ) as client:
+        await orient_client(client)
         schema = await _call(client, "get_system_specification_schema")
         assert "specification" in schema
         synthesis = await _call(
@@ -396,6 +402,7 @@ async def test_complete_system_specification_over_transport(tmp_path) -> None:
 async def test_physical_validation_adapters_over_transport(tmp_path) -> None:
     server = build_server(workspace=str(tmp_path))
     async with create_connected_server_and_client_session(server._mcp_server) as client:
+        await orient_client(client)
         schema = await _call(client, "get_physical_validation_schema")
         assert "contact_dynamics" in schema
         opened = await _call(client, "open_design_session")
@@ -443,6 +450,7 @@ async def test_physical_validation_adapters_over_transport(tmp_path) -> None:
 @pytest.mark.anyio
 async def test_full_task_over_the_transport() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         started = await _call(client, "start_session", {"fixture": "nominal"})
         assert started["ok"] is True
         session_id = started["session_id"]
@@ -494,6 +502,7 @@ async def test_full_task_over_the_transport() -> None:
 @pytest.mark.anyio
 async def test_blocked_grasp_returns_actionable_evidence_over_the_wire() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         started = await _call(client, "start_session", {"fixture": "blocked-grasp"})
         session_id = started["session_id"]
         position = started["state"]["bodies"]["block"]["position_m"]
@@ -520,6 +529,7 @@ async def test_blocked_grasp_returns_actionable_evidence_over_the_wire() -> None
 @pytest.mark.anyio
 async def test_unknown_session_and_fixture_are_structured_errors() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         missing = await _call(client, "observe", {"session_id": "nope"})
         assert missing["ok"] is False
         assert "unknown session" in missing["error"]
@@ -536,6 +546,7 @@ async def test_saved_transcript_replays_without_the_agent(tmp_path) -> None:
 
     target = tmp_path / "episode.json"
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         started = await _call(client, "start_session", {"fixture": "nominal"})
         session_id = started["session_id"]
         position = started["state"]["bodies"]["block"]["position_m"]
@@ -576,6 +587,7 @@ async def test_saved_transcript_replays_without_the_agent(tmp_path) -> None:
 @pytest.mark.anyio
 async def test_resources_and_prompt_are_exposed() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         resources = await client.list_resources()
         templates = await client.list_resource_templates()
         prompts = await client.list_prompts()
@@ -609,6 +621,7 @@ async def test_prompt_does_not_leak_the_recovery_strategy() -> None:
     """Naming the fix would invalidate the episode as evidence."""
 
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         rendered = await client.get_prompt("block_move_task", {"fixture": "blocked-grasp"})
     text = " ".join(message.content.text for message in rendered.messages).lower()
 
@@ -627,6 +640,7 @@ async def test_prompt_does_not_leak_the_recovery_strategy() -> None:
 async def test_episode_tools_round_trip(tmp_path) -> None:
     target = tmp_path / "episodes" / "run.json"
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         started = await _call(client, "start_session", {"fixture": "nominal"})
         session_id = started["session_id"]
         position = started["state"]["bodies"]["block"]["position_m"]
@@ -654,6 +668,7 @@ async def test_episode_tools_round_trip(tmp_path) -> None:
 @pytest.mark.anyio
 async def test_replaying_a_missing_episode_is_a_structured_error() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         result = await _call(client, "replay_episode", {"path": "/no/such.json"})
     assert result["ok"] is False
     assert result["error"]
@@ -662,6 +677,7 @@ async def test_replaying_a_missing_episode_is_a_structured_error() -> None:
 @pytest.mark.anyio
 async def test_aerial_vertical_slice_round_trips_over_transport() -> None:
     async with create_connected_server_and_client_session(build_server()._mcp_server) as client:
+        await orient_client(client)
         payload = await _call(
             client,
             "design_aerial_vehicle",
@@ -701,6 +717,7 @@ async def test_aerial_vertical_slice_round_trips_over_transport() -> None:
 async def test_agent_defined_structure_compiles_atomically_over_mcp(tmp_path) -> None:
     server = build_server(workspace=str(tmp_path))
     async with create_connected_server_and_client_session(server._mcp_server) as client:
+        await orient_client(client)
         schema = await _call(client, "get_articulated_structure_schema")
         assert schema["morphology"] == "agent_supplied"
         assert schema["units"] == {"length": "m", "angle": "rad", "mass": "kg"}
@@ -780,6 +797,7 @@ async def test_fel_compiles_codesign_into_the_same_live_design_session(tmp_path)
 
     server = build_server(workspace=str(tmp_path))
     async with create_connected_server_and_client_session(server._mcp_server) as client:
+        await orient_client(client)
         opened = await _call(client, "open_design_session")
         fel = await _call(client, "fel_open_design", {"name": "mcp_fel_chain"})
         program = {
