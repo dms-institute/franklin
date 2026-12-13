@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physical-agent.local/schemas/operation-sequence.schema.json",
+  "title": "Assembly operation sequence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sequence_id",
+    "scenario_id",
+    "revision",
+    "expected_outcome",
+    "operations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "sequence_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "revision": {"type": "integer", "minimum": 0},
+    "expected_outcome": {"enum": ["pass", "fail"]},
+    "operations": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "actor",
+          "objects",
+          "tools",
+          "prerequisites",
+          "stages",
+          "effects",
+          "success_checks",
+          "failure_modes",
+          "recovery_options"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "actor": {"type": "string"},
+          "objects": {"type": "array", "items": {"type": "string"}},
+          "tools": {"type": "array", "items": {"type": "string"}},
+          "prerequisites": {"type": "array"},
+          "stages": {"type": "array", "items": {"type": "string"}},
+          "effects": {"type": "array"},
+          "success_checks": {"type": "array"},
+          "failure_modes": {"type": "array", "items": {"type": "string"}},
+          "recovery_options": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "known_failure": {"type": "object"},
+    "repair": {"type": "object"}
+  }
+}

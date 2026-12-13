@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physical-agent.local/schemas/tool.schema.json",
+  "title": "Assembly tool record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "manufacturer",
+    "part_number",
+    "status",
+    "geometry",
+    "interfaces",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]+$"},
+    "kind": {"type": "string"},
+    "manufacturer": {"type": "string"},
+    "part_number": {"type": "string"},
+    "status": {"const": "real_component"},
+    "source_urls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "format": "uri"}
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["bounding_box_m", "mass_kg"],
+      "properties": {
+        "bounding_box_m": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number", "exclusiveMinimum": 0},
+            {"type": "number", "exclusiveMinimum": 0},
+            {"type": "number", "exclusiveMinimum": 0}
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "mass_kg": {"type": "number", "minimum": 0}
+      }
+    },
+    "interfaces": {"type": "array"},
+    "provenance": {"type": "object"}
+  }
+}

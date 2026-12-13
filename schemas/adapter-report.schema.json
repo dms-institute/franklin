@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physical-agent.local/schemas/adapter-report.schema.json",
+  "title": "Deterministic adapter report",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["adapter", "check", "passed", "seed"],
+  "properties": {
+    "adapter": {"type": "string"},
+    "check": {"type": "string"},
+    "passed": {"type": "boolean"},
+    "seed": {"type": "integer"},
+    "findings": {"type": "array"}
+  }
+}

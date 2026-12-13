@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physical-agent.local/schemas/viewer-scene.schema.json",
+  "title": "Deterministic analytic AABB viewer scene",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scene_id",
+    "seed",
+    "frame",
+    "representation",
+    "camera",
+    "workspace_surface",
+    "drive_train",
+    "scene_objects"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "scene_id": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer", "minimum": 0},
+    "frame": {"type": "string", "minLength": 1},
+    "representation": {"const": "analytic_aabb"},
+    "description": {"type": "string"},
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eye_m", "target_m", "up"],
+      "properties": {
+        "eye_m": {"$ref": "#/$defs/vector3"},
+        "target_m": {"$ref": "#/$defs/vector3"},
+        "up": {"$ref": "#/$defs/vector3"}
+      }
+    },
+    "workspace_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "z_m", "center_m", "size_m", "color_hex"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "minLength": 1},
+        "label": {"type": "string"},
+        "z_m": {"type": "number"},
+        "center_m": {"$ref": "#/$defs/vector3"},
+        "size_m": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number", "exclusiveMinimum": 0},
+            {"type": "number", "exclusiveMinimum": 0}
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "thickness_m": {"type": "number", "exclusiveMinimum": 0},
+        "color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+      }
+    },
+    "drive_train": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "motor_id",
+        "drive_pulley_id",
+        "idler_id",
+        "belt_id",
+        "clamp_id",
+        "carriage_id",
+        "shaft_axis",
+        "idler_axis",
+        "drive_pitch_radius_m",
+        "idler_radius_m",
+        "belt_cut_length_m",
+        "belt_spans_m"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "motor_id": {"type": "string", "minLength": 1},
+        "drive_pulley_id": {"type": "string", "minLength": 1},
+        "idler_id": {"type": "string", "minLength": 1},
+        "belt_id": {"type": "string", "minLength": 1},
+        "clamp_id": {"type": "string", "minLength": 1},
+        "carriage_id": {"type": "string", "minLength": 1},
+        "shaft_axis": {"$ref": "#/$defs/vector3"},
+        "idler_axis": {"$ref": "#/$defs/vector3"},
+        "drive_pitch_radius_m": {"type": "number", "exclusiveMinimum": 0},
+        "idler_radius_m": {"type": "number", "exclusiveMinimum": 0},
+        "belt_cut_length_m": {"type": "number", "exclusiveMinimum": 0},
+        "belt_span_offset_m": {"type": "number"},
+        "belt_spans_m": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "start_m", "end_m"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "start_m": {"$ref": "#/$defs/vector3"},
+              "end_m": {"$ref": "#/$defs/vector3"}
+            }
+          }
+        }
+      }
+    },
+    "scene_objects": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "label", "color_hex", "geometry", "pose", "support"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "minLength": 1},
+          "label": {"type": "string", "minLength": 1},
+          "color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+          "geometry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["primitive", "bounding_box_m"],
+            "properties": {
+              "primitive": {"const": "box"},
+              "bounding_box_m": {"$ref": "#/$defs/positiveVector3"}
+            }
+          },
+          "pose": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["position_m"],
+            "properties": {"position_m": {"$ref": "#/$defs/vector3"}}
+          },
+          "support": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": {"type": "string", "enum": ["workspace_surface", "object", "attached"]},
+              "object_id": {"type": "string", "minLength": 1},
+              "clearance_m": {"type": "number", "minimum": 0}
+            }
+          },
+          "display": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/displayPrimitive"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "positiveVector3": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number", "exclusiveMinimum": 0},
+        {"type": "number", "exclusiveMinimum": 0},
+        {"type": "number", "exclusiveMinimum": 0}
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "displayPrimitive": {
+      "type": "object",
+      "required": ["primitive", "center_m", "color_hex"],
+      "properties": {
+        "primitive": {"type": "string", "enum": ["box", "cylinder"]},
+        "center_m": {"$ref": "#/$defs/vector3"},
+        "color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "size_m": {"$ref": "#/$defs/positiveVector3"},
+        "axis": {"$ref": "#/$defs/vector3"},
+        "radius_m": {"type": "number", "exclusiveMinimum": 0},
+        "length_m": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

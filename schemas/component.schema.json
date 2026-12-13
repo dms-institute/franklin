@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://physical-agent.local/schemas/component.schema.json",
+  "title": "Grounded component record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "manufacturer",
+    "part_number",
+    "status",
+    "geometry",
+    "interfaces",
+    "models",
+    "uncertainty",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]+$"},
+    "kind": {"type": "string", "minLength": 1},
+    "manufacturer": {"type": "string", "minLength": 1},
+    "part_number": {"type": "string", "minLength": 1},
+    "source_urls": {
+      "type": "array",
+      "items": {"type": "string", "format": "uri"}
+    },
+    "status": {
+      "enum": ["real_component", "manufacturable_custom", "invalid_fixture"]
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["mass_kg", "frame", "bounding_box_m"],
+      "properties": {
+        "cad_file": {"type": ["string", "null"]},
+        "mass_kg": {"type": "number", "minimum": 0},
+        "frame": {"type": "string"},
+        "bounding_box_m": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number", "exclusiveMinimum": 0},
+            {"type": "number", "exclusiveMinimum": 0},
+            {"type": "number", "exclusiveMinimum": 0}
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "parameters"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"type": "string"},
+          "parameters": {"type": "object"}
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "required": ["cad", "rigid_body"],
+      "properties": {
+        "cad": {"enum": ["verified", "simplified", "estimated", "missing"]},
+        "rigid_body": {"enum": ["verified", "simplified", "estimated", "missing"]}
+      }
+    },
+    "uncertainty": {"type": "object"},
+    "provenance": {
+      "type": "object",
+      "required": ["record_source", "geometry_source", "physical_validation"],
+      "properties": {
+        "record_source": {"type": "string"},
+        "geometry_source": {"type": "string"},
+        "physical_validation": {"type": "boolean"},
+        "retrieved_on": {"type": "string", "format": "date"}
+      }
+    }
+  }
+}
