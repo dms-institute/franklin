@@ -7453,7 +7453,7 @@ async function refreshSciencePanel(force) {
   if (!rows.length) {
     host.innerHTML = fel + '<p class="empty">No optional modules registered.</p>';
     const onlyFel = host.querySelector("#btnOpenFel");
-    if (onlyFel) onlyFel.addEventListener("click", () => window.open("https://dmsinstitute.org/fel/", "_blank"));
+    if (onlyFel) onlyFel.addEventListener("click", () => window.open("/fel", "_blank"));
     return;
   }
   host.innerHTML = fel + rows.map((m) => {
@@ -7470,7 +7470,7 @@ async function refreshSciencePanel(force) {
       + esc(m.blurb) + "</p>" + body + "</div></details>";
   }).join("");
   const felBtn = host.querySelector("#btnOpenFel");
-  if (felBtn) felBtn.addEventListener("click", () => window.open("https://dmsinstitute.org/fel/", "_blank"));
+  if (felBtn) felBtn.addEventListener("click", () => window.open("/fel", "_blank"));
   host.querySelectorAll("[data-science-open]").forEach((btn) => {
     btn.addEventListener("click", () =>
       window.open("/modules/" + btn.dataset.scienceOpen, "_blank"));
@@ -8670,7 +8670,7 @@ document.querySelectorAll("#viewcube [data-view]").forEach((el) => {
 // Every item delegates to the real control, so there is one implementation of
 // each command and the menu cannot drift from the button it mirrors.
 const MENU_ACTIONS = {
-  "build-quote": () => window.open("https://physide.org/build-quote", "_blank", "noopener,noreferrer"),
+  "build-quote": () => window.open("/build-quote", "_blank", "noopener,noreferrer"),
   "tab-new": () => newTab(),
   "open": () => showPicker("document"),
   "delete": () => { if (selected) guard(async () => {
