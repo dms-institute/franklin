@@ -48,3 +48,19 @@ through the same normalized Offer model, with per-merchant refresh policies.
 Do not bypass access controls or robots rules. Use the shopping-agent handoff
 for retailers without an authorized integration. Any final checkout requires
 explicit user approval of the actual cart, shipping and total.
+
+## Public shopping interface
+
+The Studio shopping page reads no private price database by default. An operator
+can review an explicit array of public-safe merchant observations, then project
+it to a country-level public catalog:
+
+    python -m physical_agent.hardware.public_price_catalog approved.json public-prices.json
+
+Set FRANKLIN_PUBLIC_PRICE_CATALOG to that snapshot path in the Studio service
+environment to enable read-only search on /shopping. Do not point the service at
+a private price history or publish a private address, personalized pricing, signed
+URL, credential, or unreviewed merchant data. Snapshot generation rejects URLs
+with queries/fragments and non-country destinations, strips internal BOM IDs and
+private notes, and retains observation times. No live merchant calls or purchases
+are performed by the page. Keep real snapshots outside the source repository.
