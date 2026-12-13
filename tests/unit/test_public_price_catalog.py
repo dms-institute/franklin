@@ -62,3 +62,15 @@ def test_standalone_catalog_only_renders_projected_offers(tmp_path):
     path.write_text(json.dumps(make_snapshot([])))
     with pytest.raises(ValueError):
         render(path)
+
+
+def test_static_catalog_rechecks_age_without_republishing(tmp_path):
+    import runpy
+    from pathlib import Path
+
+    render = runpy.run_path(str(Path(__file__).parents[2] / "scripts/public-shopping.py"))["render"]
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps(make_snapshot([sample()])))
+    page = render(path)
+    assert "setInterval(markStale,60000)" in page
+    assert " (stale)" in page

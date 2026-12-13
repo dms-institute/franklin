@@ -26,6 +26,19 @@ Refresh the page for the latest published snapshot.</p><section>""" + panel + r"
 const form=document.querySelector('form'), input=form.elements.q;
 const rows=[...document.querySelectorAll('tbody tr')];
 const summary=document.querySelector('table').previousElementSibling;
+function markStale(){
+  const now=Date.now();
+  for(const row of rows){
+    const cell=row.cells[4];
+    const stamp=cell.textContent.slice(0,16);
+    const age=now-Date.parse(stamp.replace(' ','T')+'Z');
+    const stale=!Number.isFinite(age)||age<0||age>86400000;
+    cell.textContent=stamp+(stale?' (stale)':'');
+    cell.style.color=stale?'#ffca80':'';
+  }
+}
+markStale();
+setInterval(markStale,60000);
 function search(){
   const terms=input.value.toLowerCase().trim().split(/\s+/);
   let count=0;
