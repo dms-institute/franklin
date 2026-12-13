@@ -2843,3 +2843,12 @@ metadata including modelled cross-section and mass. Four design transcript
 baselines were regenerated after the guarded replay confirmed identical
 scene hashes and tool outcomes. This does not qualify a profile for load
 calculations. Historical design hashes remain in Git.
+
+## Browser-side Auto and Print
+
+Keep media, geometry and layout in the browser. Limit model responses to typed
+dimensions and fixed templates. Generate closed triangulated shells and standard
+3MF core packages without executable CAD input. Use one package per plate to
+avoid slicer-specific project metadata. The local zip.js is the zipSync export
+of fflate 0.8.3, bundled from esm/browser.js with esbuild 0.28.2 (ESM, minified).
+Its MIT license travels with the static assets.

@@ -52,6 +52,7 @@ where = ["src"]
 physical_agent = [
   "hardware/static/fonts/*",
   "hardware/static/site/*",
+  "hardware/static/parts/*",
   "hardware/static/drones/*",
   "hardware/static/thumbs/builders/*",
   "hardware/static/thumbs/library/*",

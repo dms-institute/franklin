@@ -2487,3 +2487,11 @@ The deployed public snapshot still requires review before replacement.
 Wren 4 v0.5.0 is a mechanical fit study. Use designs/wren-4-v0.5/build.py to regenerate
 the seven printed bodies, STEP, STL and Franklin device package. Only the nominal
 geometry and package have been checked. The hardware is unqualified.
+
+## Auto and Print
+
+The browser tools support six Honda UK references, US vPIC identification,
+custom dimensions, schematic vehicle geometry, six part templates, manual
+planar media calibration, optional Ollama proposals, and rectangular plate
+layout. They do not reconstruct surfaces from video, provide OEM panel CAD,
+verify physical fit, slice parts, or communicate with printers.

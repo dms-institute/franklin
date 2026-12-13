@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Franklin Parts</title>
+    <link rel="stylesheet" href="/static/parts/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/">Franklin</a><a href="/auto">Auto</a><a href="/print">Print</a
+      ><a href="/studio">Studio ↗</a>
+    </header>
+    <main>
+      <div class="bar">
+        <h1 id="title"></h1>
+        <button id="save">Save project</button
+        ><label class="button"
+          >Open project<input hidden type="file" id="open" accept=".json"
+        /></label>
+      </div>
+      <p id="message" role="status"></p>
+      <section id="vehicle" hidden>
+        <div>
+          <h2>Vehicle reference</h2>
+          <select aria-label="Reference" id="catalog"></select>
+          <p id="citation">
+            <a id="manufacturer" target="_blank" rel="noopener"
+              >Honda UK specifications ↗</a
+            >
+            · width excludes mirrors. Jazz height at MRO.
+          </p>
+          <div class="bar">
+            <input
+              id="vin"
+              aria-label="VIN"
+              placeholder="17-character VIN"
+              maxlength="17"
+            /><button id="decode">Identify via NHTSA</button>
+          </div>
+          <p>
+            Only Identify sends the VIN to US vPIC. Check the trim before
+            entering dimensions.
+          </p>
+          <label>Year, make, model and trim<input id="identity" /></label
+          ><label>Dimension source<input id="source" /></label>
+          <div class="grid" id="carDims"></div>
+        </div>
+        <div>
+          <svg
+            id="car"
+            viewBox="0 0 640 340"
+            aria-label="Dimensioned vehicle envelope"
+          ></svg>
+          <p>
+            Scaled side and plan envelopes. Axles centered by assumption. Body
+            contours and wheel sizes are illustrative. Measure the actual
+            mounting area independently.
+          </p>
+          <button id="diagram">Save SVG</button>
+          <button id="envelope">Concept model · 3MF</button>
+        </div>
+      </section>
+      <section>
+        <div>
+          <h2 id="editor">Part dimensions</h2>
+          <label>Geometry<select id="kind"></select></label>
+          <div class="grid" id="dims"></div>
+          <p id="hint"></p>
+          <details id="fitPanel">
+            <summary>Fit a trim part or organizer</summary>
+            <label
+              >Use<select id="purpose">
+                <option value="Tray">Console tray insert</option>
+                <option value="Disc">Cup holder liner</option>
+                <option value="Plate">Cosmetic trim insert</option>
+                <option value="Cover">Slip-on trim cover</option>
+              </select></label
+            >
+            <p>
+              Measure the opening for inserts or the outside of the trim for a
+              cover. Enter the desired insert height or covered depth. Uses the
+              wall thickness above.
+            </p>
+            <div class="grid" id="fitDims"></div>
+            <button id="fit">Size to measurements</button>
+          </details>
+          <details>
+            <summary>Design with a local AI model</summary>
+            <label
+              >Describe your part<textarea
+                id="prompt"
+                placeholder="A 90 × 60 × 20 mm organizer with 2 mm walls"
+              ></textarea>
+            </label>
+            <label>Ollama model<input id="model" value="llama3.2" /></label
+            ><label
+              ><input type="checkbox" id="vision" /> Include displayed reference
+              frame (vision model)</label
+            >
+            <button id="suggest">Propose dimensions</button>
+            <p>
+              Uses localhost:11434 only. Allow this origin in Ollama. Review all
+              estimated dimensions.
+            </p>
+          </details>
+          <details>
+            <summary>Measure a photo or video</summary>
+            <input type="file" id="media" accept="image/*,video/*" /><video
+              hidden
+              id="video"
+              controls
+              playsinline
+            ></video
+            ><button hidden id="frame">Use paused frame</button>
+            <label
+              >Ruler span (mm)<input type="number" id="scale" value="100"
+            /></label>
+            <p>
+              Tap both ends of the ruler, then two points on the same plane.
+              Keep the camera square to the surface.
+            </p>
+            <canvas hidden id="photo"></canvas>
+            <p id="measure"></p>
+            <select id="target" aria-label="Measured dimension"></select
+            ><button id="apply">Apply length</button
+            ><button id="reset">Reset ruler</button>
+          </details>
+        </div>
+        <div>
+          <canvas
+            id="preview"
+            width="1080"
+            height="660"
+            aria-label="Rotatable CAD model"
+          ></canvas>
+          <div class="bar">
+            <small>Drag to orbit · mm</small><button id="stl">STL</button
+            ><button id="mf">3MF</button
+            ><button class="primary" id="send"></button>
+          </div>
+          <p>
+            For cosmetic accessories and non-load-bearing replacements only. No
+            verified fit, physical testing or printer control. Check clearances
+            and slice before printing.
+          </p>
+        </div>
+      </section>
+      <section id="layout" hidden>
+        <div>
+          <h2>Build plates</h2>
+          <label>Printer<select id="printer"></select></label>
+          <div class="grid" id="bed"></div>
+          <p>
+            Nominal rectangular volume. Check purge zones and clips in your
+            slicer.
+          </p>
+          <div id="queue"></div>
+          <button id="clear">Clear plates</button>
+        </div>
+        <div>
+          <div id="plates"></div>
+          <button id="all">Download plates · 3MF ZIP</button>
+        </div>
+      </section>
+      <footer id="digest"></footer>
+    </main>
+    <script type="module" src="/static/parts/app.js"></script>
+  </body>
+</html>

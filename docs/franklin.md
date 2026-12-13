@@ -1115,3 +1115,37 @@ For a longer map and how to extend Franklin without lying about fidelity, see
 `docs/development.md`.
 
 Design Studio supports [local AI servers](local-ai.md) for model commentary and tool-assisted proposals.
+
+## Franklin Auto and Print
+
+Open /auto for a vehicle reference. Choose a Honda UK specification or identify a
+vehicle with a VIN. Only the Identify action sends a VIN to NHTSA vPIC. It does
+not provide body measurements. For a custom vehicle, enter the year, model, trim,
+source and dimensions. Overall dimensions and wheelbase constrain the schematic
+and concept model. Their profiles, wheel sizes and axle offsets are estimates.
+Never use that envelope as a mounting surface.
+
+For a console tray, liner, trim insert or cover, measure the opening or trim.
+Fit applies the selected clearance on each side. Check the resulting dimensions
+and use Open in Print in the same tab. Cosmetic accessories only.
+
+In /print choose a shape, adjust dimensions in millimeters and drag to rotate.
+A cover is a tray printed open side up. Ring and Disc use elliptical axes.
+To sample a planar dimension, load a photo or pause a video and capture a frame.
+Select two ruler endpoints followed by the two endpoints of the feature in
+the same plane. Apply the estimate to the desired field. Perspective, distortion
+and reference uncertainty are uncorrected. Reset the ruler if the view changes.
+
+Optional AI proposals require a locally running Ollama model accessible to the
+browser at localhost port 11434. Set OLLAMA_ORIGINS to the exact trusted page
+origin, restart Ollama, and enter the installed model name. Only Propose sends
+the prompt and part parameters, plus the displayed frame if explicitly selected.
+Use a vision model for frames. The result must pass the same geometric checks as
+manual input. Review sizes before export. Save project retains editable geometry,
+vehicle reference and plate queue, excluding VIN, prompts and media.
+
+Add each part to the plates. A greedy placement algorithm allows quarter turns.
+Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
+ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
+slicer settings independently. This editor neither verifies physical fit nor
+sends jobs to printers.
