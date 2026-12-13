@@ -303,7 +303,7 @@ def test_physide_setup_serves_agent_readme_and_manual_guide(studio: _Studio) -> 
 
 
 def test_editor_page_and_metadata_are_served(studio: _Studio) -> None:
-    with urllib.request.urlopen(studio.base + "/", timeout=30) as response:
+    with urllib.request.urlopen(studio.base + "/studio", timeout=30) as response:
         page = response.read().decode()
     assert "Franklin Design Studio" in page
     assert "Physical IDE" in page
@@ -379,7 +379,7 @@ def test_ai_mode_chat_preview_apply_undo(studio: _Studio) -> None:
     assert progress["status"] in {"idle", "done", "error", "running"}
     assert progress["physical_validation"] is False
 
-    with urllib.request.urlopen(studio.base + "/", timeout=30) as response:
+    with urllib.request.urlopen(studio.base + "/studio", timeout=30) as response:
         page = response.read().decode()
     assert 'id="aiChatRail"' in page
     assert "FRANKLIN_LLM_URL" in page or "LLM unavailable" in page or "aiLlmStatus" in page
