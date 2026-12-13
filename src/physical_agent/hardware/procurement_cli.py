@@ -11,6 +11,31 @@ from .merchant_offers import fetch_page
 from .price_index import PriceIndex, load_offers, optimize_basket
 
 
+def refresh(index, sources, fetcher=fetch_page):
+    """Refresh operator-approved product pages, retaining prior history on failure."""
+    if not isinstance(sources, list) or not 1 <= len(sources) <= 50:
+        raise ValueError("expected 1–50 authorized page entries")
+    for source in sources:
+        if set(source) != {"merchant", "allowed_host", "destination", "url", "sku", "permission"}:
+            raise ValueError("invalid refresh source")
+        if source["permission"] is not True or not source["sku"]:
+            raise ValueError("each source needs permission and an exact SKU")
+    failures = []
+    recorded = 0
+    for source in sources:
+        try:
+            rows = fetcher(source["url"], allowed_host=source["allowed_host"],
+                           merchant=source["merchant"], destination=source["destination"])
+            matches = [row for row in rows if row.sku == source["sku"]]
+            if len(matches) != 1:
+                raise ValueError("missing or ambiguous product variant")
+            index.record(matches)
+            recorded += 1
+        except (OSError, ValueError, TimeoutError) as exc:
+            failures.append({"sku": source["sku"], "error": type(exc).__name__})
+    return {"submitted": recorded, "failures": failures, "purchase_authorized": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path("franklin-prices.sqlite3"))
@@ -37,16 +62,22 @@ def main():
     fetch.add_argument("--merchant", required=True)
     fetch.add_argument("--destination", required=True)
     fetch.add_argument("--merchant-permission", action="store_true", required=True)
+    update = sub.add_parser("refresh", help="Refresh a local list of explicitly authorized product pages")
+    update.add_argument("sources", type=Path)
     opt = sub.add_parser("optimize")
     opt.add_argument("request", type=Path)
     opt.add_argument("shipping", type=Path, help="Confirmed flat shipping per merchant in minor units")
+    opt.add_argument("--terms", type=Path, help="Confirmed delivery terms by merchant")
+    opt.add_argument("--max-delivery-days", type=int)
     opt.add_argument("--currency", required=True)
     opt.add_argument("--destination", required=True)
     opt.add_argument("--max-age-hours", type=int, default=24)
     args = parser.parse_args()
     db = PriceIndex(args.db)
     try:
-        if args.command == "import":
+        if args.command == "refresh":
+            result = refresh(db, json.loads(args.sources.read_text()))
+        elif args.command == "import":
             rows = load_offers(args.file)
             db.record(rows)
             result = {"observations_submitted": len(rows)}
@@ -58,8 +89,7 @@ def main():
             result = {"observations_submitted": len(rows), "status": "candidates_only"}
         elif args.command == "discover":
             request = json.loads(args.request.read_text())
-            if "procurement" in request:
-                request = request["procurement"]
+            request = request.get("procurement", request)
             if "request" in request:
                 request = request["request"]
             result = discover_candidates(request, db.observations(), limit=args.limit)
@@ -73,12 +103,17 @@ def main():
             result = [row.model_dump(mode="json") for row in rows]
         else:
             request = json.loads(args.request.read_text())
+            request = request.get("procurement", request)
             if "request" in request:
                 request = request["request"]
             result = optimize_basket(request, db.observations(), json.loads(args.shipping.read_text()),
                                      currency=args.currency, destination=args.destination,
-                                     max_age_hours=args.max_age_hours)
+                                     max_age_hours=args.max_age_hours,
+                                     delivery_terms=json.loads(args.terms.read_text()) if args.terms else None,
+                                     max_delivery_days=args.max_delivery_days)
         print(json.dumps(result, indent=2, ensure_ascii=False))
+        if args.command == "refresh" and result["failures"]:
+            raise SystemExit(1)
     finally:
         db.close()
 

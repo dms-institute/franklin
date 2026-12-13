@@ -80,3 +80,25 @@ The observation timestamp must correspond to the actual feed retrieval.
 Discovery ranks indexed SKU and name matches for each BOM line; it does not
 approve substitutions, guarantee compatibility, invent stock counts or order
 parts. Merchant feed agreements and access restrictions remain applicable.
+
+### Delivery estimates and refresh
+
+Pass `optimize request.json shipping.json --currency USD --destination US --terms terms.json --max-delivery-days 5`.
+The terms file maps each merchant to an operator-confirmed quote for this destination and currency.
+Example for a single merchant:
+
+    {"Example":{"tax_bps":625,"shipping_taxable":false,"delivery_days":4,
+                "discount_minor":500,"discount_threshold_minor":5000,
+                "free_shipping_threshold_minor":6000}}
+
+Discount applies once per merchant before the free shipping test. Tax rounds half up per
+merchant. Quotes must cover the actual basket. Unknown terms exclude a seller when using
+this option. Excludes fabrication, variable freight and tax exemptions. The optimizer
+chooses one SKU per BOM ID. An explicit SKU must match exactly and still requires review.
+
+Run `refresh sources.json` on an authorized schedule. Each entry in the JSON array must
+supply merchant, allowed_host, destination, url, sku and permission (true only when
+merchant permission exists). A missing or ambiguous variant fails that entry and the
+command exits nonzero after processing remaining pages. History is retained. A newer
+unreviewed observation prevents an older reviewed price from winning. Review updated
+variants before regenerating a public snapshot. Never store credentials in this file.

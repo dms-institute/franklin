@@ -60,3 +60,49 @@ def test_structured_product_data_is_candidate_not_reviewed():
     assert rows[0].price_minor == 799
     assert rows[0].stock_packs is None
     assert not rows[0].exact_match_reviewed
+
+
+def test_delivered_cost_terms_deadline_and_sku():
+    import pytest
+    lines = {"order": [{"part_id": "m", "quantity": 2, "sku": "m"}]}
+    offers = [offer("m", "a", 500), offer("m", "b", 495),
+              offer("m", "a", 1).model_copy(update={"sku": "m2"})]
+    terms = {"a": dict(tax_bps=750, shipping_taxable=True, delivery_days=4,
+                       discount_minor=100, discount_threshold_minor=1000,
+                       free_shipping_threshold_minor=900),
+             "b": dict(tax_bps=500, shipping_taxable=False, delivery_days=2)}
+    def run(**kw):
+        return optimize_basket(lines, offers, {"a": 100, "b": 50}, currency="USD",
+                               destination="US", now=NOW, delivery_terms=terms, **kw)
+    result = run()
+    assert (result["known_total_minor"], result["tax_minor"], result["delivery_days"]) == (968, 68, 4)
+    assert run(max_delivery_days=2)["known_total_minor"] == 1090
+    assert run(max_delivery_days=1)["missing_parts"] == ["m"]
+    terms["b"]["tax_bps"] = -1
+    with pytest.raises(ValueError):
+        run()
+
+
+def test_new_feed_observation_invalidates_older_reviewed_stock():
+    old = offer("m", "a", 500, age=2)
+    new = offer("m", "a", 490, stock=0, reviewed=False).model_copy(update={"part_id": None})
+    result = optimize_basket({"order": [{"part_id": "m", "quantity": 1}]}, [old, new],
+                             {"a": 0}, currency="USD", destination="US", now=NOW)
+    assert result["missing_parts"] == ["m"]
+
+
+def test_refresh_requires_permission_and_exact_variant(tmp_path):
+    import pytest
+    from physical_agent.hardware.procurement_cli import refresh
+    index = PriceIndex(tmp_path / "index.db")
+    item = offer("m", "a", 10, reviewed=False)
+    source = dict(merchant="a", destination="US", allowed_host="a.example",
+                  url=item.url, sku="m", permission=True)
+    try:
+        with pytest.raises(ValueError):
+            refresh(index, [source, dict(source, permission=False)], lambda *a, **k: pytest.fail())
+        result = refresh(index, [source, dict(source, sku="m2")], lambda *a, **k: [item])
+        assert result["submitted"] == 1 and result["failures"][0]["sku"] == "m2"
+        assert index.observations() == [item]
+    finally:
+        index.close()

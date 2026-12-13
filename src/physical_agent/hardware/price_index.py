@@ -85,10 +85,44 @@ class PriceIndex:
         tokens = query.casefold().split()
         latest = {}
         for offer in self.observations():
-            key = (offer.merchant, offer.sku, offer.currency, offer.destination, offer.part_id)
+            key = (offer.merchant, offer.sku, offer.currency, offer.destination)
             latest.setdefault(key, offer)
         return [o for o in latest.values()
                 if all(t in f"{o.title} {o.sku}".casefold() for t in tokens)]
+
+
+class DeliveryTerms(BaseModel):
+    """Operator-confirmed terms for the requested currency and destination."""
+    model_config = ConfigDict(extra="forbid", strict=True)
+    tax_bps: int = Field(ge=0, le=10000)
+    shipping_taxable: bool
+    delivery_days: int = Field(ge=0)
+    discount_minor: int = Field(default=0, ge=0)
+    discount_threshold_minor: int = Field(default=0, ge=0)
+    free_shipping_threshold_minor: int | None = Field(default=None, ge=0)
+
+
+def _charges(basket, shipping_minor, terms):
+    totals = {}
+    for offer, packs in basket:
+        totals[offer.merchant] = totals.get(offer.merchant, 0) + packs * offer.price_minor
+    shipping = discount = tax = days = 0
+    for merchant, subtotal in totals.items():
+        freight = shipping_minor[merchant]
+        if terms is not None:
+            rule = terms[merchant]
+            if subtotal >= rule.discount_threshold_minor:
+                reduction = min(subtotal, rule.discount_minor)
+                discount += reduction
+                subtotal -= reduction
+            threshold = rule.free_shipping_threshold_minor
+            if threshold is not None and subtotal >= threshold:
+                freight = 0
+            taxable = subtotal + (freight if rule.shipping_taxable else 0)
+            tax += (taxable * rule.tax_bps + 5000) // 10000
+            days = max(days, rule.delivery_days)
+        shipping += freight
+    return sum(totals.values()), shipping, discount, tax, days
 
 
 def optimize_basket(
@@ -101,6 +135,8 @@ def optimize_basket(
     max_age_hours: int = 24,
     now: datetime | None = None,
     combination_limit: int = 250_000,
+    delivery_terms: dict | None = None,
+    max_delivery_days: int | None = None,
 ) -> dict:
     """Find the minimum known merchandise + flat merchant shipping cost.
 
@@ -113,26 +149,46 @@ def optimize_basket(
         raise ValueError("invalid freshness or search bounds")
     if any(type(v) is not int or v < 0 for v in shipping_minor.values()):
         raise ValueError("shipping values must be nonnegative integer minor units")
+    terms = None if delivery_terms is None else {
+        seller: DeliveryTerms.model_validate(row) for seller, row in delivery_terms.items()
+    }
+    if max_delivery_days is not None and (
+        terms is None or type(max_delivery_days) is not int or max_delivery_days < 0
+    ):
+        raise ValueError("delivery deadline requires confirmed terms and nonnegative days")
     needs = {}
+    required_skus = {}
     blocked = set()
     for item in request.get("order", []):
         part, qty = item["part_id"], item["quantity"]
         if not part or type(qty) is not int or qty <= 0:
             raise ValueError("invalid BOM line")
+        if "sku" in item:
+            sku = item["sku"]
+            if not isinstance(sku, str) or not sku.strip() or required_skus.setdefault(part, sku) != sku:
+                raise ValueError("invalid or conflicting SKU requirement")
         needs[part] = needs.get(part, 0) + qty
         if item.get("supply_warning"):
             blocked.add(part)
-    # Newest observation wins even if it is out of stock.
+    # A feed without BOM mappings must still invalidate stale reviewed stock.
+    newest = {}
+    for o in offers:
+        key = (o.merchant, o.sku, o.currency, o.destination)
+        newest[key] = max(newest.get(key, o.checked_at), o.checked_at)
     latest = {}
     for offer in sorted(offers, key=lambda o: o.checked_at, reverse=True):
         key = (offer.merchant, offer.sku, offer.currency, offer.destination, offer.part_id)
-        latest.setdefault(key, offer)
+        if offer.checked_at == newest[key[:4]]:
+            latest.setdefault(key, offer)
     options = []
     missing = []
     for part, qty in sorted(needs.items()):
         choices = []
         for o in latest.values():
             if (part in blocked or o.part_id != part or not o.exact_match_reviewed
+                    or (part in required_skus and o.sku != required_skus[part])
+                    or (terms is not None and o.merchant not in terms)
+                    or (max_delivery_days is not None and terms[o.merchant].delivery_days > max_delivery_days)
                     or o.currency != currency or o.destination != destination
                     or o.checked_at < now - timedelta(hours=max_age_hours)
                     or o.checked_at > now or o.merchant not in shipping_minor):
@@ -157,14 +213,14 @@ def optimize_basket(
             used[key] = used.get(key, 0) + packs
         if any(used[o.merchant, o.sku] > o.stock_packs for o, _ in basket):
             continue
-        merchandise = sum(o.price_minor * packs for o, packs in basket)
-        shipping = sum(shipping_minor[s] for s in sellers)
-        score = (merchandise + shipping, len(sellers))
+        charges = _charges(basket, shipping_minor, terms)
+        merchandise, shipping, discount, tax, days = charges
+        score = (merchandise + shipping - discount + tax, days, len(sellers))
         if best is None or score < best[0]:
-            best = (score, basket, merchandise, shipping)
+            best = (score, basket, charges)
     if best is None:
         return {"status": "no_feasible_basket", "purchase_authorized": False}
-    _, basket, merchandise, shipping = best
+    score, basket, (merchandise, shipping, discount, tax, days) = best
     unresolved = request.get("unresolved", [])
     return {
         "status": "partial" if missing or unresolved or not needs else "complete_purchased_lines",
@@ -175,9 +231,11 @@ def optimize_basket(
         "missing_parts": missing, "unresolved": unresolved,
         "fabricate": request.get("fabricate", []),
         "merchandise_minor": merchandise, "shipping_minor": shipping,
-        "known_total_minor": merchandise + shipping, "tax_minor": None,
+        "known_total_minor": score[0], "tax_minor": tax if terms is not None else None,
+        "discount_minor": discount, "delivery_days": days if terms and basket else None,
         "purchase_authorized": False,
-        "scope": "Lowest among reviewed fresh offers with known stock and flat shipping; "
+        "scope": "Estimate using supplied delivery terms, excluding fabrication." if terms is not None else
+                 "Lowest among reviewed fresh offers with known stock and flat shipping; "
                  "excludes tax, fabrication costs and unlisted retailers.",
     }
 

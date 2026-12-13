@@ -124,16 +124,18 @@ def discover_candidates(request: dict, offers: list[Offer], *, limit: int = 8) -
     results = []
     for line in order:
         part_id = line["part_id"]
-        label = str(line.get("order_as") or line.get("designation") or part_id)
+        label = str(line.get("sku") or line.get("order_as") or line.get("designation") or part_id)
         tokens = _tokens(label)
         if not tokens:
             results.append({"part_id": part_id, "query": label, "candidates": []})
             continue
         scored = []
         for offer in latest.values():
+            if line.get("sku") and offer.sku != line["sku"]:
+                continue
             words = _tokens(f"{offer.title} {offer.sku}")
             overlap = tokens & words
-            if len(overlap) < min(2, len(tokens)):
+            if not line.get("sku") and len(overlap) < min(2, len(tokens)):
                 continue
             # Explicitly recognize a full SKU as a strong clue; it is not
             # compatibility evidence (variants and revisions still matter).
