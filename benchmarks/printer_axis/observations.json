@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "observation_set_id": "printer_axis_nominal_observations_v1",
+  "scenario_id": "printer_axis_v1",
+  "evidence_scope": "deterministic_benchmark_fixture",
+  "physical_validation": false,
+  "observations": [
+    {
+      "path": "inventory.loaded",
+      "value": true,
+      "unit": "boolean",
+      "method": "manifest_load",
+      "source_ref": "components/printer_axis/manifest.json"
+    },
+    {
+      "path": "rail_fasteners.available_count",
+      "value": 4,
+      "unit": "count",
+      "method": "component_record_quantity",
+      "source_ref": "components/printer_axis/rail_fasteners.json"
+    },
+    {
+      "path": "motor_bracket.interface_compatible",
+      "value": true,
+      "unit": "boolean",
+      "method": "core_interface_verifier",
+      "source_ref": "components/printer_axis/motor_bracket.json"
+    },
+    {
+      "path": "grounded_component_count",
+      "value": 14,
+      "unit": "component",
+      "method": "schema_and_provenance_count",
+      "source_ref": "components/printer_axis/manifest.json"
+    },
+    {
+      "path": "frame.support_count",
+      "value": 2,
+      "unit": "count",
+      "method": "fixture_contact_count",
+      "source_ref": "benchmarks/printer_axis/repaired_operations.json"
+    },
+    {
+      "path": "rail_parallelism_error_m",
+      "value": 0.0001,
+      "unit": "m",
+      "method": "dial_indicator_benchmark_observation",
+      "source_ref": "tools/printer_axis/digital_caliper.json",
+      "uncertainty": {"absolute_m": 0.00002}
+    },
+    {
+      "path": "cover_fastener_count",
+      "value": 2,
+      "unit": "count",
+      "method": "visual_count",
+      "source_ref": "components/printer_axis/safety_cover.json"
+    },
+    {
+      "path": "each_rail_fastener_torque_nm",
+      "value": 1.2,
+      "unit": "N.m",
+      "method": "torque_controlled_driver_benchmark_observation",
+      "source_ref": "tools/printer_axis/hex_driver_2_5mm.json",
+      "sample_count": 4,
+      "minimum_observed": 1.2,
+      "maximum_observed": 1.2,
+      "uncertainty": {"absolute_nm": 0.05}
+    },
+    {
+      "path": "rail_fastener_count",
+      "value": 4,
+      "unit": "count",
+      "method": "visual_count",
+      "source_ref": "components/printer_axis/rail_fasteners.json"
+    },
+    {
+      "path": "frame_fastener_torque_nm",
+      "value": 6.0,
+      "unit": "N.m",
+      "method": "torque_controlled_driver_benchmark_observation",
+      "source_ref": "tools/printer_axis/hex_driver_4mm.json",
+      "sample_count": 4,
+      "uncertainty": {"absolute_nm": 0.1}
+    },
+    {
+      "path": "shaft_bore_clearance_m",
+      "value": 0.0005,
+      "unit": "m",
+      "method": "dimension_difference",
+      "source_ref": "components/printer_axis/motor_bracket.json",
+      "uncertainty": {"absolute_m": 0.00005}
+    },
+    {
+      "path": "belt_static_tension_n",
+      "value": 35.0,
+      "unit": "N",
+      "method": "tension_gauge_benchmark_observation",
+      "source_ref": "components/printer_axis/timing_belt.json",
+      "uncertainty": {"absolute_n": 1.0}
+    },
+    {
+      "path": "endstop_state_change_count",
+      "value": 1,
+      "unit": "count",
+      "method": "controller_input_transition_count",
+      "source_ref": "components/printer_axis/controller.json"
+    },
+    {
+      "path": "collision_free_travel_m",
+      "value": 0.35,
+      "unit": "m",
+      "method": "analytic_motion_sweep_benchmark_observation",
+      "source_ref": "benchmarks/printer_axis/reachability_targets.json",
+      "uncertainty": {"absolute_m": 0.002}
+    }
+  ]
+}

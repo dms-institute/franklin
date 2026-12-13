@@ -1,0 +1,229 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "builder": "linear_rail",
+        "instance_id": "rail",
+        "parameters": {
+          "length_m": 0.3,
+          "series": "MGN15"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.02
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "211594082c6bae01bb6d807abc06ff2f249f0cffab006df3ed994b2d4ab9fcf2",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "linear_carriage",
+        "instance_id": "carriage",
+        "parameters": {
+          "series": "MGN15"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "d756cc3fd43c01ea5384df49ad9103eed522a304753a4843f3450963012dcba0",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "motor",
+        "parameters": {
+          "frame": "NEMA17"
+        },
+        "position_m": [
+          -0.22,
+          -0.06,
+          0.03
+        ],
+        "rotation_deg": [
+          0.0,
+          90.0,
+          0.0
+        ]
+      },
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 3,
+      "scene_sha256": "db0067164ce876b86bbb5feb4127c4ec26bd1f20195272de3b2e6209bba665aa",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "carriage",
+        "child_port": "top",
+        "joint": "prismatic",
+        "joint_axis": "x",
+        "limits": [
+          -0.05,
+          0.05
+        ],
+        "offset_m": 0.0,
+        "parent": "rail",
+        "parent_port": "running",
+        "role": "tree",
+        "roll_deg": 0.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 4,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.9,
+        "joint": "carriage",
+        "lead_m": 0.004,
+        "motor": "motor",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 1.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "ball_screw",
+        "viscous_friction": 0.0
+      },
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 4,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "requirements": [
+          {
+            "id": "stroke",
+            "kind": "joint_travel_min",
+            "note": "carriage must stroke at least 200 mm",
+            "subject": "carriage",
+            "value": 0.2
+          }
+        ]
+      },
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 4,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "set_requirements"
+    },
+    {
+      "arguments": {
+        "fast": true
+      },
+      "error": "stroke:least travel is carriage (prismatic)",
+      "index": 6,
+      "ok": false,
+      "revision": null,
+      "scene_sha256": null,
+      "tool": "check_requirements"
+    },
+    {
+      "arguments": {
+        "instance_id": "carriage"
+      },
+      "error": null,
+      "index": 7,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "unmate_part"
+    },
+    {
+      "arguments": {
+        "child": "carriage",
+        "child_port": "top",
+        "joint": "prismatic",
+        "joint_axis": "x",
+        "limits": [
+          -0.12,
+          0.12
+        ],
+        "offset_m": 0.0,
+        "parent": "rail",
+        "parent_port": "running",
+        "role": "tree",
+        "roll_deg": 0.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "error": null,
+      "index": 8,
+      "ok": true,
+      "revision": 6,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "fast": true
+      },
+      "error": null,
+      "index": 9,
+      "ok": true,
+      "revision": 6,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "check_requirements"
+    },
+    {
+      "arguments": {
+        "samples": 5
+      },
+      "error": null,
+      "index": 10,
+      "ok": true,
+      "revision": 6,
+      "scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+      "tool": "check_motion"
+    }
+  ],
+  "document_id": null,
+  "final_scene_sha256": "a7deaf84733e2e77abbfdd3408ede43737773691e59b06f7eff81db03af200a8",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-07bc3832892c",
+  "source_path": null,
+  "transcript_sha256": "9a1d66235017edf55ba4961746955c1a844462523af70fc820c0bb5b0d4c0501"
+}

@@ -1,0 +1,409 @@
+{
+ "calls": [
+  {
+   "arguments": {
+    "builder": "tslot_extrusion",
+    "instance_id": "column",
+    "parameters": {
+     "length_m": 0.2,
+     "profile": "3030"
+    },
+    "position_m": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 0,
+   "ok": true,
+   "revision": 1,
+   "scene_sha256": "ce94a82d8eab296978e9ed127c6a094dc285942eba33dec1759e61ea8c4988ec",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "tslot_extrusion",
+    "instance_id": "turret",
+    "parameters": {
+     "length_m": 0.08,
+     "profile": "3030"
+    },
+    "position_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 1,
+   "ok": true,
+   "revision": 2,
+   "scene_sha256": "a4ebdcf28e3e3f135d22d9abfdaccbe9270f79a13174fabe4e5f57fa59bf2b52",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "tslot_extrusion",
+    "instance_id": "upper_arm",
+    "parameters": {
+     "length_m": 0.18,
+     "profile": "2020"
+    },
+    "position_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 2,
+   "ok": true,
+   "revision": 3,
+   "scene_sha256": "d7b69fea200f5ecef061907cf9ebaa527799f1e7329e4bc21facce97d6d2d2b4",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "tslot_extrusion",
+    "instance_id": "forearm",
+    "parameters": {
+     "length_m": 0.14,
+     "profile": "2020"
+    },
+    "position_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 3,
+   "ok": true,
+   "revision": 4,
+   "scene_sha256": "ef0ff9a70ef3d3b6e68fe3ad6f2b2a7d7ddb1a048fc4aeb326ee10068ff37967",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "panel",
+    "instance_id": "tool",
+    "parameters": {
+     "width_m": 0.04,
+     "depth_m": 0.04,
+     "thickness_m": 0.004,
+     "material": "6061-T6 aluminium",
+     "part_id": "tool_plate"
+    },
+    "position_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 4,
+   "ok": true,
+   "revision": 5,
+   "scene_sha256": "3d794de835cd295a9a4439b0ee6db516cba512b417f0700bbb24d3be0f7257b4",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "stepper_motor",
+    "instance_id": "motor_base",
+    "parameters": {
+     "frame": "NEMA17"
+    },
+    "position_m": [
+     -0.08,
+     0.0,
+     0.05
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 5,
+   "ok": true,
+   "revision": 6,
+   "scene_sha256": "675279b9a124290fc00bfee630c66d4f17d1787ff26900af345c984015445c7e",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "stepper_motor",
+    "instance_id": "motor_shoulder",
+    "parameters": {
+     "frame": "NEMA17"
+    },
+    "position_m": [
+     0.08,
+     0.0,
+     0.05
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 6,
+   "ok": true,
+   "revision": 7,
+   "scene_sha256": "f30a1eecf7015c648f774deda99297a4f15f9683aa94ea02503219b3fefc8067",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "builder": "stepper_motor",
+    "instance_id": "motor_elbow",
+    "parameters": {
+     "frame": "NEMA17"
+    },
+    "position_m": [
+     0.0,
+     0.08,
+     0.05
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 7,
+   "ok": true,
+   "revision": 8,
+   "scene_sha256": "a6539befaf0a990fa94d6a679cf0507beaa6312679e63e3aab0369d7764757e3",
+   "tool": "add_part"
+  },
+  {
+   "arguments": {
+    "child": "turret",
+    "child_port": "end_a",
+    "joint": "revolute",
+    "joint_axis": "z",
+    "limits": [
+     -1.2,
+     1.2
+    ],
+    "offset_m": 0.0,
+    "parent": "column",
+    "parent_port": "end_b",
+    "role": "tree",
+    "roll_deg": 0.0,
+    "slide_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 8,
+   "ok": true,
+   "revision": 9,
+   "scene_sha256": "e45f84073ff9ce299077a8364fad901423c73aedea44d5bc6cfd3fe6144273dd",
+   "tool": "mate_parts"
+  },
+  {
+   "arguments": {
+    "child": "upper_arm",
+    "child_port": "slot_yn",
+    "joint": "revolute",
+    "joint_axis": "z",
+    "limits": [
+     0.5,
+     1.2
+    ],
+    "offset_m": 0.0,
+    "parent": "turret",
+    "parent_port": "slot_yp",
+    "role": "tree",
+    "roll_deg": 0.0,
+    "slide_m": [
+     0.03,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 9,
+   "ok": true,
+   "revision": 10,
+   "scene_sha256": "6134f2b781fea71dfdee9f2d812abe4fcf17377b09fcc76852b190d29e7b67f7",
+   "tool": "mate_parts"
+  },
+  {
+   "arguments": {
+    "child": "forearm",
+    "child_port": "slot_yn",
+    "joint": "revolute",
+    "joint_axis": "z",
+    "limits": [
+     -1.5,
+     -0.3
+    ],
+    "offset_m": 0.0,
+    "parent": "upper_arm",
+    "parent_port": "slot_yp",
+    "role": "tree",
+    "roll_deg": 0.0,
+    "slide_m": [
+     0.07,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 10,
+   "ok": true,
+   "revision": 11,
+   "scene_sha256": "d92cbbf766e8666fd654f705b95e32f9e4fa557e5dafcb74510712702fe3f221",
+   "tool": "mate_parts"
+  },
+  {
+   "arguments": {
+    "child": "tool",
+    "child_port": "bottom",
+    "joint": "fixed",
+    "joint_axis": "z",
+    "limits": [
+     0.0,
+     0.0
+    ],
+    "offset_m": 0.0,
+    "parent": "forearm",
+    "parent_port": "end_b",
+    "role": "tree",
+    "roll_deg": 0.0,
+    "slide_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "error": null,
+   "index": 11,
+   "ok": true,
+   "revision": 12,
+   "scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+   "tool": "mate_parts"
+  },
+  {
+   "arguments": {
+    "acceleration": 0.0,
+    "coulomb_friction": 0.0,
+    "duty_cycle": 1.0,
+    "efficiency": 0.7,
+    "joint": "turret",
+    "lead_m": 0.0,
+    "motor": "motor_base",
+    "pulley_pitch_diameter_m": 0.0,
+    "ratio": 20.0,
+    "speed_derating": 1.0,
+    "torque_speed_curve": [],
+    "transmission": "direct",
+    "viscous_friction": 0.0
+   },
+   "error": null,
+   "index": 12,
+   "ok": true,
+   "revision": 12,
+   "scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+   "tool": "declare_drive"
+  },
+  {
+   "arguments": {
+    "acceleration": 0.0,
+    "coulomb_friction": 0.0,
+    "duty_cycle": 1.0,
+    "efficiency": 0.65,
+    "joint": "upper_arm",
+    "lead_m": 0.0,
+    "motor": "motor_shoulder",
+    "pulley_pitch_diameter_m": 0.0,
+    "ratio": 40.0,
+    "speed_derating": 1.0,
+    "torque_speed_curve": [],
+    "transmission": "direct",
+    "viscous_friction": 0.0
+   },
+   "error": null,
+   "index": 13,
+   "ok": true,
+   "revision": 12,
+   "scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+   "tool": "declare_drive"
+  },
+  {
+   "arguments": {
+    "acceleration": 0.0,
+    "coulomb_friction": 0.0,
+    "duty_cycle": 1.0,
+    "efficiency": 0.65,
+    "joint": "forearm",
+    "lead_m": 0.0,
+    "motor": "motor_elbow",
+    "pulley_pitch_diameter_m": 0.0,
+    "ratio": 40.0,
+    "speed_derating": 1.0,
+    "torque_speed_curve": [],
+    "transmission": "direct",
+    "viscous_friction": 0.0
+   },
+   "error": null,
+   "index": 14,
+   "ok": true,
+   "revision": 12,
+   "scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+   "tool": "declare_drive"
+  },
+  {
+   "arguments": {
+    "samples": 3
+   },
+   "error": null,
+   "index": 15,
+   "ok": true,
+   "revision": 12,
+   "scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+   "tool": "check_motion"
+  }
+ ],
+ "document_id": null,
+ "final_scene_sha256": "94f1e7e0bc684e8ec63bf32aa3116a0ae94ad485e023a7f83d418f1a081c1dd1",
+ "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "recorded_by": "model",
+ "sample": null,
+ "schema_version": "1.0",
+ "session_id": "design-d486c21d93db",
+ "source_path": null,
+ "transcript_sha256": "4ab4ac2edff69d8ad1b9498a4e502c5ad8f136f8f5c786c2d3e73da2805c6d30"
+}

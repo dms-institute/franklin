@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "printer_axis_initial_tightening_scene",
+  "seed": 42019,
+  "frame": "bench_world",
+  "stage": "after_install_safety_cover_before_tighten_rail",
+  "scene_objects": [
+    {
+      "id": "frame_extrusion_hfs5_2020_400",
+      "kind": "structural_extrusion",
+      "geometry": {"bounding_box_m": [0.4, 0.02, 0.02]},
+      "pose": {"position_m": [0.2, 0.0, 0.01]}
+    },
+    {
+      "id": "linear_rail_hiwin_mgnr12_400",
+      "kind": "linear_guide_rail",
+      "geometry": {"bounding_box_m": [0.4, 0.012, 0.008]},
+      "pose": {"position_m": [0.225, 0.0, 0.024]}
+    },
+    {
+      "id": "rail_end_safety_cover_generated_v1",
+      "kind": "safety_cover",
+      "geometry": {"bounding_box_m": [0.06, 0.05, 0.04]},
+      "pose": {"position_m": [0.38, 0.0, 0.052]}
+    }
+  ],
+  "accessibility_query": {
+    "query_id": "rear_rail_fastener_driver_access",
+    "target_m": [0.38, 0.0, 0.028],
+    "approach_direction": [0.0, 0.0, 1.0],
+    "approach_distance_m": 0.1,
+    "tool_radius_m": 0.003,
+    "ignored_object_ids": [
+      "frame_extrusion_hfs5_2020_400",
+      "linear_rail_hiwin_mgnr12_400"
+    ]
+  },
+  "expected_result": {
+    "accessible": false,
+    "blocked_by": ["rail_end_safety_cover_generated_v1"],
+    "failure_code": "inaccessible_fastener"
+  }
+}

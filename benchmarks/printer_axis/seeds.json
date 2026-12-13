@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "seed_policy": "Every stochastic or nominal run receives an explicit integer; analytic checks consume and echo the seed even when they use no random samples.",
+  "master": 42017,
+  "cad": 42018,
+  "initial_scene": 42019,
+  "repaired_scene": 42020,
+  "reachability": 42021,
+  "nominal_episode": 42100,
+  "perturbation_episode": 42101,
+  "dropped_fastener_failure": 42102,
+  "dropped_fastener_recovery": 42103,
+  "shifted_rail_failure": 42104,
+  "shifted_rail_recovery": 42105,
+  "episode_schedule": [
+    {"kind": "nominal", "seed": 42100},
+    {"kind": "perturbation", "seed": 42101},
+    {"kind": "failure", "failure_family": "dropped_fastener", "seed": 42102},
+    {"kind": "recovery", "failure_family": "dropped_fastener", "seed": 42103},
+    {"kind": "failure", "failure_family": "shifted_rail", "seed": 42104},
+    {"kind": "recovery", "failure_family": "shifted_rail", "seed": 42105},
+    {"kind": "nominal", "seed": 42106},
+    {"kind": "perturbation", "seed": 42107},
+    {"kind": "failure", "failure_family": "dropped_fastener", "seed": 42108},
+    {"kind": "recovery", "failure_family": "dropped_fastener", "seed": 42109},
+    {"kind": "failure", "failure_family": "shifted_rail", "seed": 42110},
+    {"kind": "recovery", "failure_family": "shifted_rail", "seed": 42111}
+  ]
+}

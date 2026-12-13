@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "id": "printer_axis_v1",
+  "title": "Grounded 3D-printer linear-axis assembly with blocked-fastener repair",
+  "safety_classification": "tier_a_benign_design",
+  "goal": "benchmarks/printer_axis/goal.json",
+  "component_manifest": "components/printer_axis/manifest.json",
+  "tools": [
+    "tools/printer_axis/hex_driver_2_5mm.json",
+    "tools/printer_axis/hex_driver_4mm.json",
+    "tools/printer_axis/digital_caliper.json"
+  ],
+  "robot": "robots/dual_arm_benchmark.json",
+  "initial_operation_sequence": "benchmarks/printer_axis/initial_operations.json",
+  "repaired_operation_sequence": "benchmarks/printer_axis/repaired_operations.json",
+  "initial_access_scene": "benchmarks/printer_axis/initial_access_scene.json",
+  "repaired_access_scene": "benchmarks/printer_axis/repaired_access_scene.json",
+  "viewer_scene": "benchmarks/printer_axis/viewer_scene.json",
+  "reachability_targets": "benchmarks/printer_axis/reachability_targets.json",
+  "invalid_variants": [
+    "components/printer_axis/variants/motor_bracket_incompatible_nema23.json",
+    "components/printer_axis/variants/motor_bracket_incompatible_shaft_clearance.json"
+  ],
+  "acceptance_criteria": "benchmarks/printer_axis/acceptance_criteria.json",
+  "observations": "benchmarks/printer_axis/observations.json",
+  "seeds": "benchmarks/printer_axis/seeds.json",
+  "adapter_claims": {
+    "cad": "Canonical box-based analytic CAD fallback; optional CadQuery solid construction.",
+    "physics": "Static AABB broad-phase and straight tool-approach checks, not rigid-body dynamics.",
+    "motion": "Spherical arm-workspace pre-filter, not IK or trajectory planning."
+  },
+  "unresolved_uncertainties": [
+    "belt stiffness and friction require physical calibration",
+    "robot IK, self-collision, and grasp execution are not modeled by analytic adapters",
+    "custom parts have not been physically manufactured or inspected"
+  ]
+}

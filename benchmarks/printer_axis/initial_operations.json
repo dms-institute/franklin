@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "sequence_id": "printer_axis_initial_v1",
+  "scenario_id": "printer_axis_v1",
+  "revision": 0,
+  "expected_outcome": "fail",
+  "operations": [
+    {
+      "id": "inspect_inventory",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": ["printer_axis_components_v1"],
+      "tools": ["digital_caliper_mitutoyo_500_196_30"],
+      "prerequisites": [{"predicate": "inventory.loaded", "expected": true}],
+      "stages": ["count_parts", "check_part_numbers", "measure_critical_interfaces"],
+      "effects": [{"path": "inventory.inspected", "value": true}],
+      "success_checks": [
+        {"metric": "grounded_component_count", "operator": ">=", "value": 10}
+      ],
+      "failure_modes": ["missing_component", "unverified_part_number"],
+      "recovery_options": ["quarantine_unknown_component", "request_human_review"],
+      "target_m": [0.2, 0.0, 0.05]
+    },
+    {
+      "id": "fixture_frame",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": ["frame_extrusion_hfs5_2020_400"],
+      "tools": [],
+      "prerequisites": [{"predicate": "inventory.inspected", "expected": true}],
+      "stages": ["acquire_part", "place_on_bench_fixture", "verify_support"],
+      "effects": [
+        {"path": "frame.supported", "value": true},
+        {"path": "frame.is_squared", "value": true}
+      ],
+      "success_checks": [{"metric": "frame.support_count", "operator": ">=", "value": 2}],
+      "failure_modes": ["unstable_support", "frame_not_squared"],
+      "recovery_options": ["reposition_frame", "add_fixture_stop"],
+      "target_m": [0.2, 0.0, 0.01]
+    },
+    {
+      "id": "loosely_install_rail",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "linear_rail_hiwin_mgnr12_400",
+        "frame_extrusion_hfs5_2020_400",
+        "rail_fastener_m3x8_shcs_x4"
+      ],
+      "tools": ["hex_driver_wera_2_5mm"],
+      "prerequisites": [
+        {"predicate": "frame.supported", "expected": true},
+        {"predicate": "rail_fasteners.available_count", "operator": ">=", "value": 4}
+      ],
+      "stages": ["acquire_part", "align_interfaces", "loosely_fasten", "measure_parallelism"],
+      "effects": [
+        {"path": "rail.attached_to", "value": "frame"},
+        {"path": "rail.fastener_state", "value": "loose"},
+        {"path": "rail.aligned", "value": true}
+      ],
+      "success_checks": [
+        {"metric": "rail_parallelism_error_m", "operator": "<=", "value": 0.0002}
+      ],
+      "failure_modes": ["cross_threaded_fastener", "rail_shifted_during_alignment"],
+      "recovery_options": ["remove_and_replace_fastener", "realign_rail"],
+      "target_m": [0.225, 0.0, 0.024]
+    },
+    {
+      "id": "install_safety_cover",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "rail_end_safety_cover_generated_v1",
+        "frame_fastener_m5x12_shcs_x4"
+      ],
+      "tools": ["hex_driver_wera_4mm"],
+      "prerequisites": [{"predicate": "rail.attached_to", "expected": "frame"}],
+      "stages": ["acquire_part", "align_interfaces", "fasten_cover"],
+      "effects": [
+        {"path": "safety_cover.installed", "value": true},
+        {"path": "rear_rail_fastener.tool_access", "value": "occluded"}
+      ],
+      "success_checks": [{"metric": "cover_fastener_count", "operator": "==", "value": 2}],
+      "failure_modes": ["cover_misaligned", "fastener_dropped"],
+      "recovery_options": ["remove_cover", "retrieve_fastener"],
+      "target_m": [0.38, 0.0, 0.052]
+    },
+    {
+      "id": "tighten_rail_cross_pattern",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "linear_rail_hiwin_mgnr12_400",
+        "rail_fastener_m3x8_shcs_x4"
+      ],
+      "tools": ["hex_driver_wera_2_5mm"],
+      "prerequisites": [
+        {"predicate": "rail.aligned", "expected": true},
+        {"predicate": "all_rail_fasteners.tool_accessible", "expected": true}
+      ],
+      "stages": ["approach_rear_fastener", "tighten_cross_pattern", "verify_torque"],
+      "effects": [{"path": "rail.fastener_state", "value": "torqued"}],
+      "success_checks": [
+        {"metric": "each_rail_fastener_torque_nm", "operator": "between", "value": [1.1, 1.3]},
+        {"metric": "rail_fastener_count", "operator": "==", "value": 4}
+      ],
+      "failure_modes": ["inaccessible_fastener", "rail_shifted_during_tightening"],
+      "recovery_options": ["remove_safety_cover", "reorder_safety_cover_operation"],
+      "geometry_check": {
+        "scene": "benchmarks/printer_axis/initial_access_scene.json",
+        "query_id": "rear_rail_fastener_driver_access"
+      },
+      "target_m": [0.38, 0.0, 0.028]
+    },
+    {
+      "id": "install_motor_bracket",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "motor_bracket_nema17_generated_v1",
+        "frame_extrusion_hfs5_2020_400",
+        "frame_fastener_m5x12_shcs_x4"
+      ],
+      "tools": ["hex_driver_wera_4mm"],
+      "prerequisites": [
+        {"predicate": "motor_bracket.interface_compatible", "expected": true}
+      ],
+      "stages": ["acquire_bracket", "align_t_slot", "fasten_bracket"],
+      "effects": [{"path": "motor_bracket.installed", "value": true}],
+      "success_checks": [{"metric": "frame_fastener_torque_nm", "operator": "between", "value": [5.5, 6.5]}],
+      "failure_modes": ["incompatible_bolt_pattern", "bracket_misaligned"],
+      "recovery_options": ["reject_bracket", "install_compatible_bracket"],
+      "target_m": [0.015, 0.0, 0.055]
+    },
+    {
+      "id": "mount_motor_and_drive_pulley",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "stepper_motor_17hs19_2004s1",
+        "drive_pulley_pololu_1817",
+        "motor_bracket_nema17_generated_v1"
+      ],
+      "tools": ["hex_driver_wera_2_5mm"],
+      "prerequisites": [{"predicate": "motor_bracket.installed", "expected": true}],
+      "stages": ["seat_motor_pilot", "loosely_fasten_motor", "install_pulley", "tighten_motor"],
+      "effects": [
+        {"path": "motor.installed", "value": true},
+        {"path": "drive_pulley.installed", "value": true}
+      ],
+      "success_checks": [{"metric": "shaft_bore_clearance_m", "operator": ">=", "value": 0.0001}],
+      "failure_modes": ["shaft_bore_mismatch", "pulley_axial_misalignment"],
+      "recovery_options": ["replace_pulley", "realign_pulley"],
+      "target_m": [0.015, 0.0, 0.065]
+    },
+    {
+      "id": "route_and_tension_belt",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": [
+        "timing_belt_gates_ll2mr06_cut650",
+        "idler_pulley_openbuilds_smooth",
+        "belt_clamp_2mr6_generated_v1",
+        "linear_carriage_hiwin_mgn12h"
+      ],
+      "tools": ["hex_driver_wera_2_5mm"],
+      "prerequisites": [
+        {"predicate": "motor.installed", "expected": true},
+        {"predicate": "rail.fastener_state", "expected": "torqued"}
+      ],
+      "stages": ["route_belt", "attach_belt_ends", "set_tension", "sweep_carriage"],
+      "effects": [
+        {"path": "belt.routed", "value": true},
+        {"path": "belt.tensioned", "value": true}
+      ],
+      "success_checks": [{"metric": "belt_static_tension_n", "operator": "between", "value": [30, 40]}],
+      "failure_modes": ["belt_tooth_mismatch", "belt_under_tensioned", "shifted_rail"],
+      "recovery_options": ["reroute_belt", "reset_tension", "realign_rail"],
+      "target_m": [0.22, 0.0, 0.06]
+    },
+    {
+      "id": "install_limit_switch_and_connect_controller",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": ["limit_switch_omron_ss_5gl2", "controller_btt_skr_mini_e3_v3"],
+      "tools": ["hex_driver_wera_2_5mm"],
+      "prerequisites": [{"predicate": "belt.tensioned", "expected": true}],
+      "stages": ["mount_switch", "connect_endstop", "connect_motor", "continuity_check"],
+      "effects": [
+        {"path": "limit_switch.operational", "value": true},
+        {"path": "controller.connected", "value": true}
+      ],
+      "success_checks": [{"metric": "endstop_state_change_count", "operator": "==", "value": 1}],
+      "failure_modes": ["incorrect_connector", "switch_not_actuated"],
+      "recovery_options": ["rewire_connector", "adjust_switch_position"],
+      "target_m": [0.39, 0.0, 0.045]
+    },
+    {
+      "id": "inspect_and_accept_axis",
+      "actor": "dual_arm_benchmark_v1",
+      "objects": ["linear_carriage_hiwin_mgn12h", "linear_rail_hiwin_mgnr12_400"],
+      "tools": ["digital_caliper_mitutoyo_500_196_30"],
+      "prerequisites": [
+        {"predicate": "controller.connected", "expected": true},
+        {"predicate": "safety_cover.installed", "expected": true}
+      ],
+      "stages": ["measure_parallelism", "measure_travel", "home_axis", "record_acceptance"],
+      "effects": [{"path": "axis.acceptance_test_passed", "value": true}],
+      "success_checks": [
+        {"metric": "collision_free_travel_m", "operator": ">=", "value": 0.32},
+        {"metric": "rail_parallelism_error_m", "operator": "<=", "value": 0.0002}
+      ],
+      "failure_modes": ["insufficient_travel", "excess_parallelism_error"],
+      "recovery_options": ["realign_rail", "adjust_endstop"],
+      "target_m": [0.225, 0.0, 0.045]
+    }
+  ],
+  "known_failure": {
+    "operation_id": "tighten_rail_cross_pattern",
+    "failure_code": "inaccessible_fastener",
+    "structured_evidence": {
+      "adapter": "analytic_capsule_sweep",
+      "query_id": "rear_rail_fastener_driver_access",
+      "expected_accessible": false,
+      "expected_blocked_by": ["rail_end_safety_cover_generated_v1"]
+    },
+    "causal_operation_id": "install_safety_cover"
+  }
+}

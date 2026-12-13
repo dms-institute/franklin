@@ -1,0 +1,1056 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "builder": "tslot_extrusion",
+        "instance_id": "torso",
+        "parameters": {
+          "length_m": 0.5,
+          "profile": "2020"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.95
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "d50553eb7579d1f238fc56247e6ff02af07efa4d7d002bd0c65c8842cf975470",
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "120542393e3e430d0c8d11c2eb1a885f38481d3f4cf1302c44e2a7e1e370d2b1",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "builder": "tslot_extrusion",
+        "instance_id": "pelvis",
+        "parameters": {
+          "length_m": 0.4,
+          "profile": "2040"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "f948b82c0c0e2206b368405b30de758653fe487372067b5179fbd5fbb1e268d1",
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 2,
+      "scene_sha256": "430e5df511cdde875a7d146bf9271d745d8733ddeefd8069ab26c8ae656c0e2b",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "pelvis",
+        "child_port": "slot_yp",
+        "joint": "fixed",
+        "joint_axis": "z",
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "offset_m": 0.0,
+        "parent": "torso",
+        "parent_port": "end_a",
+        "role": "tree",
+        "roll_deg": 90.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "9d7d003153a0c854ed8d5adafff9c2982111db199528d94ff5ff0e023e9eda99",
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 3,
+      "scene_sha256": "75930fd59fdbe53b0a713b6300e5c665cf1bde7741129417f3499449af10a9e1",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "builder": "panel",
+        "instance_id": "head",
+        "parameters": {
+          "depth_m": 0.12,
+          "thickness_m": 0.02,
+          "width_m": 0.12
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "94ab43ad66f82ccd9dab0bd8f24b5716bfcf358992784f51e30c530c7bb334cb",
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 4,
+      "scene_sha256": "976aefb0ca29a08afd738c5a74cfb3facc275c0be15a40a251168cfd0530c854",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "head",
+        "child_port": "bottom",
+        "joint": "fixed",
+        "joint_axis": "z",
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "offset_m": 0.0,
+        "parent": "torso",
+        "parent_port": "end_b",
+        "role": "tree",
+        "roll_deg": 0.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "3dba1c7cf6d9cdab625621683280b11b9a626e99cc2db1c2acb33f9b16bd9b32",
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "c605cc4de5e83708c4851e36df0b451326cde57dbdc301a3bf8ea0b059b93da6",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_upper",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.22,
+          "thickness_m": 0.012,
+          "width_m": 0.036
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "7f0ae1fc16bd42a83d97a79412732bcfa8ebb5c1a63beacc0caec402e9720dbb",
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 14,
+      "scene_sha256": "23a95ce2a5d58953bb388e4ed7e38d18295f73bffc6c2ad6c0c06732df40953c",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_upper",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "l_shoulder"
+      },
+      "design_sha256": "7f0ae1fc16bd42a83d97a79412732bcfa8ebb5c1a63beacc0caec402e9720dbb",
+      "error": null,
+      "index": 6,
+      "ok": true,
+      "revision": 15,
+      "scene_sha256": "23a95ce2a5d58953bb388e4ed7e38d18295f73bffc6c2ad6c0c06732df40953c",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_fore",
+        "parameters": {
+          "bore_m": 0.005,
+          "length_m": 0.18,
+          "thickness_m": 0.01,
+          "width_m": 0.03
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "ee321b988b4e88be992eed58653cadf92a4b165cd5299928869b535afd3414bc",
+      "error": null,
+      "index": 7,
+      "ok": true,
+      "revision": 22,
+      "scene_sha256": "1e9cad2e2436972401409c15f2fc91f70ad21fd78b7ce1ffd46e8738c4524a4e",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_fore",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "l_elbow"
+      },
+      "design_sha256": "ee321b988b4e88be992eed58653cadf92a4b165cd5299928869b535afd3414bc",
+      "error": null,
+      "index": 8,
+      "ok": true,
+      "revision": 25,
+      "scene_sha256": "1e9cad2e2436972401409c15f2fc91f70ad21fd78b7ce1ffd46e8738c4524a4e",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "r_upper",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.22,
+          "thickness_m": 0.012,
+          "width_m": 0.036
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "249708f2ede4ce0730cf75fd93851442af66f005f3d37cc11aaf9c012c440e46",
+      "error": null,
+      "index": 9,
+      "ok": true,
+      "revision": 34,
+      "scene_sha256": "04c7321e25c4b1d0fb4960f52aba2b725fe5153a5535f64a01624bae4314d451",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "r_upper",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "r_shoulder"
+      },
+      "design_sha256": "249708f2ede4ce0730cf75fd93851442af66f005f3d37cc11aaf9c012c440e46",
+      "error": null,
+      "index": 10,
+      "ok": true,
+      "revision": 35,
+      "scene_sha256": "04c7321e25c4b1d0fb4960f52aba2b725fe5153a5535f64a01624bae4314d451",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "r_fore",
+        "parameters": {
+          "bore_m": 0.005,
+          "length_m": 0.18,
+          "thickness_m": 0.01,
+          "width_m": 0.03
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "091f477ae73454f22ed0ce0c4877a639fece2ed8b5f991e4200b9582f3ef660f",
+      "error": null,
+      "index": 11,
+      "ok": true,
+      "revision": 42,
+      "scene_sha256": "9bf9ca99ff21f475236c86c63f933c719909e5aa112f6eae848d225652a71b42",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "r_fore",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "r_elbow"
+      },
+      "design_sha256": "091f477ae73454f22ed0ce0c4877a639fece2ed8b5f991e4200b9582f3ef660f",
+      "error": null,
+      "index": 12,
+      "ok": true,
+      "revision": 45,
+      "scene_sha256": "9bf9ca99ff21f475236c86c63f933c719909e5aa112f6eae848d225652a71b42",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_thigh",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.32,
+          "thickness_m": 0.014,
+          "width_m": 0.042
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 13,
+      "ok": true,
+      "revision": 54,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_thigh",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "l_hip"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 14,
+      "ok": true,
+      "revision": 55,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_housing_13"
+      },
+      "design_sha256": "c21471ec018e812f86b6e06bc7d722fb55ac91e820e1ca6f0b760ea69fe1254c",
+      "error": null,
+      "index": 15,
+      "ok": true,
+      "revision": 56,
+      "scene_sha256": "6a65430543538ba64049409ea6dde6bfaf8233a4bc36566811c49a9609839f47",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "spec:bearing_6001_2rs_14"
+      },
+      "design_sha256": "e16de715c63f4fcc3837c34fce866b5aa54686672b826ff16b261da3486c8b7e",
+      "error": null,
+      "index": 16,
+      "ok": true,
+      "revision": 57,
+      "scene_sha256": "11ddfa6dce9916ffeb193d96588f192b1466799d802f5dde7ae61beeb6b4056d",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_shaft_15"
+      },
+      "design_sha256": "4dfdcf8c09467db2cea108df04dcc705ef6415750d258f9236df02d18a615800",
+      "error": null,
+      "index": 17,
+      "ok": true,
+      "revision": 58,
+      "scene_sha256": "0801f8d021d90b3747784f9f685320c5c029461f6703ffcc52a209b4dc77fe5d",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_thigh"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 18,
+      "ok": true,
+      "revision": 59,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "unmate_part"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_thigh"
+      },
+      "design_sha256": "091f477ae73454f22ed0ce0c4877a639fece2ed8b5f991e4200b9582f3ef660f",
+      "error": null,
+      "index": 19,
+      "ok": true,
+      "revision": 60,
+      "scene_sha256": "9bf9ca99ff21f475236c86c63f933c719909e5aa112f6eae848d225652a71b42",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_thigh",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.32,
+          "thickness_m": 0.014,
+          "width_m": 0.042
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 20,
+      "ok": true,
+      "revision": 69,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_thigh",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.015,
+        "joint_name": "l_hip"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 21,
+      "ok": true,
+      "revision": 70,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_housing_16"
+      },
+      "design_sha256": "b5a093b22c473987aa78ce2d848b64c7295e04fa2d5bccd82f55d7a8319a1ac6",
+      "error": null,
+      "index": 22,
+      "ok": true,
+      "revision": 71,
+      "scene_sha256": "47e914d6831a56f0f59edc998d912f0527894e75e3d99daa695ad7626e884920",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "spec:bearing_6001_2rs_17"
+      },
+      "design_sha256": "c93e5f4b5ba6f63f0a829af563adc2c793426eadb995aa55101d3e4f53b4db3e",
+      "error": null,
+      "index": 23,
+      "ok": true,
+      "revision": 72,
+      "scene_sha256": "aa92539508d3c01c2f4d38c62d479f56254a859de9d834cc3f114b90fd53f0d9",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_shaft_18"
+      },
+      "design_sha256": "9e910c3deac12b328227c29a892ccf41838ed1650bd91f7800190681ff0a3e36",
+      "error": null,
+      "index": 24,
+      "ok": true,
+      "revision": 73,
+      "scene_sha256": "990ad0ea32a504cf773e82ba764ed231cef677a9c52d920104f6e94de69bd6ce",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_thigh"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 25,
+      "ok": true,
+      "revision": 74,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "unmate_part"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_thigh"
+      },
+      "design_sha256": "091f477ae73454f22ed0ce0c4877a639fece2ed8b5f991e4200b9582f3ef660f",
+      "error": null,
+      "index": 26,
+      "ok": true,
+      "revision": 75,
+      "scene_sha256": "9bf9ca99ff21f475236c86c63f933c719909e5aa112f6eae848d225652a71b42",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_thigh",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.32,
+          "thickness_m": 0.014,
+          "width_m": 0.042
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 27,
+      "ok": true,
+      "revision": 84,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_thigh",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.03,
+        "joint_name": "l_hip"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 28,
+      "ok": true,
+      "revision": 88,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_thigh"
+      },
+      "design_sha256": "091f477ae73454f22ed0ce0c4877a639fece2ed8b5f991e4200b9582f3ef660f",
+      "error": null,
+      "index": 29,
+      "ok": true,
+      "revision": 89,
+      "scene_sha256": "9bf9ca99ff21f475236c86c63f933c719909e5aa112f6eae848d225652a71b42",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_housing_19"
+      },
+      "design_sha256": "3275af9c6b99ed04a093d8715f7e056d88bddc1175af8ebbf4ef4d5ad57cee54",
+      "error": null,
+      "index": 30,
+      "ok": true,
+      "revision": 90,
+      "scene_sha256": "39fc477c85c1dd2f6ae8682345934c15f4ad4d11331bb321f73022916e599748",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "spec:bearing_6001_2rs_20"
+      },
+      "design_sha256": "8c9b205a6f7f8a7136383400bd1945acc5b90b4df2adb86eb9a9225e8e6367bf",
+      "error": null,
+      "index": 31,
+      "ok": true,
+      "revision": 91,
+      "scene_sha256": "2d4e0bd9ff4036e8a18d85801027ed38d443890d35cdc4d92c191e16488d26f3",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "instance_id": "l_hip_shaft_21"
+      },
+      "design_sha256": "42667f391338a8ad9a8f61d186829a5a452c0ede8216c971193847c0a95ff1dd",
+      "error": null,
+      "index": 32,
+      "ok": true,
+      "revision": 92,
+      "scene_sha256": "27670f55a7d840a027ea7a6fbac0e61971acbf4493aa07fd68e84f9609d9b4bc",
+      "tool": "remove_instance"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_thigh",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.32,
+          "thickness_m": 0.014,
+          "width_m": 0.042
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 33,
+      "ok": true,
+      "revision": 101,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_thigh",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "l_hip"
+      },
+      "design_sha256": "362bd7e9059cd915db325b23d691be57d3d82577eae663950ef521155e4621e9",
+      "error": null,
+      "index": 34,
+      "ok": true,
+      "revision": 102,
+      "scene_sha256": "f9153f389496b97164f2b3db8f0b1a8d201a129562f70fb6514eda05961a4ad3",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "l_shin",
+        "parameters": {
+          "bore_m": 0.005,
+          "length_m": 0.3,
+          "thickness_m": 0.012,
+          "width_m": 0.036
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "e62857f750bbdcd37e7990c777a7c3b45f22ada248ea26f77c43deaa04f1ade7",
+      "error": null,
+      "index": 35,
+      "ok": true,
+      "revision": 109,
+      "scene_sha256": "1b1ccee37dbd6f0f6746dd52bc5c306212a7976eb2b334df544fd68d94183bbf",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_shin",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "l_knee"
+      },
+      "design_sha256": "e62857f750bbdcd37e7990c777a7c3b45f22ada248ea26f77c43deaa04f1ade7",
+      "error": null,
+      "index": 36,
+      "ok": true,
+      "revision": 112,
+      "scene_sha256": "1b1ccee37dbd6f0f6746dd52bc5c306212a7976eb2b334df544fd68d94183bbf",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "panel",
+        "instance_id": "l_foot",
+        "parameters": {
+          "depth_m": 0.2,
+          "thickness_m": 0.01,
+          "width_m": 0.11
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "70318171e01bfd3a027ab335e786e41cdef4b6285ebe213b5814143304f64486",
+      "error": null,
+      "index": 37,
+      "ok": true,
+      "revision": 113,
+      "scene_sha256": "e058ab8d55702e351d78af8b5bdbb16a6d48646303aaa4f6305e0001d86aaa8a",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "l_foot",
+        "child_port": "top",
+        "joint": "fixed",
+        "joint_axis": "z",
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "offset_m": 0.0,
+        "parent": "l_shin",
+        "parent_port": "face_b",
+        "role": "tree",
+        "roll_deg": 0.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "b90df532dec30dd384af0b7b02bbcd93d1758a1f2f2634256ea8af7a5c367f4c",
+      "error": null,
+      "index": 38,
+      "ok": true,
+      "revision": 114,
+      "scene_sha256": "d2da1dfef9eea18c4c52fb0b3cd07d11d61e99780e3a32bf08378b7bc6d158fc",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "r_thigh",
+        "parameters": {
+          "bore_m": 0.012,
+          "length_m": 0.32,
+          "thickness_m": 0.014,
+          "width_m": 0.042
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "cb8babdac7288eb5fc5ef37cc394acef8c54d4f4da2ecbd31ad48d63edf56487",
+      "error": null,
+      "index": 39,
+      "ok": true,
+      "revision": 123,
+      "scene_sha256": "784aaac2722e0854321940bf39848d9c420f4d0632d74a723a0633675357abfc",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "r_thigh",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "r_hip"
+      },
+      "design_sha256": "cb8babdac7288eb5fc5ef37cc394acef8c54d4f4da2ecbd31ad48d63edf56487",
+      "error": null,
+      "index": 40,
+      "ok": true,
+      "revision": 124,
+      "scene_sha256": "784aaac2722e0854321940bf39848d9c420f4d0632d74a723a0633675357abfc",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "machined_link",
+        "instance_id": "r_shin",
+        "parameters": {
+          "bore_m": 0.005,
+          "length_m": 0.3,
+          "thickness_m": 0.012,
+          "width_m": 0.036
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "5468b4b9a0f5e2102149d4b8feba276c2514da2a0f2b4f9e1655572f0fd7944e",
+      "error": null,
+      "index": 41,
+      "ok": true,
+      "revision": 131,
+      "scene_sha256": "110888b5344dec6725a7eaa749a5517871427b62b41b699b22a6407155db9656",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "r_shin",
+        "child_port": "pivot_a",
+        "extra_offset_m": 0.0,
+        "joint_name": "r_knee"
+      },
+      "design_sha256": "5468b4b9a0f5e2102149d4b8feba276c2514da2a0f2b4f9e1655572f0fd7944e",
+      "error": null,
+      "index": 42,
+      "ok": true,
+      "revision": 134,
+      "scene_sha256": "110888b5344dec6725a7eaa749a5517871427b62b41b699b22a6407155db9656",
+      "tool": "attach_to_joint"
+    },
+    {
+      "arguments": {
+        "builder": "panel",
+        "instance_id": "r_foot",
+        "parameters": {
+          "depth_m": 0.2,
+          "thickness_m": 0.01,
+          "width_m": 0.11
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "843ce1e36724ab3acc1b94f34148819b06d3483e968d7dc265aa62b970a83e6d",
+      "error": null,
+      "index": 43,
+      "ok": true,
+      "revision": 135,
+      "scene_sha256": "ead5985f874c384a34b477be9c45420b321a34fa1a64d0491a1d3a63e9d9e8f0",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "child": "r_foot",
+        "child_port": "top",
+        "joint": "fixed",
+        "joint_axis": "z",
+        "limits": [
+          0.0,
+          0.0
+        ],
+        "offset_m": 0.0,
+        "parent": "r_shin",
+        "parent_port": "face_b",
+        "role": "tree",
+        "roll_deg": 0.0,
+        "slide_m": [
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "6bc5b0279bbe5a454ba0e44c2d5e90c83d5a11a2d995a5e514dc5b9174f12e0d",
+      "error": null,
+      "index": 44,
+      "ok": true,
+      "revision": 136,
+      "scene_sha256": "efe10e8d8f687cddecc8e50019f2f487321fd5a76a0d6c33c0386ceac6e42280",
+      "tool": "mate_parts"
+    },
+    {
+      "arguments": {
+        "frame": "NEMA17",
+        "joint_name": "l_shoulder",
+        "mount_on": null,
+        "mount_port": null,
+        "name": null,
+        "profile": "2020",
+        "ratio": 1.0,
+        "required_nm": 0.2
+      },
+      "design_sha256": "6bc5b0279bbe5a454ba0e44c2d5e90c83d5a11a2d995a5e514dc5b9174f12e0d",
+      "error": null,
+      "index": 45,
+      "ok": true,
+      "revision": 140,
+      "scene_sha256": "efe10e8d8f687cddecc8e50019f2f487321fd5a76a0d6c33c0386ceac6e42280",
+      "tool": "add_motor_drive"
+    },
+    {
+      "arguments": {
+        "frame": "NEMA17",
+        "joint_name": "r_shoulder",
+        "mount_on": null,
+        "mount_port": null,
+        "name": null,
+        "profile": "2020",
+        "ratio": 1.0,
+        "required_nm": 0.2
+      },
+      "design_sha256": "6bc5b0279bbe5a454ba0e44c2d5e90c83d5a11a2d995a5e514dc5b9174f12e0d",
+      "error": null,
+      "index": 46,
+      "ok": true,
+      "revision": 144,
+      "scene_sha256": "efe10e8d8f687cddecc8e50019f2f487321fd5a76a0d6c33c0386ceac6e42280",
+      "tool": "add_motor_drive"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "l_hip_motor",
+        "parameters": {
+          "frame": "NEMA23"
+        },
+        "position_m": [
+          0.25,
+          0.0,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "1756179997fb4570959129cd7d4540ba53eb317b342edd88434d62f78979dc50",
+      "error": null,
+      "index": 47,
+      "ok": true,
+      "revision": 145,
+      "scene_sha256": "85fe44b0ffd425d354675a376e5f5b835bbb13b55e602c78fa487852a0367763",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "l_hip_shaft_24",
+        "lead_m": 0.0,
+        "motor": "l_hip_motor",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 1.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "f6c2c85e4a15df0b62409859a12004c61421172390db089e42126b132a586f55",
+      "error": null,
+      "index": 48,
+      "ok": true,
+      "revision": 145,
+      "scene_sha256": "85fe44b0ffd425d354675a376e5f5b835bbb13b55e602c78fa487852a0367763",
+      "tool": "declare_drive"
+    },
+    {
+      "arguments": {
+        "builder": "stepper_motor",
+        "instance_id": "r_hip_motor",
+        "parameters": {
+          "frame": "NEMA23"
+        },
+        "position_m": [
+          -0.25,
+          0.0,
+          0.55
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": "af72ce7dc9ab330c758aab882f295ee1fd92dbe2718241e1e89e727a5a14c810",
+      "error": null,
+      "index": 49,
+      "ok": true,
+      "revision": 146,
+      "scene_sha256": "cff6afb326b2ef26c74b1ed6efdfed4564dd5dc7e7b0ad58abcfe5c7d3082e11",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "acceleration": 0.0,
+        "coulomb_friction": 0.0,
+        "duty_cycle": 1.0,
+        "efficiency": 0.7,
+        "joint": "r_hip_shaft_30",
+        "lead_m": 0.0,
+        "motor": "r_hip_motor",
+        "pulley_pitch_diameter_m": 0.0,
+        "ratio": 1.0,
+        "speed_derating": 1.0,
+        "torque_speed_curve": [],
+        "transmission": "direct",
+        "viscous_friction": 0.0
+      },
+      "design_sha256": "833876cb2325986f817812ece63a8c357e8967526dc3f7f54f64cf156161f9bd",
+      "error": null,
+      "index": 50,
+      "ok": true,
+      "revision": 146,
+      "scene_sha256": "cff6afb326b2ef26c74b1ed6efdfed4564dd5dc7e7b0ad58abcfe5c7d3082e11",
+      "tool": "declare_drive"
+    }
+  ],
+  "document_id": null,
+  "final_design_sha256": "833876cb2325986f817812ece63a8c357e8967526dc3f7f54f64cf156161f9bd",
+  "final_scene_sha256": "cff6afb326b2ef26c74b1ed6efdfed4564dd5dc7e7b0ad58abcfe5c7d3082e11",
+  "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "retired_reason": "Cannot replay under the current joint API, and cannot be repaired without fabricating provenance. The episode calls attach_to_joint 11 times against 8 joint names (l_shoulder, l_elbow, l_hip, l_knee and the r_ pair) and removes the instances add_revolute_joint generates (l_hip_housing_13, spec:bearing_6001_2rs_14, l_hip_shaft_15), but never calls add_revolute_joint. Nothing in the transcript records those joints' parents, ports, bearing designations, limits, or intent, so restoring it would mean authoring eight joints by hand and re-recording the result as recorded_by=model, which it would not be. Regenerate from a real session or delete.",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-269290cf8b3a",
+  "source_path": null,
+  "transcript_sha256": "306896c83f98479e3d3d051b0a6b5a6ac31ce60280194466d64b480b1d1e8997"
+}

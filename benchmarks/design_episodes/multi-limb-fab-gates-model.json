@@ -1,0 +1,431 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "specification": {
+          "description": "Test-only large free-standing articulated graph for fab-gate stress. Morphology-neutral IR; not a product template; not a locomotion claim.",
+          "free_standing": true,
+          "id": "multi_limb_fab_episode",
+          "joints": [
+            {
+              "child": "trunk",
+              "child_site": "from_base_pad",
+              "id": "j_base_pad_trunk",
+              "kind": "revolute",
+              "limits": [
+                -1.2,
+                1.2
+              ],
+              "parent": "base_pad",
+              "parent_site": "to_trunk",
+              "pose": 0.0
+            },
+            {
+              "child": "limb_0_seg_0",
+              "child_site": "from_trunk",
+              "id": "j_trunk_limb_0_seg_0",
+              "kind": "revolute",
+              "limits": [
+                -1.2,
+                1.2
+              ],
+              "parent": "trunk",
+              "parent_site": "to_limb_0_seg_0",
+              "pose": 0.0
+            },
+            {
+              "child": "limb_1_seg_0",
+              "child_site": "from_trunk",
+              "id": "j_trunk_limb_1_seg_0",
+              "kind": "revolute",
+              "limits": [
+                -1.2,
+                1.2
+              ],
+              "parent": "trunk",
+              "parent_site": "to_limb_1_seg_0",
+              "pose": 0.0
+            }
+          ],
+          "links": [
+            {
+              "id": "base_pad",
+              "material": "6061-T6 aluminium",
+              "name": "base pad",
+              "sites": [
+                {
+                  "id": "to_trunk",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.02
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#8A93A0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.28,
+                    0.04
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "trunk",
+              "material": "6061-T6 aluminium",
+              "name": "trunk",
+              "sites": [
+                {
+                  "id": "from_base_pad",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    -0.225
+                  ],
+                  "x_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "z_axis": [
+                    -0.0,
+                    -0.0,
+                    -1.0
+                  ]
+                },
+                {
+                  "id": "to_limb_0_seg_0",
+                  "position_m": [
+                    0.12,
+                    0.0,
+                    0.05
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "id": "to_limb_1_seg_0",
+                  "position_m": [
+                    -0.12,
+                    0.0,
+                    0.05
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#8A93A0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.22,
+                    0.16,
+                    0.45
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "limb_0_seg_0",
+              "material": "6061-T6 aluminium",
+              "name": "limb 0 seg 0",
+              "sites": [
+                {
+                  "id": "from_trunk",
+                  "position_m": [
+                    -0.14,
+                    -0.0,
+                    0.0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    -1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#8A93A0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.07,
+                    0.07
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "limb_1_seg_0",
+              "material": "6061-T6 aluminium",
+              "name": "limb 1 seg 0",
+              "sites": [
+                {
+                  "id": "from_trunk",
+                  "position_m": [
+                    0.14,
+                    -0.0,
+                    0.0
+                  ],
+                  "x_axis": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "z_axis": [
+                    1.0,
+                    -0.0,
+                    -0.0
+                  ]
+                }
+              ],
+              "solids": [
+                {
+                  "color_hex": "#8A93A0",
+                  "position_m": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "rotation_euler_xyz_rad": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "shape": "box",
+                  "size_m": [
+                    0.28,
+                    0.07,
+                    0.07
+                  ]
+                }
+              ]
+            }
+          ],
+          "name": "Fab-scale multi-limb free-standing fixture",
+          "root_link": "base_pad",
+          "root_transform": {
+            "position_m": [
+              0.0,
+              0.0,
+              0.02
+            ],
+            "rotation_euler_xyz_rad": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "design_sha256": "f612fa390d46ada55953ce50cb464cd016c2f3826128ea32f65f33ab4f1cba6a",
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "94aae1dc4ee4f34be13491add7795c03fef8c246d2dc80e1f21dca4bcf979f5e",
+      "tool": "compile_articulated_structure"
+    },
+    {
+      "arguments": {
+        "contract": {
+          "gates": [
+            "packaging_closed",
+            "evidence_status",
+            "harness_closed",
+            "structural_closed",
+            "traveler_closed"
+          ],
+          "require_bringup_pass": true,
+          "require_continuous_evidence": true,
+          "require_structural": true
+        },
+        "subsystem": ""
+      },
+      "design_sha256": null,
+      "error": "unpackaged_movable_joint:trunk; unpackaged_movable_joint:limb_0_seg_0; unpackaged_movable_joint:limb_1_seg_0; analytic_scope_insufficient_for_articulated:structure; bringup_unevaluated:bringup_free_base_hold",
+      "index": 1,
+      "ok": false,
+      "revision": null,
+      "scene_sha256": null,
+      "tool": "check_fabrication_readiness"
+    },
+    {
+      "arguments": {
+        "actuator_builder": "hobby_servo",
+        "clear_interference": true,
+        "compile_program": true,
+        "gearset_builder": "strain_wave_gearset",
+        "mount": true
+      },
+      "design_sha256": "e8b9aeb8efa2b92e4477db704f177c8498efb3c4c1ed11cc80dcf629a3371dd0",
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 5,
+      "scene_sha256": "2e7b33dd06571346781f87e43db106ed4cd2ea538ef3a63819a9fd13773aea53",
+      "tool": "package_all_movable_joints"
+    },
+    {
+      "arguments": {
+        "declare_pin_signals": true,
+        "pin_count": 2,
+        "place_supply": true,
+        "series": "jst_xh",
+        "supply_voltage_v": 6.0,
+        "supply_watts": 120.0
+      },
+      "design_sha256": "5237b1ecb7f8623c77187b2aeedf30f5755217f312b486f5a15b1723e44aaf88",
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 12,
+      "scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+      "tool": "scaffold_harness"
+    },
+    {
+      "arguments": {
+        "author": "episode",
+        "covers": [
+          "analytic_scope",
+          "deflection",
+          "buckling"
+        ],
+        "reason": "analytic beam checks do not cover articulated custom links; FEA pending"
+      },
+      "design_sha256": "d72f3b3e44a31c4da314d5572bcffc6058a9664adf45c952ab254785571a693a",
+      "error": null,
+      "index": 4,
+      "ok": true,
+      "revision": 12,
+      "scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+      "tool": "set_structural_waiver"
+    },
+    {
+      "arguments": {
+        "duration_s": 0.8,
+        "samples": 1500,
+        "targets": {}
+      },
+      "design_sha256": "9e13714037da925737ca48a9765004431c9f1b8a1a1ad6a0b334dc03e6e26d05",
+      "error": null,
+      "index": 5,
+      "ok": true,
+      "revision": 12,
+      "scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+      "tool": "hold_configuration"
+    },
+    {
+      "arguments": {},
+      "design_sha256": "428a8bbb006c6eb98ee3adae5c69a40dd1639af96055b03d4e00547e659507cc",
+      "error": null,
+      "index": 6,
+      "ok": true,
+      "revision": 12,
+      "scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+      "tool": "judge_free_base"
+    },
+    {
+      "arguments": {
+        "contract": {
+          "gates": [
+            "packaging_closed",
+            "evidence_status",
+            "harness_closed",
+            "structural_closed",
+            "traveler_closed"
+          ],
+          "require_bringup_pass": true,
+          "require_continuous_evidence": true,
+          "require_structural": true
+        },
+        "subsystem": ""
+      },
+      "design_sha256": "84159abfdd03babbd630c86d7f2d04b0df92c52b85d4e2d5792abbf1b0f3286a",
+      "error": null,
+      "index": 7,
+      "ok": true,
+      "revision": 12,
+      "scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+      "tool": "check_fabrication_readiness"
+    }
+  ],
+  "document_id": null,
+  "final_design_sha256": "84159abfdd03babbd630c86d7f2d04b0df92c52b85d4e2d5792abbf1b0f3286a",
+  "final_scene_sha256": "4cbdc0eb29af56d3f1ae101a275583ef91bc4f467c0d8dbce488884e2f2713be",
+  "initial_design_sha256": "0644e3ea19436be6101ee2f88f0c262b5da66696407a86a3015e526dcba58cf3",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "multi-limb-fab-gates",
+  "source_path": null,
+  "transcript_sha256": "2316606e9eccbc2c62db59e3606b167c5ab1d0bb719a44db92c4f9cdf882130f"
+}

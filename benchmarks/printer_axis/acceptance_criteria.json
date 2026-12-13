@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "criteria_set_id": "printer_axis_acceptance_v1",
+  "all_required": true,
+  "criteria": [
+    {
+      "id": "component_grounding",
+      "verifier": "schema_and_provenance",
+      "metric": "grounded_component_count",
+      "operator": "greater_than_or_equal",
+      "threshold": 10,
+      "unit": "component",
+      "additional_requirement": "Every record has either status real_component with a manufacturer source URL or status manufacturable_custom with an explicit process, material, and tolerances."
+    },
+    {
+      "id": "component_traceability",
+      "verifier": "schema_and_provenance",
+      "metric": "traceable_output_fraction",
+      "operator": "equal",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "id": "reject_nema23_bracket",
+      "verifier": "interface_rules",
+      "metric": "validation_error_code",
+      "operator": "equal",
+      "threshold": "incompatible_bolt_pattern",
+      "fixture": "components/printer_axis/variants/motor_bracket_incompatible_nema23.json"
+    },
+    {
+      "id": "reject_small_bore_bracket",
+      "verifier": "interface_rules",
+      "metric": "validation_error_code",
+      "operator": "equal",
+      "threshold": "insufficient_shaft_clearance",
+      "fixture": "components/printer_axis/variants/motor_bracket_incompatible_shaft_clearance.json"
+    },
+    {
+      "id": "detect_initial_inaccessible_fastener",
+      "verifier": "analytic_capsule_sweep",
+      "metric": "accessible",
+      "operator": "equal",
+      "threshold": false,
+      "operation_id": "tighten_rail_cross_pattern",
+      "required_blocker": "rail_end_safety_cover_generated_v1"
+    },
+    {
+      "id": "repair_fastener_access",
+      "verifier": "analytic_capsule_sweep",
+      "metric": "accessible",
+      "operator": "equal",
+      "threshold": true,
+      "operation_id": "tighten_rail_cross_pattern",
+      "same_query_geometry_as_initial": true
+    },
+    {
+      "id": "repaired_scene_clearance",
+      "verifier": "analytic_aabb",
+      "metric": "minimum_unintended_clearance_m",
+      "operator": "greater_than_or_equal",
+      "threshold": 0.002,
+      "unit": "m",
+      "scope_scene": "benchmarks/printer_axis/viewer_scene.json",
+      "scope_note": "All non-ignored pairs in the complete 14-component repaired analytic scene are checked. Ignored pairs are intentional mates, attachments, or enclosure overlaps that an AABB cannot resolve.",
+      "ignored_assembled_contact_pairs": [
+        ["belt_clamp_2mr6_generated_v1", "linear_carriage_hiwin_mgn12h"],
+        ["belt_clamp_2mr6_generated_v1", "timing_belt_gates_ll2mr06_cut650"],
+        ["drive_pulley_pololu_1817", "motor_bracket_nema17_generated_v1"],
+        ["drive_pulley_pololu_1817", "stepper_motor_17hs19_2004s1"],
+        ["drive_pulley_pololu_1817", "timing_belt_gates_ll2mr06_cut650"],
+        ["frame_extrusion_hfs5_2020_400", "linear_rail_hiwin_mgnr12_400"],
+        ["frame_extrusion_hfs5_2020_400", "motor_bracket_nema17_generated_v1"],
+        ["frame_extrusion_hfs5_2020_400", "rail_end_safety_cover_generated_v1"],
+        ["frame_extrusion_hfs5_2020_400", "stepper_motor_17hs19_2004s1"],
+        ["idler_pulley_openbuilds_smooth", "rail_end_safety_cover_generated_v1"],
+        ["idler_pulley_openbuilds_smooth", "timing_belt_gates_ll2mr06_cut650"],
+        ["limit_switch_omron_ss_5gl2", "rail_end_safety_cover_generated_v1"],
+        ["linear_carriage_hiwin_mgn12h", "linear_rail_hiwin_mgnr12_400"],
+        ["linear_carriage_hiwin_mgn12h", "timing_belt_gates_ll2mr06_cut650"],
+        ["linear_rail_hiwin_mgnr12_400", "motor_bracket_nema17_generated_v1"],
+        ["linear_rail_hiwin_mgnr12_400", "rail_end_safety_cover_generated_v1"],
+        ["motor_bracket_nema17_generated_v1", "stepper_motor_17hs19_2004s1"],
+        ["motor_bracket_nema17_generated_v1", "timing_belt_gates_ll2mr06_cut650"],
+        ["rail_end_safety_cover_generated_v1", "timing_belt_gates_ll2mr06_cut650"],
+        ["stepper_motor_17hs19_2004s1", "timing_belt_gates_ll2mr06_cut650"]
+      ]
+    },
+    {
+      "id": "operation_target_reachability",
+      "verifier": "analytic_spherical_workspace",
+      "metric": "reachable_target_fraction",
+      "operator": "equal",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "id": "rail_parallelism",
+      "verifier": "inspection",
+      "metric": "maximum_rail_parallelism_error_m",
+      "operator": "less_than_or_equal",
+      "threshold": 0.0002,
+      "unit": "m"
+    },
+    {
+      "id": "rail_fastener_torque",
+      "verifier": "symbolic_process",
+      "metric": "each_rail_fastener_torque_nm",
+      "operator": "within_closed_interval",
+      "minimum": 1.1,
+      "maximum": 1.3,
+      "required_count": 4,
+      "unit": "N.m"
+    },
+    {
+      "id": "usable_axis_travel",
+      "verifier": "acceptance_motion_test",
+      "metric": "collision_free_travel_m",
+      "operator": "greater_than_or_equal",
+      "threshold": 0.32,
+      "unit": "m"
+    },
+    {
+      "id": "belt_tension",
+      "verifier": "inspection",
+      "metric": "belt_static_tension_n",
+      "operator": "within_closed_interval",
+      "minimum": 30.0,
+      "maximum": 40.0,
+      "unit": "N"
+    },
+    {
+      "id": "deterministic_replay",
+      "verifier": "artifact_hash",
+      "metric": "same_seed_output_hash_match",
+      "operator": "equal",
+      "threshold": true
+    },
+    {
+      "id": "scene_envelope_completeness",
+      "verifier": "analytic_scene_kinematics",
+      "metric": "envelope_completeness_passed",
+      "operator": "equal",
+      "threshold": true,
+      "scope_scene": "benchmarks/printer_axis/viewer_scene.json",
+      "scope_note": "Every repaired viewer-scene object must declare a positive AABB and kind."
+    },
+    {
+      "id": "scene_support_grounding",
+      "verifier": "analytic_scene_kinematics",
+      "metric": "support_grounding_passed",
+      "operator": "equal",
+      "threshold": true,
+      "scope_scene": "benchmarks/printer_axis/viewer_scene.json",
+      "scope_note": "Every object must rest on the workspace surface or a declared support/attachment."
+    },
+    {
+      "id": "scene_drive_train_continuity",
+      "verifier": "analytic_scene_kinematics",
+      "metric": "drive_train_continuity_passed",
+      "operator": "equal",
+      "threshold": true,
+      "scope_scene": "benchmarks/printer_axis/viewer_scene.json",
+      "scope_note": "Motor/pulley coaxiality, belt tangency, cut-length margin, and clamp capture must pass."
+    },
+    {
+      "id": "scene_render_containment",
+      "verifier": "analytic_scene_kinematics",
+      "metric": "render_containment_passed",
+      "operator": "equal",
+      "threshold": true,
+      "scope_scene": "benchmarks/printer_axis/viewer_scene.json",
+      "scope_note": "Optional display primitives must lie inside each component's verified AABB."
+    }
+  ]
+}

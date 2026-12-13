@@ -1,0 +1,94 @@
+{
+  "calls": [
+    {
+      "arguments": {
+        "builder": "tslot_extrusion",
+        "instance_id": "column",
+        "parameters": {
+          "length_m": 0.3,
+          "profile": "2020"
+        },
+        "position_m": [
+          0.0,
+          0.0,
+          0.15
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 0,
+      "ok": true,
+      "revision": 1,
+      "scene_sha256": "c6541589eb2d86f4266d64135e6b1fe40d0a9750c77562c3a0d9d974fb8be4f8",
+      "tool": "add_part"
+    },
+    {
+      "arguments": {
+        "designation": "6001-2RS",
+        "housing_offset_m": 0.03,
+        "intent": "slide",
+        "limits": [
+          -1.5,
+          1.5
+        ],
+        "name": "pivot",
+        "parent": "column",
+        "parent_port": "slot_yp",
+        "roll_deg": 0.0
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 1,
+      "ok": true,
+      "revision": 7,
+      "scene_sha256": "0d922b6248f98745a99b7d63dd4a5916f89f2ddad82582bf6b4657119eff40eb",
+      "tool": "add_revolute_joint"
+    },
+    {
+      "arguments": {
+        "frame": "NEMA17",
+        "joint_name": "pivot",
+        "mount_on": null,
+        "mount_port": null,
+        "name": null,
+        "profile": "2020",
+        "ratio": 1.0,
+        "required_nm": 0.2
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 2,
+      "ok": true,
+      "revision": 13,
+      "scene_sha256": "0d922b6248f98745a99b7d63dd4a5916f89f2ddad82582bf6b4657119eff40eb",
+      "tool": "add_motor_drive"
+    },
+    {
+      "arguments": {
+        "document_id": "library_driven_pivot"
+      },
+      "design_sha256": null,
+      "error": null,
+      "index": 3,
+      "ok": true,
+      "revision": 13,
+      "scene_sha256": "0d922b6248f98745a99b7d63dd4a5916f89f2ddad82582bf6b4657119eff40eb",
+      "tool": "save_design"
+    }
+  ],
+  "document_id": "library_driven_pivot",
+  "final_design_sha256": "",
+  "final_scene_sha256": "0d922b6248f98745a99b7d63dd4a5916f89f2ddad82582bf6b4657119eff40eb",
+  "initial_design_sha256": "",
+  "initial_scene_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "recorded_by": "model",
+  "sample": null,
+  "schema_version": "1.0",
+  "session_id": "design-c9d4fa7a5783",
+  "source_path": null
+}
