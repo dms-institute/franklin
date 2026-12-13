@@ -2330,6 +2330,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._json(self.session.report())
             if route == "/api/sourcing":
                 from .partspec import load_pack_manifests
+                from .procurement import procurement_handoff
                 from .sourcing import bom_completeness, shopping_list, shopping_list_markdown
 
                 report = bom_completeness(self.session.assembly)
@@ -2338,6 +2339,7 @@ class _Handler(BaseHTTPRequestHandler):
                     {
                         **report.as_dict(),
                         "shopping_list": shop,
+                        "procurement": procurement_handoff(shop, self.session.assembly.name),
                         "shopping_markdown": shopping_list_markdown(self.session.assembly),
                         "packs": [pack.model_dump(mode="json") for pack in load_pack_manifests()],
                         "note": (
