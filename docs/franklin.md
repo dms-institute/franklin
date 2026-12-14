@@ -1115,3 +1115,7 @@ For a longer map and how to extend Franklin without lying about fidelity, see
 `docs/development.md`.
 
 Design Studio supports [local AI servers](local-ai.md) for model commentary and tool-assisted proposals.
+
+## Assembly video
+
+Local Studio's Build guide includes Generate assembly video (MP4). The CLI also accepts a validated device archive with `pa build-guide device.fdev.zip --video artifacts/device.mp4`. See [installation and trace requirements](video-guide.md).
