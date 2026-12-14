@@ -2813,6 +2813,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         try:
             body = self._body()
+            if route == "/api/guide/video":
+                from ..tutorials.video import studio_video
+                return studio_video(self)
             if route in {
                 "/api/modules/neuro/field",
                 "/api/modules/neuro/agent",
@@ -4317,7 +4320,8 @@ class _Handler(BaseHTTPRequestHandler):
         if not assembly.instances:
             return _simple_page("Build guide", "<h1>Build guide</h1><p>The design is empty.</p>")
         text = build_guide_markdown(assembly, plan_build(assembly))
-        return _simple_page("Build guide", f"<h1>Build guide</h1><pre>{html.escape(text)}</pre>")
+        from ..tutorials.video import VIDEO_BUTTON
+        return _simple_page("Build guide", "<h1>Build guide</h1>" + VIDEO_BUTTON + f"<pre>{html.escape(text)}</pre>")
 
     def _shopping_page(self) -> bytes:
         from .sourcing import shopping_list_markdown
