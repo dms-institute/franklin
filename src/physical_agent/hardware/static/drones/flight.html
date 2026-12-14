@@ -3,13 +3,26 @@
 <title>PhysIDE · Flight simulator</title><link rel="stylesheet" href="./flight.css">
 <script type="module" src="./flight-ui.mjs"></script></head>
 <body><header><a href="/drones">← Airframe configurator</a><h1>Drone flight laboratory</h1><p>Simulated quadcopter · deterministic physics · procedural FPV camera</p></header>
-<main><section class="screen"><div class="bar"><span>FPV CAMERA</span><span id="status" role="status">Ready</span></div><canvas id="camera" width="320" height="180" aria-label="Simulated drone first-person camera"></canvas><div class="bar"><span id="telemetry"></span><span>90° horizontal FOV</span></div></section>
-<aside><h2>Flight controls</h2><p>Simulation only. Starts in a level hover. Use the sliders or keyboard while flying.</p>
-<label for="throttle">Throttle (W / S)<output id="throttle-out"></output></label><input id="throttle" type="range" min="0" max="1" step=".01" value=".5">
+<main><section class="screen"><div class="bar"><span>FPV CAMERA</span><span id="status" role="status">Ready</span></div><canvas id="camera" width="320" height="180" aria-label="Simulated drone first-person camera"></canvas><div class="bar"><span id="telemetry"></span><span>90° horizontal FOV</span></div><canvas id="track" width="840" height="330" aria-label="External view with three-dimensional flight trail"></canvas>
+<div class="lab"><h2>Landing impact</h2><p id="contact">No ground contact yet.</p>
+<p>Compare complete skid pairs at equal installed mass. Enter one loading curve per line, starting at 0,0. Use displacement in mm and force in N. Blank curves remain untested.</p>
+<label for="speed">Vertical speed (m/s)</label> <input id="speed" type="number" min="0" step="any" value="2">
+<label for="travel">Available stroke (mm)</label> <input id="travel" type="number" min="0" step="any" placeholder="mm">
+<button id="useContact">Use last contact</button>
+<p id="demand"></p><div class="curves"></div>
+<button id="compare">Compare at current mass</button>
+<p id="results" aria-live="polite"></p>
+<p>Vertical loading only. Peak force covers the supplied curve only. Loading work can include elastic rebound. No fracture, oblique collision or damage prediction.</p></div></section>
+<aside><h2>Aircraft</h2>
+<select id="aircraft" aria-label="Aircraft"><option value="demo">Generic demo</option><option value="saved">Saved configurator quad</option><option value="file">Open quad project JSON</option><option value="wren">Wren 4 · v0.5.1 fit prototype</option></select>
+<input id="projectFile" hidden type="file" accept=".json" aria-label="Quad project JSON">
+<div id="wren" hidden><p>DarwinFPV 1504 2300KV · Gemfan 4023 · CNHL Black 4S 1500 mAh · 208 mm diagonal. Enter data for this combination, including skids in total mass.</p>
+<label>Total g <input type="number" id="grams"></label><label>Each motor g <input type="number" id="motorG"></label><label>Static N per motor <input type="number" id="thrustN"></label></div>
+<button id="apply">Load &amp; reset</button><p id="profile" role="status"></p><h2>Flight controls</h2><p>Simulation only. Starts in a level hover. Use sliders or keyboard. Test flight runs two maneuvers then cuts simulated power for a drop.</p>
+<label for="throttle">Throttle (W / S)<output id="throttle-out"></output></label><input id="throttle" type="range" min="0" max="1" step="any" value=".5">
 <label for="roll">Roll (A / D)<output id="roll-out"></output></label><input id="roll" type="range" min="-1" max="1" step=".01" value="0">
 <label for="pitch">Pitch (↑ / ↓)<output id="pitch-out"></output></label><input id="pitch" type="range" min="-1" max="1" step=".01" value="0">
 <label for="yaw">Yaw (Q / E)<output id="yaw-out"></output></label><input id="yaw" type="range" min="-1" max="1" step=".01" value="0">
-<div class="actions"><button id="play">Start</button><button id="reset">Reset</button><button id="record">Export trace</button></div>
+<div class="actions"><button id="play">Start</button><button id="demo">Test flight</button><button id="reset">Reset</button><button id="record">Export trace</button></div>
 <label for="seed">Scene seed</label><input id="seed" type="number" min="0" max="2147483647" value="42">
-<h2>AI connection</h2><p>Use the local JSON-lines simulator to feed camera frames and telemetry into your own controller. See the repository's <a href="https://github.com/dmsinstitute/franklin/blob/main/docs/drone-flight-simulator.md">API guide</a>.</p>
-<p class="note">Generic estimated model, not tied to the current airframe. Flat procedural grass, no buildings, sensor calibration, or physical flight qualification.</p></aside></main></body></html>
+<p class="note">Estimated only. Inertia uses a centered plate and four motor masses. Generic drag, motor lag, camera and yaw response. No battery discharge or flight qualification.</p></aside></main></body></html>

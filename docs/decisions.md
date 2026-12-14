@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Drone landing loads
+
+Keep contact postprocessing independent of the generic termination rule. Compare loading curves without assigning strength or dissipation from a topology name.
+
 ## Hosted Studio workspace
 
 Use a browser-scoped workspace for files created or opened in the hosted

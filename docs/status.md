@@ -1,5 +1,9 @@
 # Implementation status
 
+## Drone flight lab
+
+Local estimated flight supports saved quads and Wren fit geometry. The impact screen needs supplied curves. Matched Wren measurements and physical validation remain missing.
+
 Chronological log of what landed. For **what Franklin is and how to use it**,
 read [franklin.md](franklin.md). For **how to extend it**, read
 [development.md](development.md).

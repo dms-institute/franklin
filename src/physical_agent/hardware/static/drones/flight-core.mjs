@@ -35,13 +35,13 @@ function action(input){
     yaw:boundedNumber(input.yaw,-1,1,"yaw")};
 }
 export class FlightSim {
-  constructor(seed=42){this.reset(seed);}
+  constructor(seed=42,model=MODEL){this.model=model;this.reset(seed);}
   reset(seed=42){
     this.seed=boundedNumber(seed,0,2147483647,"seed");
     if(!Number.isInteger(seed))throw new RangeError("seed must be integer");
     this.position=[0,0,1.2];this.velocity=[0,0,0];this.q=[1,0,0,0];
-    this.omega=[0,0,0];this.rotors=Array(4).fill(MODEL.massKg*MODEL.gravity/4);
-    this.ticks=0;this.done=false;this.reason=null;this.contacts=0;
+    this.omega=[0,0,0];this.rotors=Array(4).fill(this.model.massKg*this.model.gravity/4);
+    this.impact=null;this.ticks=0;this.done=false;this.reason=null;this.contacts=0;
     return this.observe();
   }
   // Fixed dt, four rotor forces and torques, body-frame Euler rotational dynamics.
@@ -51,14 +51,14 @@ export class FlightSim {
     boundedNumber(steps,1,24,"steps");
     if(!Number.isInteger(steps))throw new RangeError("steps must be integer");
     if(this.done)return this.observe();
-    const m=MODEL, arm=m.armM/Math.sqrt(2);
-    const motors=[[arm,arm,1],[-arm,arm,-1],[-arm,-arm,1],[arm,-arm,-1]];
+    const m=this.model, arm=m.armM/Math.sqrt(2), dx=m.x??arm, dy=m.y??arm;
+    const motors=[[dx,dy,1],[-dx,dy,-1],[-dx,-dy,1],[dx,-dy,-1]];
     for(let k=0;k<steps&&!this.done;k++){
       const demand=[u.roll*2.0,u.pitch*2.0,u.yaw*1.7];
       const torques=demand.map((v,i)=>clamp((v-this.omega[i])*m.inertia[i]*9,-0.24,0.24));
       const thrust=u.throttle*m.maxRotorN;
       const motorCommands=motors.map(([x,y,spin])=>clamp(thrust+
-        torques[0]*y/(4*arm*arm)-torques[1]*x/(4*arm*arm)+torques[2]*spin/(4*m.yawArm),0,m.maxRotorN));
+        torques[0]*y/(4*dy*dy)-torques[1]*x/(4*dx*dx)+torques[2]*spin/(4*m.yawArm),0,m.maxRotorN));
       const lag=1-Math.exp(-DT/m.motorLagS);
       this.rotors=this.rotors.map((v,i)=>v+(motorCommands[i]-v)*lag);
       let tau=[0,0,0], total=0;
@@ -76,7 +76,10 @@ export class FlightSim {
       this.ticks++;
       if(this.position[2]<m.groundClearanceM){
         const impact=-this.velocity[2], up=rotate(this.q,[0,0,1])[2];
-        if(impact>0.08)this.contacts++;
+        if(impact>0.08){
+          this.contacts++;
+          this.impact={tick:this.ticks,normal_m_s:impact,normal_J:m.massKg*impact**2/2,up};
+        }
         this.position[2]=m.groundClearanceM;
         this.velocity=[this.velocity[0]*0.93,this.velocity[1]*0.93,Math.max(0,this.velocity[2])];
         if(impact>2.5||up<0.65){this.done=true;this.reason="ground_impact";}
@@ -92,7 +95,7 @@ export class FlightSim {
     return {seed:this.seed,tick:this.ticks,time_s:this.ticks*DT,
       position_m:this.position.slice(),velocity_m_s:this.velocity.slice(),
       attitude_wxyz:this.q.slice(),angular_velocity_body_rad_s:this.omega.slice(),
-      rotor_thrust_n:this.rotors.slice(),ground_contacts:this.contacts,done:this.done,
+      rotor_thrust_n:this.rotors.slice(),impact:this.impact,ground_contacts:this.contacts,done:this.done,
       termination_reason:this.reason,physical_validation:false,fidelity:"estimated"};
   }
 }

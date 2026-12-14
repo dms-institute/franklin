@@ -84,6 +84,8 @@ page and a Studio chip so visitors are told to install. Default is
 
 ## PhysIDE Drones
 
+The [flight lab](drone-flight-simulator.md) accepts saved quad designs or explicit Wren inputs. Test flight displays a simulated trajectory and records contact speed for comparing supplied skid curves.
+
 The [airframe configurator](https://physide.org/drones) offers fixed-wing,
 lift-and-cruise hybrid, and quadcopter projects. Adjust settings in the left
 panel and inspect the assembly or an individual part on the print bed. The

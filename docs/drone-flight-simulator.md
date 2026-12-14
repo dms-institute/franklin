@@ -1,6 +1,6 @@
-# Drone flight simulator (v0.1)
+# Drone flight simulator (v0.2)
 
-The Drones workspace links to a browser-local FPV simulator. This is a generic,
+The Drones workspace links to a browser-local FPV simulator. The default is a generic,
 estimated quadrotor with SI-unit rigid-body dynamics, gravity, drag, four
 lagged rotor thrust states, angular inertia, a simulated rate controller and
 simple ground contact. It starts at 1.2 m in hover. It is not calibrated to
@@ -81,11 +81,64 @@ finally:
 No real-world flight, positioning, or hardware communications are implemented.
 Limitations include approximate inertia and drag, no wind, no ground effect,
 no rotor wash, no detailed contact geometry or camera lens distortion. The
-existing aerial engineering adapters are unchanged. Future integration with a
-specific Franklin sizing report requires validated parameter mapping.
+existing aerial engineering adapters are unchanged. See the input contract below.
 
 Run the deterministic tests:
 
 ```sh
 node tests/unit/drone_flight_sim.mjs
 ```
+
+## Airframe and impact lab
+
+Choose **Saved configurator quad** or open the exported project JSON. Select
+lift motors first, then enter the mass excluding selected profiles (include
+the skids) and static thrust in N per motor for the selected motor, propeller
+and pack. Reload after edits. JSON-lines reset also accepts a `design` project.
+Reset without a design returns that interface to the generic demo.
+
+The flight lab uses profile masses, the generated rotor coordinates and a
+linear fraction of the entered static thrust. A centered rectangular plate
+approximates the remaining mass. Each motor is a point at its hub. Roll and
+pitch inertia use the plate plus four parallel-axis contributions. Yaw uses
+their sum. Pack placement, propeller dynamics, voltage sag, controller behavior,
+drag, motor lag and camera optics have no part-specific calibration.
+
+Wren uses the v0.5.1 fit revision in designs/wren-4-v0.5. The first passing
+layout in build.py has a 104 mm radius. BOM.csv identifies the combination
+and README.md records the 183 g pack. Supply the **inclusive** mass, individual
+motor mass and thrust. A motor KV rating cannot substitute for thrust data.
+The fit prototype remains unpowered. Hover initialization rejects insufficient
+thrust. A valid input set does not establish compatibility or airworthiness.
+
+**Test flight** applies repeatable simulated inputs, then cuts simulated
+thrust at eight seconds. The enlarged diagram follows the solver. At contact,
+Franklin records vertical speed before clipping velocity. Use last contact
+requires a nearly upright frame. The comparison is postprocessing, with no
+feedback to flight termination, rebound, rotation or structural damage.
+
+## Which skid should be tested first?
+
+Use a rotated hexagonal baseline and a re-entrant candidate alongside the
+branching prototype. A [printed TPU impact comparison](https://doi.org/10.1155/amse/1234886)
+found high absorption for Hex-90 and relatively low peak force for Re-ent-0.
+The [tree-core study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11818837/)
+reported improved specific absorption with branching order in quasi-static
+sandwich compression. Neither establishes a winner for a small printed skid.
+
+Compare complete pairs on the same inert fixture. Match installed mass,
+stroke, material, orientation, conditioning and loading speed. Record print
+settings, specimen ID, force and displacement calibration, repeat trials and
+unloading separately. Retain the full raw record. For each comparison paste
+the loading branch in mm,N from zero to the usable stroke, one point per
+line. Use a common speed and no extrapolation. Reject a candidate that runs
+out of stroke before comparing peak forces. Repeat at other orientations
+and rates before generalizing.
+
+The vertical screen integrates a piecewise linear loading curve F(x).
+At the first stop, integral F dx = m v²/2 + mgx. With travel d the required
+mean force is m v²/(2d) + mg. Remaining energy at the last sample implies
+unresolved stopping load. A peak on a truncated curve is a lower bound.
+Loading work includes recoverable energy. No dissipation or damage threshold
+is inferred. Trace exports include model inputs, seed, commands and the last
+valid comparison inputs. No empirical curves are bundled.
