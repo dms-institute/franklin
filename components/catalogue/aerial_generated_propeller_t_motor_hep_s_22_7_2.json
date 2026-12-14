@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "id": "propeller_tmotor_hep_s_22_7_2",
+  "kind": "propeller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "HEP-S 22*7.2",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2026/hep-s-series-carbon-fiber-prop_0727/1424.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.045,
+    "frame": "rotor_axis",
+    "bounding_box_m": [
+      0.5588,
+      0.5588,
+      0.01397
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hub",
+      "type": "mechanical.propeller_hub",
+      "parameters": {
+        "diameter_m": 0.5588
+      }
+    }
+  ],
+  "performance": {
+    "diameter_m": 0.5588,
+    "kv_rpm_per_v": 170.0,
+    "max_thrust_n": 117.6798,
+    "pitch_m": 0.18288
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": true,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated. published 22 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 6866fbe4a97d039b3c385187b4677b34ca462afeff9ef5792073c9cc5285dbca; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 22 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "6866fbe4a97d039b3c385187b4677b34ca462afeff9ef5792073c9cc5285dbca"
+  }
+}
