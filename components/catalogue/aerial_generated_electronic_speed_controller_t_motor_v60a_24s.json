@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "electronic_speed_controller_tmotor_v60a_24s",
+  "kind": "electronic_speed_controller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "V60A 24S",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2025/V-Series_0930/1279.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.2835,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.115,
+      0.057,
+      0.0265
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "dc_in",
+      "type": "electrical.dc_power_input",
+      "parameters": {}
+    },
+    {
+      "id": "motor_out",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "control",
+      "type": "signal.motor_control",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "continuous_current_a": 35.0,
+    "peak_current_a": 65.0
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 5a2c63a4701b9569231055d90a589b1f63127f0f7dea06001bcc74cb44aac754; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 115*57*26.5mm (L*W*H) from field 'Size'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "5a2c63a4701b9569231055d90a589b1f63127f0f7dea06001bcc74cb44aac754"
+  }
+}
