@@ -1,0 +1,9 @@
+{
+  "name": "Franklin Physical IDE",
+  "short_name": "Franklin",
+  "description": "Offline-capable physical engineering workbench for Auto, Print, Drones, and Studio.",
+  "start_url": "/print",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#38bdf8"
+}

@@ -2012,6 +2012,12 @@ class _Handler(BaseHTTPRequestHandler):
                     ))
                 return self._send(_fallback_landing_page(profile))
             if route == "/studio":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if query.get("view") == ["serviceability"]:
+                    from .service_page import service_page
+
+                    body = service_page(self.session.assembly, query)
+                    return self._send(_simple_page("Build & repair", body))
                 host = self.headers.get("Host", "").partition(":")[0].lower()
                 if host in {"physide.org", "www.physide.org"}:
                     return self._send(HOSTED_EDITOR_HTML.encode())
@@ -4311,6 +4317,139 @@ class _Handler(BaseHTTPRequestHandler):
                         "sha256": document.content_sha256[:12],
                     }
                 )
+            if route == "/api/auto/diagnose":
+                from .auto_diagnostics import AutoEvidenceInput, diagnose_auto_case
+
+                report = diagnose_auto_case(AutoEvidenceInput.model_validate(body))
+                return self._json(report.model_dump())
+            if route == "/api/auto/compare-options":
+                from .auto_diagnostics import FabricationCostInputs, compare_auto_options
+
+                fab = FabricationCostInputs.model_validate(body.get("fabrication") or {})
+                cmp = compare_auto_options(
+                    str(body.get("case_id") or "auto-case-1"),
+                    str(body.get("component_category") or "unknown"),
+                    fab,
+                    repair_cost_usd=body.get("repair_cost_usd"),
+                    repair_hours=body.get("repair_hours"),
+                    stock_part_cost_usd=body.get("stock_part_cost_usd"),
+                    stock_shipping_usd=body.get("stock_shipping_usd"),
+                    stock_lead_time_hours=body.get("stock_lead_time_hours"),
+                )
+                return self._json(cmp.model_dump())
+            if route == "/api/learn/roller-check":
+                from physical_agent.tutorials.roller_planner import (
+                    blocked_cover_roller_sequence,
+                    check_assembly_sequence,
+                    replan_obstructed_sequence,
+                    roller_between_cheeks_fixture,
+                )
+
+                fixture = roller_between_cheeks_fixture(
+                    spacer_thickness_mm=float(body.get("spacer_thickness_mm", 4.0))
+                )
+                seq = body.get("sequence") or blocked_cover_roller_sequence()
+                initial = check_assembly_sequence(fixture, seq)
+                replanned_seq, replanned = replan_obstructed_sequence(fixture, seq)
+                return self._json(
+                    {
+                        "initial": initial.model_dump(),
+                        "replanned_sequence": replanned_seq,
+                        "replanned": replanned.model_dump(),
+                        "physical_validation": False,
+                    }
+                )
+            if route == "/api/care/variants":
+                from .care_designs import (
+                    bowl_cup_stabilizer_variants,
+                    thumb_operated_fork_variants,
+                )
+
+                return self._json(
+                    {
+                        "fork_variants": [v.model_dump() for v in thumb_operated_fork_variants()],
+                        "stabilizer_variants": [
+                            v.model_dump() for v in bowl_cup_stabilizer_variants()
+                        ],
+                        "physical_validation": False,
+                    }
+                )
+            if route == "/api/procurement/optimize-baskets":
+                import time
+
+                from .basket_optimizer import FeedOffer, optimize_baskets
+
+                reqs = {str(k): int(v) for k, v in (body.get("requirements") or {}).items()}
+                offers = [FeedOffer.model_validate(o) for o in (body.get("offers") or [])]
+                now_epoch = float(body.get("now_epoch", time.time()))
+                res = optimize_baskets(reqs, offers, now_epoch=now_epoch)
+                return self._json(res.model_dump())
+            if route == "/api/print/catalog/search":
+                from .print_catalog import CatalogDesignEntry, search_catalog
+
+                entries = [
+                    CatalogDesignEntry.model_validate(e) for e in (body.get("entries") or [])
+                ]
+                res = search_catalog(
+                    entries,
+                    query=body.get("query"),
+                    category=body.get("category"),
+                    compatibility=body.get("compatibility"),
+                    tool=body.get("tool"),
+                    skill=body.get("skill"),
+                    max_price_usd=body.get("max_price_usd"),
+                    min_evidence_stage=body.get("min_evidence_stage"),
+                    exclude_safety_critical=bool(body.get("exclude_safety_critical", False)),
+                )
+                return self._json(res.model_dump())
+            if route == "/api/print/collections/bundle":
+                from .print_catalog import CatalogDesignEntry, build_offline_collection
+
+                entries = [
+                    CatalogDesignEntry.model_validate(e) for e in (body.get("entries") or [])
+                ]
+                bundle = build_offline_collection(
+                    str(body.get("collection_id") or "field-collection"),
+                    str(body.get("title") or "Offline Field Collection"),
+                    entries,
+                    include_video=bool(body.get("include_video", False)),
+                    bandwidth_mbps=float(body.get("bandwidth_mbps", 1.0)),
+                )
+                return self._json(bundle.model_dump())
+            if route == "/api/robotics/terrain-matrix":
+                from .robotics_trials import TerrainRunRecord, evaluate_terrain_matrix
+
+                runs = [TerrainRunRecord.model_validate(r) for r in (body.get("runs") or [])]
+                report = evaluate_terrain_matrix(
+                    runs,
+                    legs_extra_cost_usd=body.get("legs_extra_cost_usd"),
+                    legs_extra_hours_per_year=body.get("legs_extra_hours_per_year"),
+                    service_years=float(body.get("service_years", 5.0)),
+                )
+                return self._json(report.model_dump())
+            if route == "/api/robotics/wren4-audit":
+                from .robotics_trials import WrenBomLine, audit_wren4_bom
+
+                lines = [WrenBomLine.model_validate(row) for row in (body.get("lines") or [])]
+                audit = audit_wren4_bom(
+                    lines,
+                    target_min_usd=float(body.get("target_min_usd", 130.0)),
+                    target_max_usd=float(body.get("target_max_usd", 150.0)),
+                    simulation_verified=bool(body.get("simulation_verified", False)),
+                    bench_verified=bool(body.get("bench_verified", False)),
+                    flight_verified=bool(body.get("flight_verified", False)),
+                )
+                return self._json(audit.model_dump())
+            if route == "/api/media/revision-bundle":
+                from physical_agent.tutorials.media_pipeline import build_revision_media_bundle
+
+                bundle = build_revision_media_bundle(
+                    str(body.get("design_id") or "design-1"),
+                    str(body.get("title") or "Design Revision"),
+                    str(body.get("revision_sha256") or "rev-0"),
+                    includes_simulation=bool(body.get("includes_simulation", True)),
+                )
+                return self._json(bundle.model_dump())
         except EditorError as exc:
             return self._json({"error": str(exc)}, 400)
         except KeyError as exc:

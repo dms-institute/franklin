@@ -1,0 +1,30 @@
+{
+  "schema_version": "franklin.care_design.v1",
+  "design_id": "care_fork",
+  "title": "Franklin Care Thumb-Operated Fork (Comparison Set)",
+  "category": "utensil",
+  "license_spdx": "Apache-2.0",
+  "physical_validation": false,
+  "food_contact_review_required": true,
+  "notes": "Compares printed flex-arm, reversible geared slider, and removable metal-fork pusher. Keep early prints for mechanical bench evaluation until qualified food-contact and cleaning review is complete.",
+  "variants": [
+    {
+      "mechanism_id": "care-fork-flex-arm",
+      "variant_kind": "flex_arm_printed",
+      "bounding_box_mm": [181.3, 26.0, 20.4],
+      "solid_volume_cm3": 35.19
+    },
+    {
+      "mechanism_id": "care-fork-geared-slider",
+      "variant_kind": "reversible_geared_slider",
+      "bounding_box_mm": [182.0, 28.0, 22.0],
+      "solid_volume_cm3": 38.4
+    },
+    {
+      "mechanism_id": "care-fork-metal-pusher",
+      "variant_kind": "removable_cutlery_pusher",
+      "bounding_box_mm": [96.0, 24.0, 18.0],
+      "solid_volume_cm3": 14.2
+    }
+  ]
+}

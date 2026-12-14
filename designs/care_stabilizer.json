@@ -1,0 +1,24 @@
+{
+  "schema_version": "franklin.care_design.v1",
+  "design_id": "care_stabilizer",
+  "title": "Franklin Care Bowl & Cup Stabilizer (Comparison Set)",
+  "category": "eating_aid",
+  "license_spdx": "Apache-2.0",
+  "physical_validation": false,
+  "food_contact_review_required": true,
+  "notes": "Compares soft-jaw dual-button base with removable ballast and cup riser against all-plastic 3-jaw spiral slider/ratchet and baseline suction mat. Bench evaluation only until qualified review.",
+  "variants": [
+    {
+      "mechanism_id": "care-stabilizer-soft-jaw",
+      "variant_kind": "soft_jaw_dual_button",
+      "bounding_box_mm": [195.0, 195.0, 62.0],
+      "solid_volume_cm3": 215.0
+    },
+    {
+      "mechanism_id": "care-stabilizer-plastic-slider",
+      "variant_kind": "all_plastic_slider_ratchet",
+      "bounding_box_mm": [190.0, 190.0, 56.0],
+      "solid_volume_cm3": 188.0
+    }
+  ]
+}

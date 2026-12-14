@@ -14,6 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+video = ["numpy>=1.26", "Pillow>=10.1", "moderngl>=5.10,<6"]
 agent = ["mcp>=1.28,<2"]
 cad = ["cadquery>=2.4,<3"]
 simulation = ["mujoco==3.10.0"]
@@ -50,8 +51,11 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 physical_agent = [
+  "tutorials/*.frag",
+  "tutorials/service-bay.json",
   "hardware/static/fonts/*",
   "hardware/static/site/*",
+  "hardware/static/studio/*",
   "hardware/static/parts/*",
   "hardware/static/drones/*",
   "hardware/static/thumbs/builders/*",

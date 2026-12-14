@@ -1,6 +1,6 @@
-import {componentSlots, componentAlternatives, swap, analysisFields, alternatives, bounds, build, categories, design, fieldsFor, readDesign, simulate} from "./model.mjs?v=4";
+import {componentSlots, componentAlternatives, swap, analysisFields, alternatives, bounds, build, categories, design, fieldsFor, printMesh, readDesign, simulate} from "./model.mjs?v=4";
 import {makePackage, stl} from "./export.mjs?v=4";
-import {Viewport} from "./viewport.mjs?v=3";
+import {mountFranklinWorkbenchHUD} from "/static/studio/workbench-hud.mjs?v=1";
 
 const $ = (id) => document.getElementById(id);
 const text = (tag, value, className) => {
@@ -33,7 +33,39 @@ function restoreTransfer() {
 let project = restoreTransfer();
 let model;
 let pending = 0;
-const viewport = new Viewport($("viewport"));
+const workbench = mountFranklinWorkbenchHUD({
+  domain: "drones",
+  headerActionsEl: document.querySelector(".project-actions"),
+  viewportContainerEl: document.querySelector(".viewport"),
+  canvasEl: $("viewport"),
+  getDomainContext: () => ({
+    airframe: project?.type,
+    preset: project?.preset,
+    values: project?.values,
+    part_count: model?.parts?.length || 0,
+  }),
+});
+const viewport = {
+  orient: (name) => workbench.scene.orient(name),
+  magnify: (factor) => workbench.scene.magnify(factor),
+  setScene(m, proj, partName) {
+    const item = m.parts.find((entry) => entry.name === partName);
+    const meshes = item
+      ? [{name: item.name, triangles: printMesh(item), color: item.color || [56, 152, 224]}]
+      : m.parts.map((p, idx) => ({
+          name: p.name,
+          triangles: p.triangles,
+          color: p.color || (idx % 2 === 0 ? [56, 152, 224] : [78, 178, 165]),
+        }));
+    workbench.setMeshes(meshes);
+    const checks = (m.checks || []).map((c) => ({
+      label: c.label || c.message || c.id || "check",
+      status: c.ok === false || c.status === "review" ? "warn" : "pass",
+    }));
+    checks.unshift({label: `${m.parts.length} parts · ${proj.type}`, status: "pass"});
+    workbench.setValidation(checks);
+  },
+};
 
 function remember() {
   try {

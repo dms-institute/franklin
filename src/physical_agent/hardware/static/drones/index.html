@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Customize hobby and classroom airframes, compare geometry, and export parts for your slicer.">
   <title>PhysIDE Drones · Airframe configurator</title>
+  <link rel="manifest" href="/static/site/manifest.webmanifest">
   <link rel="stylesheet" href="/static/drones/workspace.css?v=3">
-  <script type="module" src="/static/drones/workspace.mjs?v=4"></script>
+  <link rel="stylesheet" href="/static/studio/workbench-hud.css?v=1">
+  <script type="module" src="/static/drones/workspace.mjs?v=5"></script>
 </head>
 <body>
 <header class="topbar">
@@ -15,10 +17,12 @@
     <div><h1>PhysIDE <b>Drones</b></h1><p>Airframe configurator</p></div>
   </div>
   <div class="project-actions">
+    <a href="/auto">Auto</a>
+    <a href="/print">Print</a>
     <a href="/static/drones/flight.html">Flight simulator</a>
     <button id="open" type="button">Open project</button>
     <button id="save" type="button">Save project</button>
-    <a id="studio" href="https://physide.org/studio">Franklin Studio <span aria-hidden="true">↗</span></a>
+    <a id="studio" href="/studio">Franklin Studio <span aria-hidden="true">↗</span></a>
     <a href="https://dmsinstitute.org" data-dms-institute="nav">DMS Institute</a>
     <input id="project-file" type="file" accept=".json,application/json" hidden>
   </div>

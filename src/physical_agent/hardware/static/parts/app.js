@@ -1,5 +1,5 @@
 import { scan } from "./scan.js?v=7";
-import { brief, propose } from "./coach.js?v=7";
+import { brief, propose } from "./coach.js?v=9";
 import { coachwork } from "./coachwork.js?v=7";
 import {
   parseLibrary,
@@ -20,6 +20,7 @@ import {
 import { zipSync } from "./zip.js";
 const $ = (id) => document.getElementById(id),
   auto = location.pathname.startsWith("/auto");
+const countLabel = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
 const msg = (s) => ($("message").textContent = s);
 function action(id, fn, event = "click") {
   $(id).addEventListener(event, async (e) => {
@@ -73,9 +74,53 @@ function assign(obj) {
 }
 const read = (keys) =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, $(k).valueAsNumber]));
-import { viewer } from "./view.js?v=7";
+import { mountFranklinWorkbenchHUD } from "/static/studio/workbench-hud.mjs?v=1";
+import { mountAutoDiagnosticsPanel, mountPrintCatalogPanel } from "./roadmap-panels.js?v=1";
 import { build, shapes, feature, importSTL, preset } from "./solid.js?v=7";
-const draw = viewer($("preview"));
+const workbench = mountFranklinWorkbenchHUD({
+  domain: auto ? "auto" : "print",
+  headerActionsEl: document.querySelector("header"),
+  viewportContainerEl: $("stage"),
+  canvasEl: $("preview"),
+  getDomainContext: () => ({
+    mode: auto ? "auto" : "print",
+    vehicle: $("identity")?.value || "",
+    part_kind: $("kind")?.value || "",
+    queue_count: queue.length,
+  }),
+});
+for (const [id, viewName] of [
+  ["iso", "iso"],
+  ["top", "top"],
+  ["front", "front"],
+  ["side", "side"],
+]) {
+  const el = document.getElementById(id);
+  if (el) el.onclick = () => workbench.scene.orient(viewName);
+}
+if ($("plus")) $("plus").onclick = () => workbench.scene.magnify(1.25);
+if ($("minus")) $("minus").onclick = () => workbench.scene.magnify(0.8);
+if ($("wire")) $("wire").onclick = (e) => {
+  workbench.scene.drafting = !workbench.scene.drafting;
+  e.target.classList.toggle("active", workbench.scene.drafting);
+  workbench.scene.draw();
+};
+const draw = (objects) => {
+  workbench.setMeshes(objects || []);
+  const items = [];
+  if (objects && objects.length) {
+    items.push({ label: `${objects.length} solid${objects.length === 1 ? "" : "s"}`, status: "pass" });
+  } else {
+    items.push({ label: "no solid loaded", status: "warn" });
+  }
+  if (auto) {
+    const idVal = $("identity")?.value?.trim();
+    items.push({ label: idVal ? `vehicle: ${idVal}` : "vehicle: unspecified", status: idVal ? "pass" : "warn" });
+  } else {
+    items.push({ label: `plate queue: ${queue.length}`, status: queue.length ? "pass" : "warn" });
+  }
+  workbench.setValidation(items);
+};
 let current,
   selected = -1,
   queue = [],
@@ -130,6 +175,8 @@ document.title = $("title").textContent = auto
   : "Franklin Print";
 $("vehicle").hidden = !auto;
 $("layout").hidden = auto;
+if (auto) mountAutoDiagnosticsPanel($("left"));
+else mountPrintCatalogPanel($("left"));
 $("send").textContent = auto ? "Open in Print →" : "Add to plates";
 options("kind", kinds);
 options("printer", Object.keys(profiles));
@@ -208,7 +255,9 @@ try {
 function filterCars() {
   const search = $("findCar").value.trim().toLowerCase();
   filtered = [...own, ...builtin].filter((row) =>
-    row.identity.toLowerCase().includes(search),
+    search
+      .split(/\s+/)
+      .every((word) => row.identity.toLowerCase().includes(word)),
   );
   options("catalog", [
     ...filtered.map((row) => row.identity),
@@ -216,6 +265,7 @@ function filterCars() {
   ]);
 }
 function customVehicle() {
+  $("matches").textContent = "";
   $("catalog").selectedIndex = filtered.length;
   $("citation").hidden = true;
   attached = null;
@@ -239,6 +289,7 @@ async function loadMesh() {
   }
 }
 function catalog() {
+  $("matches").textContent = "";
   resetBody();
   const row = filtered[$("catalog").selectedIndex];
   $("citation").hidden = !builtin.includes(row);
@@ -258,7 +309,15 @@ action(
   "findCar",
   () => {
     filterCars();
-    catalog();
+    const picker = $("catalog");
+    const choice = new Option("Choose a reference…", "");
+    choice.disabled = true;
+    picker.add(choice);
+    picker.selectedIndex = choice.index;
+    $("matches").textContent = filtered.length
+      ? countLabel(filtered.length, "matching vehicle") +
+        ". Choose a reference to apply it."
+      : "No matches. Try fewer words or select Custom measurements. Your vehicle is unchanged.";
   },
   "input",
 );
@@ -452,7 +511,12 @@ function annotate() {
   });
   $("measure").textContent =
     points.length < 4
-      ? ["Ruler start", "Ruler end", "Part start", "Part end"][points.length]
+      ? [
+          "1/4 · Tap the start of the ruler span",
+          "2/4 · Tap the end of the ruler span",
+          "3/4 · Tap the start of the part",
+          "4/4 · Tap the end of the part",
+        ][points.length]
       : "Check ruler";
   if (tracing) {
     ctx.beginPath();
@@ -471,24 +535,40 @@ function capture(src, w, h) {
   original.height = photo.height = h * scale;
   original.getContext("2d").drawImage(src, 0, 0, photo.width, photo.height);
   photo.hidden = false;
+  $("useFrame").hidden = false;
+  $("vision").checked = false;
   render();
   tracing = false;
   points = [];
   annotate();
 }
+function clearMedia() {
+  $("useFrame").hidden = $("clearMedia").hidden = true;
+  $("vision").checked = false;
+  $("scanner").hidden = true;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  photo.hidden = video.hidden = $("frame").hidden = true;
+  tracing = false;
+  render();
+  points = [];
+  $("measure").textContent = "";
+  if (mediaURL) URL.revokeObjectURL(mediaURL);
+  mediaURL = null;
+  original.width = photo.width = 0;
+}
+action("clearMedia", () => {
+  $("media").value = "";
+  clearMedia();
+});
 action(
   "media",
   async () => {
     const file = $("media").files[0];
-    $("scanner").hidden = true;
-    video.pause();
-    video.removeAttribute("src");
-    photo.hidden = video.hidden = $("frame").hidden = true;
-    tracing = false;
-    render();
-    points = [];
-    $("measure").textContent = "";
-    if (mediaURL) URL.revokeObjectURL(mediaURL);
+    if (!file) return;
+    clearMedia();
+    $("clearMedia").hidden = false;
     mediaURL = URL.createObjectURL(file);
     if (file.type.startsWith("video/")) {
       video.hidden = $("frame").hidden = false;
@@ -498,7 +578,12 @@ action(
     }
     const img = new Image();
     img.src = mediaURL;
-    await img.decode();
+    try {
+      await img.decode();
+    } catch {
+      if (img.src === mediaURL) msg("Cannot open this image. Try JPEG or PNG.");
+      return;
+    }
     if (img.src === mediaURL) capture(img, img.naturalWidth, img.naturalHeight);
   },
   "change",
@@ -543,15 +628,32 @@ action("install", async () => {
   $("provider").value = "browser";
   msg("Browser model ready.");
 });
+const inspection = [];
+$("prompt").addEventListener("input", () => {
+  inspection.length = 0;
+  $("shot").hidden = $("nextPhoto").hidden = $("inspection").hidden = true;
+});
 action("suggest", async () => {
   const prompt = $("prompt").value.trim(),
     vision = $("vision").checked;
-  if (!prompt || (vision && photo.hidden))
-    throw Error("Describe the part and supply any selected frame.");
+  if (!prompt) {
+    $("prompt").focus();
+    throw Error("Describe what you want to make or what went wrong.");
+  }
+  if (vision && photo.hidden)
+    throw Error(
+      "Choose a photo or pause a video and select Use paused frame, or uncheck Include selected photo.",
+    );
+  if (vision && $("provider").value === "browser")
+    throw Error(
+      "Select Ollama with a vision model to share a frame, or uncheck Include selected photo.",
+    );
   $("suggest").disabled = true;
-  msg("Generating and checking geometry…");
+  msg("Reviewing your request…");
   try {
     const candidate = await propose({
+      print: !auto,
+      history: inspection,
       provider: $("provider").value,
       model: $("ollamaModel").value,
       prompt:
@@ -565,6 +667,19 @@ action("suggest", async () => {
       },
       signal: AbortSignal.timeout(90000),
     });
+    if (prompt !== $("prompt").value.trim())
+      return msg("Brief changed. Try again.");
+    if (candidate.guidance) {
+      inspection.push(candidate);
+      $("shot").textContent = candidate.guidance;
+      $("shot").hidden = $("nextPhoto").hidden = $("inspection").hidden = false;
+      $("inspection").textContent =
+        candidate.guidance + " After choosing a photo, select Review with AI.";
+      $("nextPhoto").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    inspection.length = 0;
+    $("shot").hidden = $("nextPhoto").hidden = $("inspection").hidden = true;
     change(candidate);
     switchTo("model");
     msg(
@@ -573,7 +688,7 @@ action("suggest", async () => {
   } catch (e) {
     throw Error(
       e.message === "Failed to fetch"
-        ? "Ollama unavailable. Start the model and allow this origin or use Build from description."
+        ? "Ollama unavailable. Start the model and allow this origin or use Build from template."
         : e.message,
     );
   } finally {
@@ -632,7 +747,17 @@ function switchTo(key) {
   $("tools").replaceChildren();
   for (const [id, label] of Object.entries(tabs)) {
     $(id).hidden = id !== key;
-    button("tools", label, () => switchTo(id), id === key);
+    button(
+      "tools",
+      label,
+      () => {
+        switchTo(id);
+        if (matchMedia("(max-width: 660px)").matches)
+          $("left").scrollIntoView({ block: "start" });
+      },
+      id === key,
+    );
+    $("tools").lastChild.setAttribute("aria-pressed", String(id === key));
   }
   $("left").scrollTop = 0;
   if (key === "layout") layout();
@@ -893,8 +1018,8 @@ function render() {
     " cm³ · " +
     mm(s.area / 100) +
     " cm²\n" +
-    s.pieces +
-    " solid(s) · " +
+    countLabel(s.pieces, "solid") +
+    " · " +
     s.faces.length +
     " triangles";
   $("hint").textContent =
@@ -902,11 +1027,13 @@ function render() {
       ? "Separate solids. Check their connections before printing."
       : "Closed solid · check dimensions and wall thickness.";
   const mass = (s.volume / 1000) * Number($("material").value);
-  $("estimate").textContent =
-    mm(mass) +
-    " g · $" +
-    ((mass * $("cost").valueAsNumber) / 1000).toFixed(2) +
-    " each at 100% solid. Excludes supports.";
+  const cost = $("cost").valueAsNumber;
+  $("estimate").textContent = !(cost >= 0)
+    ? "Enter a nonnegative material cost per kg."
+    : mm(mass) +
+      " g · $" +
+      ((mass * cost) / 1000).toFixed(2) +
+      " each at 100% solid. Excludes supports.";
   $("readout").textContent = size;
   $("badge").textContent = tab === "layout" ? "Plate layout" : "Solid model";
   if (auto) {
@@ -1041,7 +1168,9 @@ action(
   "identity",
   () => {
     customVehicle();
-    assign({ L: "", W: "", H: "", B: "", source: "" });
+    msg(
+      "Vehicle name changed. Verify the dimensions and source for this vehicle.",
+    );
     render();
   },
   "change",
@@ -1118,10 +1247,24 @@ action(
   },
   "input",
 );
-action("fromPhoto", () => switchTo("mediaPanel"));
+action("fromPhoto", () => {
+  switchTo("mediaPanel");
+  $("media").focus();
+});
+action("nextPhoto", () => $("fromPhoto").click());
+action("useFrame", () => {
+  switchTo("create");
+  $("create").querySelector("details").open = true;
+  $("provider").value = "ollama";
+  $("vision").checked = true;
+  ($("prompt").value.trim() ? $("ollamaModel") : $("prompt")).focus();
+  msg(
+    "Selected frame ready. Check the vision model and description, then choose Generate with AI.",
+  );
+});
 action("aiMode", () => {
   $("create").querySelector("details").open = true;
-  $("prompt").focus();
+  ($("prompt").value.trim() ? $("provider") : $("prompt")).focus();
 });
 function placed({ x, y, part, rotate }) {
   const { vertices, faces } = solid(part.design);
@@ -1164,10 +1307,10 @@ function layout() {
       (queue.reduce((v, p) => v + solid(p).volume, 0) / 1000) *
       Number($("material").value);
     $("plateStats").textContent =
-      plates.length +
-      " plates · " +
-      queue.length +
-      " objects · " +
+      countLabel(plates.length, "plate") +
+      " · " +
+      countLabel(queue.length, "object") +
+      " · " +
       total.toFixed(1) +
       " g solid";
     if (displayPlate >= plates.length) displayPlate = 0;
@@ -1392,10 +1535,11 @@ switchTo(auto ? "vehicle" : "create");
 if (!auto && new URLSearchParams(location.search).get("from") === "auto") {
   try {
     restore(JSON.parse(sessionStorage.getItem("franklin-part")));
+    switchTo("layout");
     msg(
       "Imported " +
         (reference?.identity || "Auto") +
-        " design. Verify the dimensions.",
+        " accessory on a build plate. Check fit and printer size before export.",
     );
   } catch (e) {
     msg("Open an Auto project in this tab. " + e.message);

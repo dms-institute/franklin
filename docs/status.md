@@ -1,5 +1,13 @@
 # Implementation status
 
+## Unified Workbench AI HUD & Roadmap Domain Modules (2026-12-14)
+
+- **Unified Franklin AI HUD & 3D Scene** (`static/studio/workbench-hud.mjs`, `workbench-hud.css`): Mounted across `/drones`, `/print`, and `/auto` with a shared WebGL2 3D scene (ViewCube, `#hud` telemetry, `#scaleBar`, X/Y/Z section cut plane, 2-point 3D measure, Persp/Ortho, drafting mode, snapshot, ghost proposal overlays), live validation strip, and full Franklin AI cockpit (`/api/ai-mode/*`, `/api/prompt-to-fab-ready`, `/api/proposal-*`).
+- **Franklin Auto Diagnostics** (`hardware/auto_diagnostics.py`, `/api/auto/diagnose`, `/api/auto/compare-options`): Blind missing-evidence Q&A loop, safety/egress referral gate, and repair vs. stock replacement vs. fabrication economics (reprint sensitivity + design amortization).
+- **Franklin Print Catalog & Offline Collections** (`hardware/print_catalog.py`): Searchable multi-filter catalog with shareable no-login URLs, fit/failure logs, stale-media revision invalidation, 4-channel offers, and resumable offline field bundles excluding safety-critical parts.
+- **Franklin Learn Roller Planner** (`tutorials/roller_planner.py`, `/api/learn/roller-check`): Roller-between-cheeks fixture with blocked-cover detection, deterministic replanning, reverse-removal verification, part-ID-coupled stale-view build gate, and reviewer-effort tracking.
+- **Franklin Care, Procurement Basket Optimizer, Robotics Trials, Portable Manifest & Media Pipeline** (`hardware/care_designs.py`, `hardware/basket_optimizer.py`, `hardware/robotics_trials.py`, `project/portable_manifest.py`, `tutorials/media_pipeline.py`): All software-verified with known-failure fixtures; `physical_validation` remains `false` until real hardware, bench, clinical, or field evidence is attached, and procurement never executes checkout.
+
 ## Drone flight lab
 
 Local estimated flight supports saved quads and Wren fit geometry. The impact screen needs supplied curves. Matched Wren measurements and physical validation remain missing.
@@ -2506,3 +2514,25 @@ Auto gained styled vehicle previews, sourced record import and local STL
 references. Print gained a compartmented caddy, turntable scanning and local
 prompt assistance. Synthetic scan tests cover scale and mesh closure.
 Real footage accuracy and installed model quality remain unverified.
+
+## Print photo guidance
+
+Print can request targeted photos during AI-assisted repairs. Mocked provider tests cover a follow-up frame. Live vision behavior remains unverified.
+
+Browser QA covered Auto search, accessory sizing, transfer to Print and
+photo selection at phone and laptop widths. The guided follow-up used a
+simulated response. No physical fit or live vision validation was performed.
+
+## Build tutorials
+
+Studio and MCP prompts cover tutorial preparation. The trace renderer now supports captioned MP4 and optional local speech. Without FFmpeg or Pillow the written guide remains available.
+
+The screw-joint example renders continuous 3D motion with a cutaway. Only the matching modeled operation sequence can select this template.
+
+## Assembly and repair comparison
+
+Live sessions can compare modeled effort for common service targets.
+Standalone scenes support rigid-group searches over supplied offsets.
+The service bay fixture distinguishes module clearance from hand clearance.
+The model omits flexible disconnects, arbitrary release motions, actual
+labor times and automatic CAD remating. Physical validation remains open.
