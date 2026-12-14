@@ -2826,3 +2826,7 @@ Studio uses launch-scoped loopback settings and a dedicated local token to avoid
 ## Drones component profiles
 
 Use explicit illustrative profiles and residual mass so that swaps account for part quantities without double counting. Clear measured thrust after a propulsion change. KV alone does not determine thrust.
+
+## Traveler-backed MP4 export
+
+Keep the tutorial trace acceptance rule, package validation and traveler hash checks ahead of the optional local renderer. Treat movement as illustrative. Use a device-specific annotations file for chapter captions, with membership checked against each source step. Model multi-channel ESC mass by physical board count only when explicitly declared.
