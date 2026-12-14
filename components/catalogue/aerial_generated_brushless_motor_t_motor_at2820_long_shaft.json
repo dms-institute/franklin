@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "brushless_motor_tmotor_at2820_long_shaft",
+  "kind": "brushless_motor",
+  "manufacturer": "T-MOTOR",
+  "part_number": "AT2820 Long Shaft",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2019/Motors_0226/215.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.139,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.0352,
+      0.0352,
+      0.0635
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {}
+    },
+    {
+      "id": "phases",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.motor_mount",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "battery_series_cells_max": 4,
+    "battery_series_cells_min": 3
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 10b252669defced7852f10755f297da4e7ec65c4362138281ba5827d4aa551a5; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published Φ35.2*63.5mm from field 'Motor Dimensions'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "10b252669defced7852f10755f297da4e7ec65c4362138281ba5827d4aa551a5"
+  }
+}
