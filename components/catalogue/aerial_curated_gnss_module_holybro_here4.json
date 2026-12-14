@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "gnss_module_holybro_here4",
+  "kind": "gnss_module",
+  "manufacturer": "Holybro",
+  "part_number": "Here4",
+  "source_urls": [
+    "https://holybro.com/products/here-4-gnss"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.0502,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.068,
+      0.068,
+      0.016
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "mount",
+      "type": "mechanical.avionics_mount",
+      "parameters": {}
+    },
+    {
+      "id": "can",
+      "type": "signal.can",
+      "parameters": {}
+    },
+    {
+      "id": "power_in",
+      "type": "electrical.dc_power_input",
+      "parameters": {
+        "nominal_voltage_v": 5.0
+      }
+    }
+  ],
+  "performance": {
+    "constellation": "multi-band GNSS",
+    "compass": true
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "Mass and envelope from Holybro Here4 documentation.",
+    "unresolved": [
+      "Position accuracy and interference environment are not measured by Franklin."
+    ]
+  },
+  "provenance": {
+    "record_source": "curated from published Holybro product documentation; not scrape-generated",
+    "geometry_source": "published product envelope / mass",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "unresolved": [
+      "No source-page snapshot was captured for this curated record, so provenance.content_hash is absent rather than fabricated."
+    ]
+  }
+}
