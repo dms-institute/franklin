@@ -238,6 +238,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     guide_cmd.add_argument("sample")
     guide_cmd.add_argument("--output", type=Path)
+    guide_cmd.add_argument("--video", type=Path, help="export an MP4 from a sample or .fdev.zip")
+    guide_cmd.add_argument("--annotations", type=Path, help="optional traveler-bound chapter notes")
 
     shop_cmd = commands.add_parser(
         "shopping-list",
@@ -864,6 +866,27 @@ def _execute(args: argparse.Namespace) -> dict[str, Any]:
     if args.command == "sim-assembly":
         return _sim_assembly(args)
     if args.command == "build-guide":
+        if args.video:
+            from .tutorials.video import render_video, device_inputs
+            from .harness_gate import get_and_acknowledge, orientation_state
+            if not orientation_state().get("oriented"):
+                import sys
+                from contextlib import redirect_stdout
+                with redirect_stdout(sys.stderr):
+                    get_and_acknowledge()
+            if args.output:
+                raise CliUsageError("Run the Markdown and MP4 exports separately")
+            if args.sample.endswith(".fdev.zip"):
+                assembly, traveler = device_inputs(workflow._input(args.sample))
+            else:
+                assembly, traveler = _sample_or_fail(args.sample), None
+            notes = json.loads(workflow._input(args.annotations).read_text()) if args.annotations else {}
+            target = workflow._output(args.video)
+            workflow._output(target.with_suffix(".video.json"))
+            manifest = render_video(assembly, traveler, target, notes)
+            return {"status":"pass","video":str(target),"manifest":manifest}
+        if args.annotations:
+            raise CliUsageError("Use --annotations with --video")
         return _build_guide(args)
     if args.command == "shopping-list":
         return _shopping_list(args)
