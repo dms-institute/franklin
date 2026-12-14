@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "id": "brushless_motor_tmotor_mn1315",
+  "kind": "brushless_motor",
+  "manufacturer": "T-MOTOR",
+  "part_number": "MN1315",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2026/navigato_0403/1374.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 1.78,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.15,
+      0.15,
+      0.051
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {}
+    },
+    {
+      "id": "phases",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.motor_mount",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "battery_series_cells_max": 14,
+    "battery_series_cells_min": 14,
+    "kv_rpm_per_v": 100.0,
+    "max_power_w": 3300.0,
+    "max_thrust_n": 490.3325,
+    "peak_current_a": 248.0
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 5815a9e3c58c3f7dafbdadb856c11b0c3602f07f595681dc39e7379c56340860; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published Φ150*51mm from field 'Motor Size'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "5815a9e3c58c3f7dafbdadb856c11b0c3602f07f595681dc39e7379c56340860"
+  }
+}
