@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "propeller_tmotor_auz21_16",
+  "kind": "propeller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "AUZ21*16",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2026/CarbonFiberPropeller_0210/1353.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.06,
+    "frame": "rotor_axis",
+    "bounding_box_m": [
+      0.5334,
+      0.5334,
+      0.013335
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hub",
+      "type": "mechanical.propeller_hub",
+      "parameters": {
+        "diameter_m": 0.5334
+      }
+    }
+  ],
+  "performance": {
+    "diameter_m": 0.5334,
+    "max_thrust_n": 203.97832,
+    "pitch_m": 0.4064
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": true,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated. published 21 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 66d1b53ce9e66ac43aa59589abfb20f4a63240dd3fe54edb5ce16711f7ba100a; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 21 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "66d1b53ce9e66ac43aa59589abfb20f4a63240dd3fe54edb5ce16711f7ba100a"
+  }
+}
