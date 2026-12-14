@@ -39,7 +39,7 @@ export function fromDesign(raw){
 export function wren(grams,motorG,thrust){
   if(grams<=183+4*motorG)throw Error("Include the 183 g pack, motors and remaining parts");
   const arm=.104/Math.sqrt(2);
-  return airframe({revision:"Wren 4 v0.5.1",motor:"DarwinFPV 1504 2300KV",motorG,
+  return airframe({revision:"Drone Small v0.5.1",motor:"DarwinFPV 1504 2300KV",motorG,
     prop:"Gemfan 4023",pack:"CNHL Black 4S 1500 mAh",grams,thrustN:thrust},
     grams,thrust,arm,arm,.066,.076,motorG);
 }

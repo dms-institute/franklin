@@ -104,7 +104,7 @@ pitch inertia use the plate plus four parallel-axis contributions. Yaw uses
 their sum. Pack placement, propeller dynamics, voltage sag, controller behavior,
 drag, motor lag and camera optics have no part-specific calibration.
 
-Wren uses the v0.5.1 fit revision in designs/wren-4-v0.5. The first passing
+Drone Small uses the v0.5.1 fit revision in designs/wren-4-v0.5. The first passing
 layout in build.py has a 104 mm radius. BOM.csv identifies the combination
 and README.md records the 183 g pack. Supply the **inclusive** mass, individual
 motor mass and thrust. A motor KV rating cannot substitute for thrust data.

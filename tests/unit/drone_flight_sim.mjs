@@ -41,6 +41,7 @@ assert.throws(()=>wren(400,10,0));
 assert.throws(()=>wren(400,10,.5));
 assert.throws(()=>wren(190,10,4));
 const trial=wren(400,10,4); // synthetic inputs, no measured Wren flight
+assert.equal(trial.source.revision,"Drone Small v0.5.1");
 assert.equal(trial.armM,.104);
 for(const model of [MODEL,configured,trial]){
   const run=new FlightSim(42,model);
