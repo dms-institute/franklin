@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "id": "flight_controller_cubepilot_cube_orange_plus",
+  "kind": "flight_controller",
+  "manufacturer": "CubePilot",
+  "part_number": "Cube Orange+",
+  "source_urls": [
+    "https://www.cubepilot.com/pages/cube-orange-plus"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.073,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.094,
+      0.044,
+      0.03
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "mount",
+      "type": "mechanical.avionics_mount",
+      "parameters": {}
+    },
+    {
+      "id": "power_in",
+      "type": "electrical.dc_power_input",
+      "parameters": {
+        "nominal_voltage_v": 5.0
+      }
+    },
+    {
+      "id": "pwm_out",
+      "type": "signal.motor_control",
+      "parameters": {
+        "channels": 8
+      }
+    },
+    {
+      "id": "telem",
+      "type": "signal.serial",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "max_series_cells": 14,
+    "imu_count": 3,
+    "processor": "STM32H757"
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "Mass and envelope from CubePilot Cube Orange+ product documentation; inertia estimated.",
+    "unresolved": [
+      "Firmware and estimator behaviour are not modelled by Franklin.",
+      "Performance is not independently measured by Franklin."
+    ]
+  },
+  "provenance": {
+    "record_source": "curated from published CubePilot product documentation; not scrape-generated",
+    "geometry_source": "published product envelope / mass",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "unresolved": [
+      "No source-page snapshot was captured for this curated record, so provenance.content_hash is absent rather than fabricated."
+    ]
+  }
+}
