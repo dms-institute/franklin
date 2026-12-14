@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "propeller_tmotor_mf3016",
+  "kind": "propeller",
+  "manufacturer": "T-MOTOR",
+  "part_number": "MF3016",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2018/Polymer_Folding_0815/182.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.184,
+    "frame": "rotor_axis",
+    "bounding_box_m": [
+      0.7758,
+      0.7758,
+      0.019395
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "hub",
+      "type": "mechanical.propeller_hub",
+      "parameters": {
+        "diameter_m": 0.7758
+      }
+    }
+  ],
+  "performance": {
+    "diameter_m": 0.7758,
+    "max_thrust_n": 156.9064,
+    "pitch_m": 0.2758
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": true,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated. published 30.5433 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 9a00da9a8bdf84de777470b0d0b61811728f27a588cfc94c9f4f6927dc267555; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published 30.5433 in diameter; swept-disc axial envelope estimated as max(4 mm, 2.5% diameter)",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "9a00da9a8bdf84de777470b0d0b61811728f27a588cfc94c9f4f6927dc267555"
+  }
+}
