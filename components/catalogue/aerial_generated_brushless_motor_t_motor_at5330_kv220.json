@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "brushless_motor_tmotor_at5330_kv220",
+  "kind": "brushless_motor",
+  "manufacturer": "T-MOTOR",
+  "part_number": "AT5330 KV220",
+  "source_urls": [
+    "https://uav-en.tmotor.com/2021/Motors_0108/662.html"
+  ],
+  "status": "real_component",
+  "geometry": {
+    "cad_file": null,
+    "mass_kg": 0.685,
+    "frame": "component_origin",
+    "bounding_box_m": [
+      0.063,
+      0.063,
+      0.1173
+    ]
+  },
+  "interfaces": [
+    {
+      "id": "shaft",
+      "type": "mechanical.rotor_shaft",
+      "parameters": {}
+    },
+    {
+      "id": "phases",
+      "type": "electrical.three_phase_motor",
+      "parameters": {}
+    },
+    {
+      "id": "mount",
+      "type": "mechanical.motor_mount",
+      "parameters": {}
+    }
+  ],
+  "performance": {
+    "kv_rpm_per_v": 220.0,
+    "max_power_w": 3600.0,
+    "peak_current_a": 75.0
+  },
+  "models": {
+    "cad": "missing",
+    "rigid_body": "estimated",
+    "electrical": "published_parameters_only"
+  },
+  "uncertainty": {
+    "geometry_estimated": false,
+    "notes": "No CAD model or measured inertia is attached; rigid-body mass distribution is estimated.",
+    "unresolved": [
+      "Performance is not independently measured by Franklin.",
+      "Thermal and dynamic response models are not yet attached."
+    ]
+  },
+  "provenance": {
+    "record_source": "official manufacturer product page; generated deterministically by components/catalogue/generate_aerial_catalogue.py; page SHA-256 b2f9f9b703d3c3ecc331b18d95c65129fa4450d230efa0a729971f00d0d8d59f; snapshot SHA-256 c421d1da77209f2c0f8d7aac09e2580af6cbffdaecdffeeac97063edc9ab157e",
+    "geometry_source": "published Φ 63*117.3 from field 'Motor Size (mm)'",
+    "physical_validation": false,
+    "retrieved_on": "2026-07-28",
+    "content_hash": "b2f9f9b703d3c3ecc331b18d95c65129fa4450d230efa0a729971f00d0d8d59f"
+  }
+}
