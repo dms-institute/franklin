@@ -2462,3 +2462,7 @@ promotes a simulator result to ``physical_validation``.
 ## Drones component profiles
 
 Drones supports profile swaps, mount and tray checks, mass comparisons and parts-list export on all three airframes. Electrical compatibility and flight performance still require independent validation.
+
+## Local video and aerial catalogue
+
+The local Build guide and CLI can export assembly-review MP4s. The offline aerial catalogue generator, 57 generated records and six missing curated entries were restored from the recovery branch. Aircraft-specific measured data and fabrication acceptance remain separate.
