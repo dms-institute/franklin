@@ -563,6 +563,11 @@ def evaluate_aerial_selection(
     motor_power_w = _number(mp, "max_power_w")
     motor_peak_current_a = _number(mp, "peak_current_a")
     motor_max_thrust_n = _number(mp, "max_thrust_n")
+    # A declared multi-channel board is weighed once per physical board.
+    boards = _integer(ep,"physical_boards") if "physical_boards" in ep else count
+    channels = _integer(ep,"channels") if "channels" in ep else 1
+    if not boards or boards < 1 or not channels or channels < 1 or boards * channels < count:
+        raise ValueError("ESC board count or channel coverage is invalid")
     esc_continuous_a = _number(ep, "continuous_current_a")
     esc_peak_a = _number(ep, "peak_current_a")
     esc_cells_max = _esc_max_series_cells(esc)
@@ -603,14 +608,14 @@ def evaluate_aerial_selection(
         payload_kg=requirement.payload_kg,
         battery_kg=battery.mass_kg,
         motors_kg=count * motor.mass_kg,
-        escs_kg=count * esc.mass_kg,
+        escs_kg=boards * esc.mass_kg,
         propellers_kg=count * prop.mass_kg,
         frame_kg=frame_mass,
         avionics_and_wiring_kg=avionics_kg,
         takeoff_mass_kg=(
             requirement.payload_kg
             + battery.mass_kg
-            + count * (motor.mass_kg + esc.mass_kg + prop.mass_kg)
+            + count * (motor.mass_kg + prop.mass_kg) + boards * esc.mass_kg
             + frame_mass
             + avionics_kg
         ),
@@ -629,7 +634,7 @@ def evaluate_aerial_selection(
     projected_area = (
         central_width * central_height
         + count * motor_diameter * motor_height
-        + count * min(esc_length, esc_width) * esc_height
+        + boards * min(esc_length, esc_width) * esc_height
         + count * motor_radius * assumptions.arm_height_m
     )
     wind = requirement.max_wind_speed_m_s
