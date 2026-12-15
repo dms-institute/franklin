@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .merchant_feed import discover_candidates, read_feed
@@ -74,6 +74,12 @@ def main():
     opt.add_argument("--max-age-hours", type=int, default=24)
     trade = sub.add_parser("trade", help="Compare complete supplied candidate budgets")
     trade.add_argument("contract", type=Path)
+    campaign = sub.add_parser("campaign", help="Rank engineering candidates and reviewed price baskets together")
+    campaign.add_argument("plan", type=Path)
+    mode = campaign.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--episode", type=Path, help="Existing hashed engineering episode")
+    mode.add_argument("--engineering-contract", type=Path, help="Run the existing gated engineering harness")
+    campaign.add_argument("--workspace", type=Path, help="Explicit local workspace for a new engineering episode")
     args = parser.parse_args()
     if args.command == "trade":
         from .system_trade import compare_systems
@@ -82,7 +88,22 @@ def main():
         return
     db = PriceIndex(args.db)
     try:
-        if args.command == "refresh":
+        if args.command == "campaign":
+            from .system_trade_campaign import rank_campaign
+            plan = json.loads(args.plan.read_text())
+            if args.episode:
+                episode = json.loads(args.episode.read_text())
+            else:
+                if args.workspace is None:
+                    parser.error("--engineering-contract requires --workspace")
+                from .engineering_harness import run_engineering_episode
+                contract = json.loads(args.engineering_contract.read_text())
+                if contract.get("save_document_id") or contract.get("max_candidates") is not None:
+                    parser.error("campaign requires all candidates and must not adopt a saved document")
+                episode = run_engineering_episode(contract=contract, workspace=args.workspace,
+                                                  save_transcript=False)
+            result = rank_campaign(plan, episode, db.observations(), now=datetime.now(timezone.utc))
+        elif args.command == "refresh":
             result = refresh(db, json.loads(args.sources.read_text()))
         elif args.command == "import":
             rows = load_offers(args.file)
