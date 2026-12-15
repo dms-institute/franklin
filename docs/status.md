@@ -2536,3 +2536,7 @@ Standalone scenes support rigid-group searches over supplied offsets.
 The service bay fixture distinguishes module clearance from hand clearance.
 The model omits flexible disconnects, arbitrary release motions, actual
 labor times and automatic CAD remating. Physical validation remains open.
+
+## Whole-system cost trade (review, 2026-12-14)
+
+- Adds planning-only procurement CLI `trade` comparison; supplied candidate records, fixed minimum performance and required checks, explicit cost roles, shared equipment and Pareto ranking. Focused local regression tests passed; full suite and automatic simulator/price-index integration remain unverified. No release or physical validation.
