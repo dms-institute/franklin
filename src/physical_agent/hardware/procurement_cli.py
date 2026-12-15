@@ -72,7 +72,14 @@ def main():
     opt.add_argument("--currency", required=True)
     opt.add_argument("--destination", required=True)
     opt.add_argument("--max-age-hours", type=int, default=24)
+    trade = sub.add_parser("trade", help="Compare complete supplied candidate budgets")
+    trade.add_argument("contract", type=Path)
     args = parser.parse_args()
+    if args.command == "trade":
+        from .system_trade import compare_systems
+        result = compare_systems(json.loads(args.contract.read_text()))
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
     db = PriceIndex(args.db)
     try:
         if args.command == "refresh":
