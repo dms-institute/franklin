@@ -2873,3 +2873,7 @@ Keep illustrative vehicle shells separate from measured fit dimensions.
 Store user-supplied CAD in the browser and omit it from portable projects.
 Use calibrated silhouettes for controlled turntable video so reconstruction
 runs locally. Treat the result as an outer approximation.
+
+## Whole-system costs
+
+Keep commercial planning separate from the assembly trade matrix and physical gates. Compare complete cost roles and fixed requirements across supplied candidates, preserve shared inventory assumptions and missing evidence, and never equate a price/performance planning frontier with a validated design.
