@@ -1186,3 +1186,7 @@ Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
 ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
 slicer settings independently. This editor neither verifies physical fit nor
 sends jobs to printers.
+
+## Complete-system cost planning
+
+The local procurement CLI `trade` compares supplied candidate cost and performance records with shared equipment separated from repeat costs. See [whole-system planning cost comparison](system-cost-trade.md). It does not purchase, validate hardware, or automatically generate candidates.
