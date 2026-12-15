@@ -52,13 +52,13 @@ def compare_systems(contract: dict) -> dict:
     for c in candidates:
         issues = []
         covered = set()
-        recurring = shared = 0
+        recurring = shared = lot = 0
         lines = c["cost_lines"]
         ids([line["id"] for line in lines])
         for line in lines:
             role, scope, amount = line["role"], line["scope"], line.get("total_minor")
             kind = line["kind"]
-            if role not in roles or scope not in {"per_unit", "shared"}:
+            if role not in roles or scope not in {"per_unit", "shared", "lot"}:
                 raise ValueError("unknown role or cost scope")
             if kind not in {"estimated", "quoted", "owned", "not_applicable", "missing"}:
                 raise ValueError("unknown cost evidence kind")
@@ -70,8 +70,10 @@ def compare_systems(contract: dict) -> dict:
                 continue
             if scope == "per_unit":
                 recurring += amount
-            else:
+            elif scope == "shared":
                 shared += amount
+            else:
+                lot += amount
         issues.extend("missing_role:" + i for i in sorted(roles - covered))
         records = c["checks"]
         for check in sorted(checks):
@@ -87,12 +89,13 @@ def compare_systems(contract: dict) -> dict:
         elif value < target:
             issues.append("performance:below_minimum")
         complete_cost = not any(i.startswith(("cost:", "missing_role:")) for i in issues)
-        total = recurring * units + shared if complete_cost else None
+        total = recurring * units + shared + lot if complete_cost else None
         if budget is not None and total is not None and total > budget:
             issues.append("budget:exceeded")
         results.append({"id": c["id"], "eligible": not issues, "issues": issues,
                         "per_unit_minor": recurring if complete_cost else None,
                         "shared_minor": shared if complete_cost else None,
+                        "lot_minor": lot if complete_cost else None,
                         "first_build_minor": total, "performance": value,
                         "performance_kind": perf.get("kind"),
                         "cost_kind": "estimated" if any(l["kind"] == "estimated" for l in lines) else "declared"})
