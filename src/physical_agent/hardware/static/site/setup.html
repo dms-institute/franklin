@@ -47,6 +47,7 @@
     <div class="actions">
       <a class="button button-primary" href="#agent">Set up with an AI agent</a>
       <a class="button" href="#manual">Set up manually</a>
+      <a class="button" href="#private">Run privately</a>
     </div>
   </div>
 
@@ -85,6 +86,21 @@ If I ask to connect this agent to Franklin, register .venv/bin/franklin-mcp by i
       <li>Leave the terminal running, open <a href="http://127.0.0.1:8788/studio">local Studio</a>, and load a sample. Press Ctrl+C in the terminal to stop Studio.</li>
     </ol>
     <p>You can also <a href="/studio">open the hosted demo</a> without installing Studio.</p>
+  </section>
+
+  <section id="private" class="home-band setup-section" aria-labelledby="private-title">
+    <h2 id="private-title">Run privately on your own computer</h2>
+    <p>Studio runs on your computer and listens only on 127.0.0.1, so other machines cannot reach it. Designs, workspaces and device packages stay in the installation folder. Private mode turns off cloud AI providers and the embedded Claude Code terminal.</p>
+    <ol>
+      <li>Install Studio with the manual steps above.</li>
+      <li>From the <code>franklin-local</code> folder, run <code>sh start-local.sh --private</code>. Design proposals and verifiers work offline.</li>
+      <li>To add AI that also stays on your computer, start Ollama or LM Studio with a tool-capable model and pass its ID.</li>
+    </ol>
+    <pre class="setup-commands"><code>sh start-local.sh --private
+sh start-local.sh --private --ollama MODEL_ID
+sh start-local.sh --private --lm-studio MODEL_ID</code></pre>
+    <p>Check <a href="http://127.0.0.1:8788/api/ai-mode/status">AI status</a>: <code>provider</code> should be <code>none</code>, or the endpoint should start with <code>http://127.0.0.1</code>. Studio contacts physide.org only when you choose Settings → Check for Studio updates. After the first install you can disconnect from the internet.</p>
+    <p>To build from source instead of the ZIP, clone <a href="https://git.dmsinstitute.org/DMSI/franklin">Franklin from DMSI Git</a> (mirrored at <a href="https://github.com/dms-institute/franklin">GitHub</a>), run <code>uv sync --python 3.12 --extra cad --extra simulation</code> and then <code>.venv/bin/python -m physical_agent design-studio</code>. To host a copy of this website as well, follow the <a href="https://github.com/dms-institute/physide#host-your-own-site">PhysIDE site instructions</a>.</p>
   </section>
 
   <section class="home-band setup-section" aria-labelledby="options-title">
