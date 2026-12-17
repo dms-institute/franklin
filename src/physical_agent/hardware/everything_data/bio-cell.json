@@ -1,0 +1,66 @@
+[
+  {
+    "growth_rate_per_h": 0.25,
+    "diameter_um": 0.9,
+    "length_um": 1.187,
+    "volume_um3": 0.5645,
+    "surface_um2": 3.357,
+    "crowding_fraction": 0.1908
+  },
+  {
+    "growth_rate_per_h": 0.5,
+    "diameter_um": 0.9,
+    "length_um": 1.374,
+    "volume_um3": 0.683,
+    "surface_um2": 3.8839,
+    "crowding_fraction": 0.2076
+  },
+  {
+    "growth_rate_per_h": 0.75,
+    "diameter_um": 0.9,
+    "length_um": 1.599,
+    "volume_um3": 0.8265,
+    "surface_um2": 4.5213,
+    "crowding_fraction": 0.2178
+  },
+  {
+    "growth_rate_per_h": 1.0,
+    "diameter_um": 0.9,
+    "length_um": 1.872,
+    "volume_um3": 1.0,
+    "surface_um2": 5.2927,
+    "crowding_fraction": 0.2232
+  },
+  {
+    "growth_rate_per_h": 1.25,
+    "diameter_um": 0.9,
+    "length_um": 2.202,
+    "volume_um3": 1.21,
+    "surface_um2": 6.226,
+    "crowding_fraction": 0.2251
+  },
+  {
+    "growth_rate_per_h": 1.5,
+    "diameter_um": 0.9,
+    "length_um": 2.601,
+    "volume_um3": 1.4641,
+    "surface_um2": 7.3553,
+    "crowding_fraction": 0.2246
+  },
+  {
+    "growth_rate_per_h": 1.75,
+    "diameter_um": 0.9,
+    "length_um": 3.085,
+    "volume_um3": 1.7715,
+    "surface_um2": 8.7217,
+    "crowding_fraction": 0.2225
+  },
+  {
+    "growth_rate_per_h": 2.0,
+    "diameter_um": 0.9,
+    "length_um": 3.669,
+    "volume_um3": 2.1435,
+    "surface_um2": 10.3751,
+    "crowding_fraction": 0.2193
+  }
+]

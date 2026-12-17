@@ -1,0 +1,45 @@
+.everything-controls, .everything-charts {
+  position: absolute;
+  z-index: 8;
+  width: min(330px, calc(100% - 28px));
+  padding: .8rem;
+  color: var(--text);
+  background: #151e2bea;
+  border: 1px solid #3a4d65;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: .75rem;
+}
+.everything-controls { top: 14px; left: 14px; }
+.everything-controls header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 0 .65rem;
+}
+.everything-controls label, .everything-charts label { display: block; }
+.everything-controls select { width: 100%; margin: .25rem 0 .45rem; }
+.everything-controls input[type="range"] { display: block; width: 100%; margin: .35rem 0 .15rem; }
+.everything-controls form:not([hidden]) { display: flex; align-items: end; gap: .4rem; }
+.everything-controls form input { display: block; width: 8ch; margin-top: .25rem; }
+.everything-controls label[for="everythingScale"] { display: inline; }
+.everything-controls output { float: right; color: #72dac7; font-weight: 600; }
+.everything-controls p { margin: .6rem 0 0; line-height: 1.4; color: #b9cbdd; }
+.everything-endpoints { display: flex; justify-content: space-between; color: #b9cbdd; margin-bottom: .7rem; }
+.everything-charts { right: 14px; bottom: 62px; max-height: 48%; overflow: auto; }
+.everything-charts section + section { margin-top: .7rem; }
+.everything-charts h3 { margin: 0 0 .25rem; font-size: .75rem; }
+.everything-charts meter { display: block; width: 100%; margin: .2rem 0 .45rem; }
+.everything-charts canvas { width: 100%; height: 150px; }
+.everything-charts small { color: #b9cbdd; }
+.everything-plot-only .everything-charts { width: min(560px, calc(100% - 28px)); }
+.everything-open :is(#hud, #scaleBar, #fidelityChip, #sectionTools, #modeMove, #modeRotate,
+  #modeMeasure, #modeMate, #btnZoomSel, #btnIsolate, #btnHide, #btnSection, #btnTerrain,
+  #btnTerrainRemove, #btnGrid, #btnGround, #hint) { display: none !important; }
+.everything-controls p[data-ai-hint] { margin: 0 0 .6rem; }
+.everything-controls ol[data-steps] { margin: 0 0 .6rem; padding-left: 1rem; max-height: 220px; overflow: auto; }
+.everything-controls ol[data-steps] li { margin-bottom: .35rem; line-height: 1.35; color: #b9cbdd; }
+.everything-controls li[data-ok="true"] b { color: #72dac7; }
+.everything-controls li[data-ok="false"] b { color: #ff8f8f; }
+.everything-controls li[data-ok="null"] b { color: #f9ba69; }

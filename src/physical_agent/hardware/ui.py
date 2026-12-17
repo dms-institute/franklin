@@ -1566,6 +1566,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
     </div>
     <div class="menu" data-menu="analyse"><button type="button">Analyse</button>
       <div class="items">
+        <button data-cmd="everything">Everything simulator</button>
         <button data-cmd="btnCodesign">Physical co-design compiler</button>
         <button data-cmd="btnAerial">Aerial design &amp; wind lab</button>
         <button data-cmd="btnConnections">Creative connections</button>
@@ -2376,6 +2377,7 @@ function esc(value) {
 // every part reading as the same grey plastic.
 const MATERIALS = __MATERIAL_APPEARANCE__;
 const DEFAULT_MATERIAL = [0.0, 0.5, 0];
+let scaleScene = null;
 let scene = null, selected = null, hovered = null, specs = [], busy = false;
 let aerialResult = null, codesignResult = null;
 let studioMode = "ai";
@@ -4758,12 +4760,12 @@ function buildBuffers() {
   edgeInstanceRanges = {};
   curveInstances = [];
   const pushInstance = (inst, opts) => {
-    if (!opts.ghost && !opts.cable && !partVisible(inst)) return;
+    if (!opts.preview && !opts.ghost && !opts.cable && !partVisible(inst)) return;
     if (!opts.ghost && curveRendering && inst.curve_surface) {
       curveInstances.push(inst);
     }
-    const isSel = !opts.ghost && inst.instance_id === selected ? 1 : 0;
-    const isHover = (!opts.ghost && !isSel && inst.instance_id === hovered) ? 1 : 0;
+    const isSel = !opts.preview && !opts.ghost && inst.instance_id === selected ? 1 : 0;
+    const isHover = (!opts.preview && !opts.ghost && !isSel && inst.instance_id === hovered) ? 1 : 0;
     const rangeStart = pos.length/3;
     const edgeStart = edgePos.length/3;
     const role = opts.role || "";
@@ -4813,7 +4815,9 @@ function buildBuffers() {
     }
   };
   const fullReplace = !!(ghostScene && ghostScene.full_replace);
-  if (scene && !scene.empty && !fullReplace) {
+  if (scaleScene) {
+    for (const inst of scaleScene.instances) pushInstance(inst, {preview: true});
+  } else if (scene && !scene.empty && !fullReplace) {
     for (const inst of scene.instances) pushInstance(inst, {ghost: false});
     if ($("btnCablePaths").getAttribute("aria-pressed") === "true") {
       for (const route of scene.cable_polylines || []) {
@@ -4821,7 +4825,7 @@ function buildBuffers() {
       }
     }
   }
-  if (ghostScene) {
+  if (!scaleScene && ghostScene) {
     if (!fullReplace) {
       for (const inst of ghostScene.before_ghosts || []) {
         pushInstance(inst, {ghost: true, role: inst.ghost_role || "removed"});
@@ -5576,20 +5580,14 @@ function renderFrame() {
 
   // ground plane: grid, axes and the cast shadow, all in one surface
   const grid = gridSpacing();
-  const gizmo = gizmoLines(selectedOrigin());
-  const joints = jointAxisLines();
-  const measure = measureLines();
-  const ports = portConnectorLines();
-  const mateGhost = mateGhostLines();
-  const contacts = contactMarkerLines();
-  const brush = sculptCursorLines();
-  const overlay = {
-    pos: gizmo.pos.concat(joints.pos, measure.pos, ports.pos, mateGhost.pos,
-                          contacts.pos, brush.pos),
-    col: gizmo.col.concat(joints.col, measure.col, ports.col, mateGhost.col,
-                          contacts.col, brush.col),
-  };
-  if (showGround) {
+  const overlay = {pos: [], col: []};
+  if (!scaleScene) {
+    const layers = [gizmoLines(selectedOrigin()), jointAxisLines(), measureLines(),
+      portConnectorLines(), mateGhostLines(), contactMarkerLines(), sculptCursorLines()];
+    overlay.pos = layers.flatMap((layer) => layer.pos);
+    overlay.col = layers.flatMap((layer) => layer.col);
+  }
+  if (!scaleScene && showGround) {
   gl.useProgram(groundProgram);
   const gu = (n) => gl.getUniformLocation(groundProgram, n);
   gl.uniformMatrix4fv(gu("uProj"), false, proj);
@@ -5642,7 +5640,7 @@ function renderFrame() {
     // reflects; the solids sample the room a little hotter than the backdrop
     // shows it so the subject stays brighter than its own background.
     gl.uniform1f(uni("uEnvGain"), 1.35);
-    gl.uniform1f(uni("uHasSelection"), selected ? 1.0 : 0.0);
+    gl.uniform1f(uni("uHasSelection"), selected && !scaleScene ? 1.0 : 0.0);
     gl.uniform1f(uni("uDetail"), interacting ? 0.0 : 1.0);
     gl.uniform3fv(uni("uModelMin"), scene && !scene.empty
       ? scene.bounds_m.minimum : [0,0,0]);
@@ -5660,7 +5658,7 @@ function renderFrame() {
   // The live sculpt, drawn with the same program and the same lighting as
   // every other solid — a surface judged by eye has to be lit the way the rest
   // of the machine is lit or the judgement does not transfer.
-  if (sculpt.active && sculpt.vertexCount && sculpt.buffers) {
+  if (!scaleScene && sculpt.active && sculpt.vertexCount && sculpt.buffers) {
     gl.useProgram(solidProgram);
     useAttribs(solidProgram, [[sculpt.buffers.pos,3,"aPos"],
       [sculpt.buffers.nrm,3,"aNormal"], [sculpt.buffers.col,3,"aColor"],
@@ -5927,6 +5925,7 @@ function unionInstanceBounds(instances) {
   return any ? {minimum: lo, maximum: hi} : null;
 }
 function framingBounds() {
+  if (scaleScene) return scaleScene.bounds_m;
   if (ghostScene && ghostScene.full_replace) {
     const proposed = unionInstanceBounds(ghostScene.after_ghosts);
     if (proposed) return proposed;
@@ -6390,6 +6389,7 @@ function syncWelcome() {
   const occupied = !!(
     (scene && !scene.empty) ||
     ghostScene ||
+    scaleScene ||
     pendingProposal ||
     studioMode === "ai"
   );
@@ -6397,7 +6397,7 @@ function syncWelcome() {
   if (main) {
     main.classList.toggle(
       "empty",
-      !!(scene && scene.empty) && !ghostScene && !pendingProposal
+      !!(scene && scene.empty) && !ghostScene && !scaleScene && !pendingProposal
     );
   }
 }
@@ -6560,7 +6560,7 @@ let orbiting = false, lastX = 0, lastY = 0, moved = 0;
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   moved = 0; lastX = e.clientX; lastY = e.clientY;
-  if (studioMode === "ai") { orbiting = true; return; }
+  if (scaleScene || studioMode === "ai") { orbiting = true; return; }
   // Sculpting owns the left button while a sculpt is open; orbiting moves to
   // the middle button and to left-drag off the mesh, so the camera is still
   // reachable without leaving the mode.
@@ -6581,7 +6581,7 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 canvas.addEventListener("pointermove", (e) => {
   if (drag) { beginInteraction(); updateDrag(e.clientX, e.clientY, e.shiftKey); return; }
-  if (sculpt.active && !orbiting) {
+  if (!scaleScene && sculpt.active && !orbiting) {
     const hit = sculptRaycast(e.clientX, e.clientY);
     if (sculpt.stroke) {
       if (hit) {
@@ -6604,7 +6604,7 @@ canvas.addEventListener("pointermove", (e) => {
     if (hit) return;
   }
   if (!orbiting) {
-    if (studioMode === "ai") return;
+    if (scaleScene || studioMode === "ai") return;
     const portHit = (mode === "mate" || selected) ? pickPort(e.clientX, e.clientY) : null;
     hoveredPort = portHit;
     const nextHover = portHit ? portHit.instance_id : pickPart(e.clientX, e.clientY);
@@ -6645,7 +6645,7 @@ canvas.addEventListener("pointerup", (e) => {
   if (drag) { endDrag(); orbiting = false; return; }
   if (sculpt.stroke) { orbiting = false; sculptEndStroke(); return; }
   orbiting = false;
-  if (studioMode === "ai" || moved >= 4) return;
+  if (scaleScene || studioMode === "ai" || moved >= 4) return;
   if (mode === "mate") {
     mateClick(pickPort(e.clientX, e.clientY));
     return;
@@ -6667,7 +6667,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.isComposing ||
       (target instanceof HTMLElement &&
        (target.isContentEditable || target.closest("input, textarea, select")))) return;
-  if (studioMode === "ai" &&
+  if ((scaleScene || studioMode === "ai") &&
       (e.key === "Delete" || ["b", "g", "r", "m", "c", "t"].includes(e.key.toLowerCase()))) return;
   if (e.key === "Delete" && selected)
     guard(async () => { await api("/remove", {instance_id: selected});
@@ -8669,7 +8669,43 @@ document.querySelectorAll("#viewcube [data-view]").forEach((el) => {
 // ------------------------------------------------------------------- menus
 // Every item delegates to the real control, so there is one implementation of
 // each command and the menu cannot drift from the button it mirrors.
+let everythingPanel;
+async function openEverything() {
+  try {
+    if (!everythingPanel) {
+      const {mountEverything} = await import("/static/everything/viewer.mjs");
+      everythingPanel ??= mountEverything(document.querySelector("main"), (preview) => {
+        if (preview && sim) closeSim();
+        const entering = preview && !scaleScene;
+        const leaving = !preview && scaleScene;
+        if (cameraSettle) cancelAnimationFrame(cameraSettle);
+        cameraSettle = null;
+        scaleScene = preview;
+        if (entering) rememberEverythingView();
+        if (leaving) restoreEverythingView();
+        syncWelcome();
+        buildBuffers();
+        if (preview) frameAll(false);
+        draw();
+      });
+    }
+    everythingPanel.open();
+  } catch (error) {
+    toast(error.message, "err");
+  }
+}
+let everythingCamera;
+function rememberEverythingView() {
+  everythingCamera = {target, dist, yaw, pitch, activeView};
+}
+function restoreEverythingView() {
+  ({target, dist, yaw, pitch, activeView} = everythingCamera);
+  syncZoomSlider();
+  updateCube();
+}
+
 const MENU_ACTIONS = {
+  "everything": openEverything,
   "build-quote": () => window.open("/build-quote", "_blank", "noopener,noreferrer"),
   "tab-new": () => newTab(),
   "open": () => showPicker("document"),
@@ -8845,6 +8881,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeMenus();
     if (!$("commandBackdrop").hidden) { closeCommands(); return; }
+    if (everythingPanel?.close()) return;
     if (!$("codesignLab").hidden) { $("codesignLab").hidden = true; return; }
     if (!$("aerialLab").hidden) { $("aerialLab").hidden = true; return; }
     if ($("settingsDialog").open) { $("settingsDialog").close(); return; }
@@ -9151,7 +9188,7 @@ $("btnAnalysePrint").addEventListener("click", () => guard(async () => {
 let section = { on: false, axis: "x", offset: 0, flip: false };
 const SECTION_NORMALS = { x: [1,0,0], y: [0,1,0], z: [0,0,1] };
 function clipPlane() {
-  if (!section.on) return [1, 0, 0, 1e9];
+  if (scaleScene || !section.on) return [1, 0, 0, 1e9];
   const sign = section.flip ? -1 : 1;
   const n = SECTION_NORMALS[section.axis].map((v) => v * sign);
   return [n[0], n[1], n[2], section.offset * sign];
@@ -9615,6 +9652,7 @@ $("skBuild").addEventListener("click", () => guard(async () => {
     setRenderStyle("realistic");
     setGrid(false);
   }
+  if (viewParams.get("view") === "everything") openEverything();
   const requestedSample = viewParams.get("sample");
   if (requestedSample === "indoor-hover-quadcopter" && meta.samples.includes(requestedSample) &&
       scene?.name !== "Indoor hover quadcopter reference" &&

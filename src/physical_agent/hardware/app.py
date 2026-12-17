@@ -1987,6 +1987,37 @@ class _Handler(BaseHTTPRequestHandler):
         if route == "/api/live-view" and live_view.handle(self, route):
             return
         try:
+            if route == "/api/everything/latest":
+                from .everything_ai import latest
+
+                try:
+                    return self._json(latest())
+                except (LookupError, ValueError, OverflowError) as exc:
+                    return self._json({"seq": None, "error": str(exc)})
+            if route == "/api/everything/ask":
+                from .everything_ai import ask
+
+                goal = parse_qs(parsed.query).get("goal", [""])[0]
+                try:
+                    return self._json(ask(goal))
+                except LookupError as exc:
+                    return self._json({"error": str(exc)}, 404)
+                except (ValueError, OverflowError) as exc:
+                    return self._json({"error": str(exc)}, 400)
+            if route == "/api/everything":
+                from .everything import model_view, models
+
+                query = parse_qs(parsed.query)
+                key = query.get("model", [None])[0]
+                if key is None:
+                    return self._json({"models": models()})
+                try:
+                    value = query.get("value", [None])[0]
+                    return self._json(model_view(key, None if value is None else float(value)))
+                except KeyError:
+                    return self._json({"error": "Unknown model."}, 404)
+                except (ValueError, OverflowError) as exc:
+                    return self._json({"error": str(exc)}, 400)
             # `/` is the chooser; the editor moved to `/studio`. Opening the
             # assembly editor on arrival answered a question the visitor had
             # not been asked, and made the other surfaces invisible.

@@ -682,6 +682,63 @@ def build_server(
         except (OSError, ValueError) as exc:
             return json.dumps({"ok": False, "error": str(exc)})
 
+    # -- Franklin Everything: every sub-Franklin behind one call ----------- #
+
+    @server.tool(structured_output=False)
+    def everything_catalog() -> str:
+        """List Franklin Everything's cross-domain workflows and single models.
+
+        Franklin Everything joins Classical, Bio, Nano, Materials and FEL. Use
+        a workflow for questions that cross domains (e.g. nanobot
+        biocompatibility: transport, cell uptake, heating, CEM43 dose, ISO
+        10993 surface screen) and a model for one domain at one scale.
+        """
+
+        from physical_agent.hardware.everything import models
+        from physical_agent.hardware.everything_ai import _CORES, workflows
+
+        return json.dumps({
+            "workflows": workflows(), "models": models(),
+            "nanobot_params": {
+                "radius_m": "particle radius (default 50e-9)",
+                "core": sorted(_CORES), "coating": "surface material for ISO 10993 screen",
+                "drive": ["magnetic", "optical", "none"],
+                "concentration_mg_ml": "tissue dose (default 1)",
+                "duration_s": "exposure (default 1800)",
+                "residence_days": "time in body (default 7)"},
+            "pane": "Results of everything_run appear in AI Coder's Franklin "
+                    "Everything pane (Studio ?view=everything).",
+        }, indent=2)
+
+    @server.tool(structured_output=False)
+    def everything_run(
+        goal: str = "",
+        workflow: str | None = None,
+        model: str | None = None,
+        value: float | None = None,
+        params: dict[str, Any] | None = None,
+        show: bool = True,
+    ) -> str:
+        """Run Franklin Everything and show the result in the AI Coder pane.
+
+        Give a plain-language ``goal`` (numbers like "50 nm", "1 mg/mL",
+        "30 min" are parsed), or an explicit ``workflow`` with ``params``, or
+        a single ``model`` with optional ``value``. Each step names the
+        sub-Franklin that computed it and whether it passed. Report the
+        verdict and weakest step to the user; these are screens, not approvals.
+        """
+
+        from physical_agent.hardware import everything_ai
+
+        request = {"goal": goal, "workflow": workflow, "model": model,
+                   "value": value, "params": params}
+        request = {k: v for k, v in request.items() if v not in (None, "")}
+        try:
+            result = (everything_ai.show if show else lambda r: everything_ai.run(**r))(request)
+        except (LookupError, ValueError) as exc:
+            return json.dumps({"ok": False, "error": str(exc)})
+        return json.dumps(everything_ai.summary(result), indent=2, default=str)
+
     # -- design layer: catalogue, assemblies, rules, build guides ---------- #
 
     @server.tool(structured_output=False)

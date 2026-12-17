@@ -1,0 +1,112 @@
+{
+  "fan": {
+    "source": "Synthetic fixed-speed blower map for the vacuum-rover benchmark",
+    "points": [
+      {
+        "flow_m3_s": 0.0,
+        "pressure_pa": 3500,
+        "input_power_w": 24
+      },
+      {
+        "flow_m3_s": 0.02,
+        "pressure_pa": 2600,
+        "input_power_w": 92
+      },
+      {
+        "flow_m3_s": 0.04,
+        "pressure_pa": 0,
+        "input_power_w": 115
+      }
+    ]
+  },
+  "pack": {
+    "source": "Synthetic four-series-cell pack parameters for the vacuum-rover benchmark",
+    "voltage_curve": [
+      {
+        "soc": 0,
+        "open_circuit_v": 12.0
+      },
+      {
+        "soc": 0.5,
+        "open_circuit_v": 14.8
+      },
+      {
+        "soc": 1,
+        "open_circuit_v": 16.8
+      }
+    ],
+    "capacity_ah": 2.2,
+    "resistance_ohm": 0.08,
+    "cutoff_v": 12.5,
+    "heat_capacity_j_k": 160,
+    "heat_loss_w_k": 0.3
+  },
+  "blower": {
+    "name": "blower",
+    "wire": {
+      "source": "Synthetic supply and return routing",
+      "loop_length_m": 1.2,
+      "awg": 20,
+      "magnetic_probe_distance_m": 0.015,
+      "thermal": {
+        "source": "Synthetic lumped wire thermal properties",
+        "initial_temperature_c": 22,
+        "heat_capacity_j_k": 9,
+        "heat_loss_w_k": 0.07
+      }
+    },
+    "min_voltage_v": 12.0
+  },
+  "initial_soc": 0.85,
+  "initial_pack_temperature_c": 22,
+  "ambient_temperature_c": 22,
+  "step_s": 1,
+  "phases": [
+    {
+      "name": "clean filter",
+      "duration_s": 30,
+      "air_path": {
+        "source": "Synthetic clean-filter and inlet loss coefficients",
+        "inlet_loss_pa_s2_per_m6": 2000000,
+        "duct_loss_pa_s2_per_m6": 600000,
+        "filter_loss_pa_s2_per_m6": 1500000,
+        "leak_loss_pa_s2_per_m6": 16000000
+      },
+      "other_loads": [
+        {
+          "name": "drive",
+          "wire": {
+            "source": "Synthetic supply and return routing",
+            "loop_length_m": 0.8,
+            "awg": 22
+          },
+          "min_voltage_v": 11,
+          "current_a": 2.4
+        }
+      ]
+    },
+    {
+      "name": "restricted filter",
+      "duration_s": 30,
+      "air_path": {
+        "source": "Synthetic coefficients with increased filter restriction",
+        "inlet_loss_pa_s2_per_m6": 2000000,
+        "duct_loss_pa_s2_per_m6": 600000,
+        "filter_loss_pa_s2_per_m6": 7200000,
+        "leak_loss_pa_s2_per_m6": 16000000
+      },
+      "other_loads": [
+        {
+          "name": "drive",
+          "wire": {
+            "source": "Synthetic supply and return routing",
+            "loop_length_m": 0.8,
+            "awg": 22
+          },
+          "min_voltage_v": 11,
+          "current_a": 2.4
+        }
+      ]
+    }
+  ]
+}
