@@ -16,9 +16,8 @@ Methods, reported per pair:
 * ``exact_axis_aligned`` — a disk whose axis is a coordinate axis against an
   axis-aligned box. Both are products of a planar set and an interval, so the
   distance is exact.
-* ``sampled`` — any other orientation. Deterministic surface samples; the
-  reported clearance is an upper bound on the true clearance by at most the
-  sample spacing, which is reported.
+* ``sampled`` — any other orientation. Deterministic samples estimate
+  clearance. A sampled pair can miss interference between samples.
 
 Pure Python and numpy; no randomness.
 """
@@ -211,15 +210,17 @@ def check_rotor_disk_clearance(data: ClearanceInput) -> dict[str, Any]:
         for box in data.obstacles:
             pairs.append({"a": a.name, "b": box.name, "kind": "rotor_obstacle", **_disk_box(a, box)})
     for pair in pairs:
+        pair["evidence"] = "estimated" if pair["method"] == "sampled" else "computed"
         pair["required_m"] = data.min_tip_clearance_m
         pair["interference"] = pair["clearance_m"] < 0
         pair["passed"] = pair["clearance_m"] >= data.min_tip_clearance_m
     failing = [p for p in pairs if not p["passed"]]
     overlaps = [p for p in pairs if p["kind"] == "rotor_rotor" and p.get("plan_overlap")]
+    evidence = "estimated" if any(pair["evidence"] == "estimated" for pair in pairs) else "computed"
     report = {
         "schema": SCHEMA,
-        "status": "computed",
-        "evidence": "computed",
+        "status": evidence,
+        "evidence": evidence,
         "physical_validation": False,
         "source": data.source,
         "input_sha256": content_hash(data.model_dump(mode="json")),
@@ -236,7 +237,7 @@ def check_rotor_disk_clearance(data: ClearanceInput) -> dict[str, Any]:
         "disk_plan_overlaps": [(p["a"], p["b"]) for p in overlaps],
         "evidence_labels": {
             "geometry": "declared",
-            "clearance_m": "computed",
+            "clearance_m": evidence,
             "obstacle_bounds": "declared (axis-aligned boxes; conservative for non-box shapes)",
         },
         "not_included": [

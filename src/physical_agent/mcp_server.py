@@ -10128,7 +10128,7 @@ def build_server(
         obstacles: [{name, min_m:[x,y,z], max_m:[x,y,z]}] (axis-aligned, metres)
         min_tip_clearance_m: required clearance (must be given; no default).
         disk_thickness_m: applied to rotors without thickness_m (0 = planar disk; echoed).
-        Reports every pair with measured clearance (m; negative = interference)
+        Reports every pair with modeled clearance (m; negative = interference)
         and pass/fail.
         """
 
