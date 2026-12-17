@@ -96,17 +96,26 @@ if (lifeForm) {
     event.preventDefault();
     const inputs = new FormData(lifeForm);
     const hours = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-    const describe = (prefix, fallback) => {
+    const part = (prefix, fallback) => {
       const name = inputs.get(`${prefix}Name`).trim() || fallback;
       const remaining = remainingServiceHours(
         Number(inputs.get(`${prefix}Interval`)),
         Number(inputs.get(`${prefix}Used`)),
       );
+      return { name, remaining };
+    };
+    const describe = ({ name, remaining }) => {
       if (remaining < 0) return `${name} is ${hours.format(-remaining)} operating hours past its service interval.`;
       if (remaining === 0) return `${name} has reached its service interval.`;
       return `${name} has an estimated ${hours.format(remaining)} operating hours until service.`;
     };
+    const installed = part("installed", "Installed part");
+    const candidate = part("candidate", "Replacement candidate");
+    const difference = Math.max(0, candidate.remaining) - Math.max(0, installed.remaining);
+    const ranking = difference === 0
+      ? "Both have the same estimated hours remaining."
+      : `${difference > 0 ? candidate.name : installed.name} has ${hours.format(Math.abs(difference))} more estimated operating hours until service.`;
     document.querySelector("#part-life-results").textContent =
-      `${describe("installed", "Installed part")} ${describe("candidate", "Replacement candidate")}`;
+      `${describe(installed)} ${describe(candidate)} ${ranking}`;
   });
 }
