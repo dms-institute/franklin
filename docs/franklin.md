@@ -1186,3 +1186,19 @@ Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
 ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
 slicer settings independently. This editor neither verifies physical fit nor
 sends jobs to printers.
+
+## Franklin Everything
+
+Franklin Everything puts Classical, Bio, Nano, Materials and FEL behind one
+viewer and one agent call. In AI Coder, open **Franklin Everything** from the
+services menu: the chat stays on the left and Studio opens at
+`/studio?view=everything` on the right. The chat's agent calls the Franklin MCP
+tools `everything_catalog` and `everything_run`; each run is written to
+`$XDG_RUNTIME_DIR/franklin-everything/latest.json` and the pane redraws it.
+
+Cross-domain workflows chain sub-Franklins step by step. The first,
+`nanobot_biocompatibility`, reports Brownian transport and clearance (Nano),
+particle against cell size (Bio, with Franklin Bio's growth-law cell), tissue
+heating through FEL's Pennes relation (Nano), CEM43 thermal dose (Bio) and an
+ISO 10993 surface-material screen (Materials). Every result is a screen, not
+an approval; the specific loss powers are mid-range literature values.

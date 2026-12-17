@@ -2536,3 +2536,10 @@ Standalone scenes support rigid-group searches over supplied offsets.
 The service bay fixture distinguishes module clearance from hand clearance.
 The model omits flexible disconnects, arbitrary release motions, actual
 labor times and automatic CAD remating. Physical validation remains open.
+
+## Franklin Everything viewer
+
+Studio's Everything simulator brings together two runnable Classical examples,
+Franklin Bio's cell-size sweep and 13 saved Franklin Nano cases. The scale
+slider browses the nearest populated band. The viewer shows geometry and plots
+where available. Models are examples with separate simulations and runs.
