@@ -2,6 +2,8 @@
 
 A deterministic, agent-native physical engineering platform (powering [PhysIDE](https://physide.org)), part of the [Dynamical Motif Systems Institute](https://dmsinstitute.org).
 
+New contributors: see [START_HERE.md](START_HERE.md).
+
 Agents propose designs, mechanisms, and equations; deterministic verifiers decide. Missing engineering data stays `missing` or `estimated`, and `physical_validation` remains `false` until physical hardware measurement closes it.
 
 ## Key Capabilities
