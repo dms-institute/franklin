@@ -10,6 +10,10 @@ export function estimateVehicle(vehicle, speedKph, airDensity) {
   };
 }
 
+export function remainingServiceHours(interval, operated) {
+  return interval - operated;
+}
+
 const fields = [
   { name: "tireDiameter", label: "Loaded rolling diameter (m)", min: 0.05, max: 4, baseline: 0.64, candidate: 0.64 },
   { name: "gearRatio", label: "Selected gear ratio", min: 0.01, max: 30, baseline: 0.85, candidate: 0.78 },
@@ -81,4 +85,28 @@ if (form) {
     renderComparison(form);
   });
   renderComparison(form);
+}
+
+const lifeForm = globalThis.document?.querySelector("#part-life");
+if (lifeForm) {
+  lifeForm.addEventListener("input", () => {
+    document.querySelector("#part-life-results").textContent = "";
+  });
+  lifeForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const inputs = new FormData(lifeForm);
+    const hours = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+    const describe = (prefix, fallback) => {
+      const name = inputs.get(`${prefix}Name`).trim() || fallback;
+      const remaining = remainingServiceHours(
+        Number(inputs.get(`${prefix}Interval`)),
+        Number(inputs.get(`${prefix}Used`)),
+      );
+      if (remaining < 0) return `${name} is ${hours.format(-remaining)} operating hours past its service interval.`;
+      if (remaining === 0) return `${name} has reached its service interval.`;
+      return `${name} has an estimated ${hours.format(remaining)} operating hours until service.`;
+    };
+    document.querySelector("#part-life-results").textContent =
+      `${describe("installed", "Installed part")} ${describe("candidate", "Replacement candidate")}`;
+  });
 }

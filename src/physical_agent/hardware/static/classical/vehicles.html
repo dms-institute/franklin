@@ -57,6 +57,31 @@
         uses the supplied drag coefficient and frontal area. Use measured or simulated coefficients to compare body designs.
         Aerodynamic power excludes rolling resistance, grade, and drivetrain losses.</p>
     </section>
+    <section class="panel inputs" aria-labelledby="part-life-title">
+      <h2 id="part-life-title">Replacement part life</h2>
+      <p>Enter a documented service interval and the hours each part has already operated. Use 0 hours for a new replacement.</p>
+      <form id="part-life">
+        <div class="charts">
+          <fieldset>
+            <legend>Installed part</legend>
+            <label>Part name <input name="installedName" type="text" maxlength="100" placeholder="Installed part"></label>
+            <label>Service interval (hours) <input name="installedInterval" type="number" min="0.01" step="any" required></label>
+            <label>Hours already operated <input name="installedUsed" type="number" min="0" step="any" required></label>
+          </fieldset>
+          <fieldset>
+            <legend>Replacement candidate</legend>
+            <label>Part name <input name="candidateName" type="text" maxlength="100" placeholder="Replacement candidate"></label>
+            <label>Service interval (hours) <input name="candidateInterval" type="number" min="0.01" step="any" required></label>
+            <label>Hours already operated <input name="candidateUsed" type="number" min="0" step="any" value="0" required></label>
+          </fieldset>
+        </div>
+        <div class="actions">
+          <button type="submit">Estimate remaining hours</button>
+        </div>
+        <p id="part-life-results" role="status"></p>
+      </form>
+      <p>Remaining hours are measured against the entered service interval. Actual wear depends on condition and duty cycle.</p>
+    </section>
   </main>
 </body>
 </html>
