@@ -26,7 +26,18 @@ def test_classical_studio_page_and_solvers(tmp_path):
         with urlopen(base + "/studio", timeout=5) as page:
             assert b"Classical solvers" in page.read()
         with urlopen(base + "/classical", timeout=5) as page:
-            assert b"/static/classical/workbench.mjs" in page.read()
+            classical = page.read()
+            assert b"/static/classical/workbench.mjs" in classical
+            assert b'href="/classical/vehicles"' in classical
+        with urlopen(base + "/auto", timeout=5) as page:
+            assert b'href="/auto/design"' in page.read()
+        with urlopen(base + "/auto/design", timeout=5) as page:
+            auto_design = page.read()
+            assert b"/static/classical/vehicles.mjs" in auto_design
+        with urlopen(base + "/classical/vehicles", timeout=5) as page:
+            assert page.read() == auto_design
+        with urlopen(base + "/static/classical/vehicles.mjs", timeout=5) as script:
+            assert b"export function estimateVehicle" in script.read()
         for mode in ("vacuum", "rotor"):
             with urlopen(f"{base}/static/classical/{mode}.json", timeout=5) as example:
                 inputs = example.read()

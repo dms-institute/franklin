@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicle Design · Franklin Auto</title>
+  <link rel="stylesheet" href="/static/classical/workbench.css?v=9">
+  <script type="module" src="/static/classical/vehicles.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="/auto">Franklin Auto</a>
+    <a href="/classical">Franklin Classical</a>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Vehicle Design</h1>
+        <p>Compare drivetrain and aerodynamic estimates for two vehicle configurations.</p>
+      </div>
+    </div>
+    <form id="vehicle-comparison">
+      <div class="panel inputs">
+        <h2>Operating conditions</h2>
+        <label>Maximum road speed (km/h)
+          <input name="speed" type="number" value="120" min="1" max="500" step="any" required>
+        </label>
+        <label>Air density (kg/m³)
+          <input name="density" type="number" value="1.225" min="0.01" max="2" step="any" required>
+        </label>
+      </div>
+      <div class="charts">
+        <fieldset class="panel inputs" id="baseline"><legend>Baseline</legend></fieldset>
+        <fieldset class="panel inputs" id="candidate"><legend>Candidate</legend></fieldset>
+      </div>
+      <div class="actions">
+        <button type="submit">Compare configurations</button>
+      </div>
+    </form>
+    <section class="panel visual" aria-labelledby="results-title">
+      <h2 id="results-title">Speed sweep</h2>
+      <p id="comparison-status" role="status"></p>
+      <div style="overflow-x:auto">
+        <table>
+          <caption>Estimated values for steady travel in still air</caption>
+          <thead><tr>
+            <th scope="col">Speed (km/h)</th>
+            <th scope="col">Baseline rpm</th><th scope="col">Candidate rpm</th>
+            <th scope="col">Baseline drag (N)</th><th scope="col">Candidate drag (N)</th>
+            <th scope="col">Baseline aero power (kW)</th><th scope="col">Candidate aero power (kW)</th>
+          </tr></thead>
+          <tbody id="comparison-rows"></tbody>
+        </table>
+      </div>
+      <p>RPM assumes a fixed gear, a locked drivetrain, and no tire slip.
+        The <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">drag equation</a>
+        uses the supplied drag coefficient and frontal area. Use measured or simulated coefficients to compare body designs.
+        Aerodynamic power excludes rolling resistance, grade, and drivetrain losses.</p>
+    </section>
+  </main>
+</body>
+</html>

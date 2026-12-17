@@ -1945,6 +1945,8 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(b"Not found", "text/plain", 404)
         if route in {"/print", "/auto"}:
             return self._send((_STATIC_DIR / "parts" / "index.html").read_bytes())
+        if route in {"/auto/design", "/classical/vehicles"}:
+            return self._send((_STATIC_DIR / "classical" / "vehicles.html").read_bytes())
         if host in PHYSIDE_HOSTS or (
             host in {"localhost", "127.0.0.1", "::1"} and route == "/build-quote"
         ):
