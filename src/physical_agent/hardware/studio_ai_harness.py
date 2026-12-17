@@ -230,6 +230,8 @@ _DESIGN_AWARENESS_EXTRAS: frozenset[str] = frozenset(
         "analyse_printability",
         "check_motion",
         "check_design_collisions",
+        "check_rotor_clearance_for_session",
+        "simulate_rotor_hover_for_session",
         "verify_design",
         "check_fabrication_readiness",
         "list_adapter_capabilities",

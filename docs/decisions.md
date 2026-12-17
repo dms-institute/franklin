@@ -4,6 +4,14 @@
 
 Keep contact postprocessing independent of the generic termination rule. Compare loading curves without assigning strength or dissipation from a topology name.
 
+## Franklin Classical operating models
+
+Use a fixed-speed fan map with quadratic path losses for the vacuum benchmark.
+Couple its electrical input power to the high-voltage DC operating point and
+drive the pack thermal model with computed internal resistive heating. Share
+the electrical module's copper resistance formula with harness checks. Use
+explicit supply-and-return lengths and preserve each input model's provenance.
+
 ## Hosted Studio workspace
 
 Use a browser-scoped workspace for files created or opened in the hosted

@@ -159,7 +159,9 @@ printed parts; stamps measured checks) / check_mechanism_duty (joint service,
 harness-through-ROM, support-cycle, structural) /
 attach_evidence / set_structural_fea / set_qualification_profile /
 check_qualification / simulate_session /
-check_design_collisions / build_guide_session / shopping_list_session ->
+check_design_collisions / check_rotor_clearance(_for_session) /
+simulate_rotor_hover(_for_session) / simulate_vacuum_airflow /
+build_guide_session / shopping_list_session ->
 export_design_step / export_design_stl / export_design_dxf / export_design_urdf
 (STL is mesh compile output; DXF is estimated flat XY profiles with optional
 kerf_m inset, importable as a pad; URDF is estimated AABB of the live mate
@@ -10047,6 +10049,218 @@ def build_server(
         """Compute collision state with MuJoCo contact detection."""
 
         return _guard_design(designs, session_id, lambda s: s.check_collisions())
+
+    # ------------------------------------------------------------------ #
+    # Classical airflow verifiers (rotor hover, vacuum air path, rotor disk
+    # clearance). Results are JSON; bad input is a typed fault, never a
+    # traceback. Momentum theory is `estimated`; FoM is `declared`.
+    # ------------------------------------------------------------------ #
+
+    @server.tool(structured_output=False)
+    def simulate_rotor_hover(scenario: dict[str, Any], rotors: list[dict[str, Any]] | None = None) -> str:
+        """Momentum-theory hover for identical rotor disks.
+
+        ``scenario`` keys: source, mass_kg, rotor_count, diameter_m,
+        air_density_kg_m3, figure_of_merit (null => ideal values only, shaft
+        power reported missing), shaft_power_available_each_w (optional).
+        Optional ``rotors`` ([{center_m, axis, diameter_m}]) adds a warning when
+        disks overlap, which invalidates the disk-area assumption.
+        Returns thrust required/available, induced velocity, power, evidence labels.
+        """
+
+        from physical_agent.hardware.rotor_interference import fault, run_rotor_hover
+
+        try:
+            return json.dumps(run_rotor_hover(scenario, rotors), indent=2, default=str)
+        except (ValueError, TypeError) as exc:
+            return json.dumps(fault("validation", str(exc)))
+
+    @server.tool(structured_output=False)
+    def simulate_vacuum_airflow(scenario: dict[str, Any]) -> str:
+        """Run a full classical vacuum scenario (fan curve x air path, battery, DC wiring).
+
+        ``scenario`` is a ClassicalScenario: fan, pack, blower, phases,
+        initial_soc, initial_pack_temperature_c, ambient_temperature_c, step_s.
+        See tests/fixtures/classical/vacuum-rover.json for the shape.
+        """
+
+        from pydantic import ValidationError
+
+        from physical_agent.hardware.classical import ClassicalScenario, simulate_classical
+        from physical_agent.hardware.rotor_interference import fault, validation_fault
+
+        try:
+            parsed = ClassicalScenario.model_validate(scenario)
+        except ValidationError as exc:
+            return json.dumps(validation_fault(exc), indent=2)
+        try:
+            report = simulate_classical(parsed)
+        except (ValueError, StopIteration) as exc:
+            return json.dumps(fault("model_domain", str(exc) or type(exc).__name__), indent=2)
+        return json.dumps(
+            {
+                "ok": True,
+                **report,
+                "evidence_labels": {
+                    "fan_curve": "declared",
+                    "air_path_losses": "declared",
+                    "battery_model": "declared",
+                    "airflow_operating_point": "computed",
+                    "electrical_trace": "computed",
+                    "thermal_trace": "estimated (lumped capacitance)",
+                },
+            },
+            indent=2,
+            default=str,
+        )
+
+    @server.tool(structured_output=False)
+    def check_rotor_clearance(
+        rotors: list[dict[str, Any]],
+        obstacles: list[dict[str, Any]] | None = None,
+        min_tip_clearance_m: float | None = None,
+        disk_thickness_m: float = 0.0,
+        source: str | None = None,
+    ) -> str:
+        """Rotor swept-disk clearance against other disks and obstacle boxes.
+
+        rotors: [{name?, center_m:[x,y,z], axis:[x,y,z], diameter_m, thickness_m?}]
+        obstacles: [{name, min_m:[x,y,z], max_m:[x,y,z]}] (axis-aligned, metres)
+        min_tip_clearance_m: required clearance (must be given; no default).
+        disk_thickness_m: applied to rotors without thickness_m (0 = planar disk; echoed).
+        Reports every pair with measured clearance (m; negative = interference)
+        and pass/fail.
+        """
+
+        from pydantic import ValidationError
+
+        from physical_agent.hardware.rotor_interference import (
+            ClearanceInput,
+            check_rotor_disk_clearance,
+            fault,
+            validation_fault,
+        )
+
+        if min_tip_clearance_m is None:
+            return json.dumps(fault("missing", "min_tip_clearance_m is required", missing=["min_tip_clearance_m"]))
+        try:
+            data = ClearanceInput.model_validate(
+                {
+                    "source": source,
+                    "rotors": rotors,
+                    "obstacles": obstacles or [],
+                    "min_tip_clearance_m": min_tip_clearance_m,
+                    "disk_thickness_m": disk_thickness_m,
+                }
+            )
+            return json.dumps({"ok": True, **check_rotor_disk_clearance(data)}, indent=2, default=str)
+        except ValidationError as exc:
+            return json.dumps(validation_fault(exc), indent=2)
+        except ValueError as exc:
+            return json.dumps(fault("validation", str(exc)))
+
+    @server.tool(structured_output=False)
+    def check_rotor_clearance_for_session(session_id: str, min_tip_clearance_m: float) -> str:
+        """Rotor-disk clearance for propeller parts in a design session.
+
+        Rotors are propeller instances (swept-disk proxy); obstacles are per-solid
+        world AABBs of every other instance except each propeller's motor.
+        """
+
+        from physical_agent.hardware.rotor_interference import (
+            ClearanceInput,
+            check_rotor_disk_clearance,
+            fault,
+            session_rotor_layout,
+        )
+
+        def _run(session: Any) -> dict[str, Any]:
+            layout = session_rotor_layout(session.editor.assembly)
+            if not layout["rotors"]:
+                return fault(
+                    "missing",
+                    "no rotor/propeller parts with a declared diameter in this session",
+                    missing=layout["missing"] or ["rotors"],
+                )
+            data = ClearanceInput.model_validate(
+                {
+                    "source": f"design session {session_id}",
+                    "rotors": layout["rotors"],
+                    "obstacles": layout["obstacles"],
+                    "min_tip_clearance_m": min_tip_clearance_m,
+                }
+            )
+            return {
+                "ok": True,
+                **check_rotor_disk_clearance(data),
+                "excluded_instances": layout["excluded"],
+                "missing": layout["missing"],
+            }
+
+        return _guard_design(designs, session_id, _run)
+
+    @server.tool(structured_output=False)
+    def simulate_rotor_hover_for_session(
+        session_id: str,
+        air_density_kg_m3: float | None = None,
+        figure_of_merit: float | None = None,
+        shaft_power_available_each_w: float | None = None,
+        mass_kg: float | None = None,
+    ) -> str:
+        """Hover check with rotor count, diameter and mass derived from a session.
+
+        Mass comes from the assembly mass report unless ``mass_kg`` is given;
+        if any instance lacks a mass, mass is reported missing. Air density and
+        figure of merit must be declared by the caller; absent values are
+        reported missing, never defaulted.
+        """
+
+        from physical_agent.hardware.rotor_interference import (
+            fault,
+            run_rotor_hover,
+            session_rotor_layout,
+        )
+
+        def _run(session: Any) -> dict[str, Any]:
+            assembly = session.editor.assembly
+            layout = session_rotor_layout(assembly)
+            missing = list(layout["missing"])
+            derived: dict[str, Any] = {}
+            diameters = sorted({r["diameter_m"] for r in layout["rotors"]})
+            if not layout["rotors"]:
+                missing.append("rotor_count")
+            if len(diameters) == 1:
+                derived["diameter_m"] = diameters[0]
+            else:
+                missing.append("diameter_m" if not diameters else "diameter_m (rotors differ)")
+            mass_source = "declared by caller"
+            if mass_kg is None:
+                report = assembly.mass_report()
+                if report["instances_without_mass"] or report["total_mass_kg"] <= 0:
+                    missing.append("mass_kg")
+                else:
+                    derived["mass_kg"] = report["total_mass_kg"]
+                    mass_source = "assembly mass report (declared + estimated)"
+            else:
+                derived["mass_kg"] = mass_kg
+            if air_density_kg_m3 is None:
+                missing.append("air_density_kg_m3")
+            if missing:
+                return fault("missing", "hover inputs could not be derived", missing=missing, derived=derived)
+            scenario = {
+                "source": f"design session {session_id}; mass: {mass_source}",
+                "mass_kg": derived["mass_kg"],
+                "rotor_count": len(layout["rotors"]),
+                "diameter_m": derived["diameter_m"],
+                "air_density_kg_m3": air_density_kg_m3,
+                "figure_of_merit": figure_of_merit,
+                "shaft_power_available_each_w": shaft_power_available_each_w,
+            }
+            result = run_rotor_hover(scenario, layout["rotors"])
+            result["derived_from_session"] = {"mass_source": mass_source, **derived}
+            return result
+
+        return _guard_design(designs, session_id, _run)
 
     @server.tool(structured_output=False)
     def export_design_step(session_id: str, path: str | None = None) -> str:

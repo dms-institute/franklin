@@ -14,6 +14,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from physical_agent.core import RecordLoadError
+from physical_agent.harness_gate import HarnessNotAcknowledged
 from physical_agent.safety import SafetyViolation
 from physical_agent.task.fixtures import FIXTURES as TASK_FIXTURES
 from physical_agent.workflow import EngineeringWorkflow, WorkflowError
@@ -95,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="workspace containing configs, benchmarks, artifacts, and runs",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+
+    classical = commands.add_parser(
+        "simulate-classical", help="solve a coupled airflow, battery, and DC wiring scenario"
+    )
+    classical.add_argument("scenario", type=Path, help="classical engineering scenario JSON")
 
     validate = commands.add_parser(
         "validate-component", help="validate one grounded component record"
@@ -732,6 +738,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _execute(args: argparse.Namespace) -> dict[str, Any]:
+    if args.command == "simulate-classical":
+        from physical_agent.hardware.classical import ClassicalScenario, simulate_classical
+
+        scenario = ClassicalScenario.model_validate_json(args.scenario.read_bytes())
+        return simulate_classical(scenario)
     workflow = EngineeringWorkflow(
         config_path=args.config,
         workspace_root=args.workspace,
@@ -1854,6 +1865,7 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
     except (
         CliUsageError,
         FileNotFoundError,
+        HarnessNotAcknowledged,
         json.JSONDecodeError,
         RecordLoadError,
         SafetyViolation,

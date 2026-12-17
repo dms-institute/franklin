@@ -1,0 +1,105 @@
+{
+  "schema": "franklin.fixture.wren4_v05_rotor.v1",
+  "source": {
+    "design_files": [
+      "designs/wren-4-v0.5/build.py",
+      "designs/wren-4-v0.5/BOM.csv",
+      "designs/wren-4-v0.5/README.md"
+    ],
+    "sha256_prefix": {
+      "build.py": "ff4ea80229758f1e",
+      "BOM.csv": "c0e26e1cb5d17bd6",
+      "README.md": "f39572dfe9702f09"
+    },
+    "note": "Provenance uses paths relative to the Wren 4 source checkout."
+  },
+  "scenario": {
+    "source": "Wren 4 v0.5.1: designs/wren-4-v0.5/build.py (PROP=101.6 mm, ANGLES x4), designs/wren-4-v0.5/BOM.csv (4x DarwinFPV 1504 2300KV, Gemfan 4023)",
+    "mass_kg": null,
+    "rotor_count": 4,
+    "diameter_m": 0.1016,
+    "air_density_kg_m3": null,
+    "figure_of_merit": null,
+    "shaft_power_available_each_w": null
+  },
+  "rotors": [
+    {
+      "name": "rotor_1_45deg",
+      "center_m": [
+        0.073539,
+        0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_2_135deg",
+      "center_m": [
+        -0.073539,
+        0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_3_225deg",
+      "center_m": [
+        -0.073539,
+        -0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_4_315deg",
+      "center_m": [
+        0.073539,
+        -0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    }
+  ],
+  "evidence": {
+    "rotor_count": "declared (build.py ANGLES has 4 entries; BOM motor qty 4)",
+    "diameter_m": "declared (build.py PROP = 101.6 mm; source unit mm; Gemfan 4023 = 4.0 in)",
+    "rotor_centers": "computed (build.py layout() selection rule -> radius 104 mm at 45/135/225/315 deg)",
+    "mass_kg": "missing (no all-up mass in design files; only battery 183 g from README.md)",
+    "air_density_kg_m3": "missing (not in design files)",
+    "figure_of_merit": "missing (no propeller test data; README: 'No measured thrust')",
+    "shaft_power_available_each_w": "missing (BOM gives motor model only; no power rating)",
+    "prop_plane_z_m": "missing (motor height not in files; centres placed at z=0 for planform checks)"
+  },
+  "known_partial_mass": {
+    "battery_kg": 0.183,
+    "evidence": "declared (README.md, CNHL 4S 1500mAh listing)",
+    "source_unit": "g"
+  },
+  "missing": [
+    "mass_kg",
+    "air_density_kg_m3",
+    "figure_of_merit",
+    "shaft_power_available_each_w",
+    "prop_plane_z_m"
+  ]
+}
