@@ -1178,6 +1178,19 @@ Design Studio supports [local AI servers](local-ai.md) for model commentary and 
 
 ## Franklin Auto and Print
 
+Open **Analyse → Franklin Auto** in Studio or visit `/modules/auto` for Vehicle
+Design. The older `/classical/vehicles` and `/auto/design` links open the same
+workspace. Classical computes drag over a steady-airspeed sweep using supplied
+drag coefficients and frontal areas. Auto computes fixed-gear engine RPM from
+speed, loaded tire diameter, gear ratio, and final drive.
+
+Use the PhysIDE Maintenance link to create or reopen a local-only vehicle project.
+Transfer Configuration JSON by copying it between Auto and Maintenance. The
+Classical request contains air density, speed, drag coefficients, and frontal
+areas. Project IDs, part records, and service history stay in Maintenance. For
+a local PhysIDE instance, set `FRANKLIN_MAINTENANCE_URL` to its Maintenance page
+URL without query parameters before starting Franklin.
+
 Open /auto for a vehicle reference. Choose a Honda UK specification or identify a
 vehicle with a VIN. Only the Identify action sends a VIN to NHTSA vPIC. It does
 not provide body measurements. For a custom vehicle, enter the year, model, trim,

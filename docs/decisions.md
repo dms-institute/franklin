@@ -2881,3 +2881,11 @@ Keep illustrative vehicle shells separate from measured fit dimensions.
 Store user-supplied CAD in the browser and omit it from portable projects.
 Use calibrated silhouettes for controlled turntable video so reconstruction
 runs locally. Treat the result as an outer approximation.
+
+## Franklin Auto vehicle workspace
+
+Auto owns vehicle design inputs and the fixed-gear RPM model. Classical exposes
+the shared quadratic drag calculation as a steady-airspeed sweep. PhysIDE
+Maintenance owns vehicle and other device records. Configuration JSON crosses
+the two origins through an explicit copy and paste, so the drag endpoint only
+receives aerodynamic inputs.

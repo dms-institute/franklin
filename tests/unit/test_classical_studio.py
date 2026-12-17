@@ -31,13 +31,33 @@ def test_classical_studio_page_and_solvers(tmp_path):
             assert b'href="/classical/vehicles"' in classical
         with urlopen(base + "/auto", timeout=5) as page:
             assert b'href="/auto/design"' in page.read()
-        with urlopen(base + "/auto/design", timeout=5) as page:
+        with urlopen(base + "/modules/auto", timeout=5) as page:
             auto_design = page.read()
-            assert b"/static/classical/vehicles.mjs" in auto_design
-        with urlopen(base + "/classical/vehicles", timeout=5) as page:
-            assert page.read() == auto_design
-        with urlopen(base + "/static/classical/vehicles.mjs", timeout=5) as script:
-            assert b"export function estimateVehicle" in script.read()
+            assert b"/static/auto/vehicles.mjs" in auto_design
+        for alias in ("/auto/design", "/classical/vehicles"):
+            with urlopen(base + alias, timeout=5) as page:
+                assert page.read() == auto_design
+        with urlopen(base + "/static/auto/vehicles.mjs", timeout=5) as script:
+            assert b"export function engineRpm" in script.read()
+        sweep = {
+            "air_density_kg_m3": 1.2,
+            "max_airspeed_m_s": 30,
+            "configurations": [
+                {"drag_coefficient": 0.4, "frontal_area_m2": 2},
+                {"drag_coefficient": 0.3, "frontal_area_m2": 2},
+            ],
+        }
+        with post("drag", json.dumps(sweep).encode()) as response:
+            report = json.load(response)
+        assert report["physical_validation"] is False
+        assert len(report["rows"]) == 7
+        at_top_speed = report["rows"][-1]
+        assert at_top_speed["airspeed_m_s"] == 30
+        assert at_top_speed["loads"][0]["drag_n"] == pytest.approx(432)
+        assert at_top_speed["loads"][1]["aero_power_w"] == pytest.approx(9720)
+        with pytest.raises(HTTPError) as invalid_drag:
+            post("drag", b"{}")
+        assert invalid_drag.value.code == 400
         for mode in ("vacuum", "rotor"):
             with urlopen(f"{base}/static/classical/{mode}.json", timeout=5) as example:
                 inputs = example.read()

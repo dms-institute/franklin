@@ -75,6 +75,11 @@ def _sha256(payload: Any) -> str:
     ).hexdigest()
 
 
+def quadratic_drag_n(airspeed_m_s: float, density_kg_m3: float, drag_area_m2: float) -> float:
+    """Steady drag from airspeed and effective drag area (Cd × area)."""
+    return 0.5 * density_kg_m3 * airspeed_m_s**2 * drag_area_m2
+
+
 class DragComponent(BaseModel):
     """One item contributing drag."""
 
@@ -117,9 +122,7 @@ class DragBuildUp(BaseModel):
 
     @property
     def drag_n(self) -> float:
-        return (
-            0.5 * self.air_density * self.airspeed_m_s**2 * self.drag_area_m2
-        )
+        return quadratic_drag_n(self.airspeed_m_s, self.air_density, self.drag_area_m2)
 
     @property
     def dominant(self) -> str:

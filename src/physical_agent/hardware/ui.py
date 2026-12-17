@@ -1569,6 +1569,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
       <div class="items">
         <button data-cmd="btnCodesign">Physical co-design compiler</button>
         <button data-cmd="classical">Classical solvers</button>
+        <button data-cmd="auto">Franklin Auto</button>
         <button data-cmd="btnAerial">Aerial design &amp; wind lab</button>
         <button data-cmd="btnConnections">Creative connections</button>
         <hr>
@@ -8842,6 +8843,7 @@ document.querySelectorAll(".menu .items button").forEach((item) => {
     ev.stopPropagation();
     closeMenus();
     const cmd = item.dataset.cmd;
+    if (cmd === "auto") { window.location.assign("/modules/auto"); return; }
     if (cmd === "classical") {
       import("/static/classical/viewport.mjs?v=9")
         .then((m) => m.openClassicalOverlay(document.querySelector("main")))

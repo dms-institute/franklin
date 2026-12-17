@@ -2544,3 +2544,11 @@ Standalone scenes support rigid-group searches over supplied offsets.
 The service bay fixture distinguishes module clearance from hand clearance.
 The model omits flexible disconnects, arbitrary release motions, actual
 labor times and automatic CAD remating. Physical validation remains open.
+
+## Franklin Auto vehicle design
+
+The Auto workspace at `/modules/auto` compares fixed-gear RPM and analytical
+drag across a speed sweep. The model requires supplied Cd and frontal area for
+each configuration. The comparison has no geometry-derived flow field or
+physical validation. Local-only configuration and maintenance history live in
+the browser on the PhysIDE Maintenance origin.

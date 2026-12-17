@@ -1945,8 +1945,6 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(b"Not found", "text/plain", 404)
         if route in {"/print", "/auto"}:
             return self._send((_STATIC_DIR / "parts" / "index.html").read_bytes())
-        if route in {"/auto/design", "/classical/vehicles"}:
-            return self._send((_STATIC_DIR / "classical" / "vehicles.html").read_bytes())
         if host in PHYSIDE_HOSTS or (
             host in {"localhost", "127.0.0.1", "::1"} and route == "/build-quote"
         ):
@@ -1980,11 +1978,21 @@ class _Handler(BaseHTTPRequestHandler):
         wants_html = (
             route == "/"
             or route == "/studio"
-            or route in {"/discover", "/classical"}
+            or route in {"/discover", "/classical", "/auto/design", "/classical/vehicles"}
             or route.startswith("/reference")
             or route.startswith("/modules/")
         )
         if not self._require_studio_access(html=wants_html):
+            return
+        if route in {"/modules/auto", "/auto/design", "/classical/vehicles"}:
+            return self._send((_STATIC_DIR / "auto" / "index.html").read_bytes())
+        if route == "/modules/auto/maintenance":
+            destination = os.environ.get(
+                "FRANKLIN_MAINTENANCE_URL", "https://physide.org/maintenance/"
+            )
+            self.send_response(303)
+            self.send_header("Location", destination + "?type=vehicle")
+            self.end_headers()
             return
         if route == "/api/live-view" and live_view.handle(self, route):
             return
@@ -2863,7 +2871,7 @@ class _Handler(BaseHTTPRequestHandler):
             return self._serve_neural_field(route, parsed)
         if not self._require_studio_access(html=False):
             return
-        if route in {"/api/classical/vacuum", "/api/classical/rotor"}:
+        if route in {"/api/classical/vacuum", "/api/classical/rotor", "/api/classical/drag"}:
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 if not 0 < length <= 131_072:
@@ -2875,6 +2883,10 @@ class _Handler(BaseHTTPRequestHandler):
                     from .classical import ClassicalScenario, simulate_classical
 
                     return self._json(simulate_classical(ClassicalScenario.model_validate(body)))
+                if route == "/api/classical/drag":
+                    from .classical_drag import DragSweep, solve_drag_sweep
+
+                    return self._json(solve_drag_sweep(DragSweep.model_validate(body)))
                 from .classical_rotor import RotorScenario, solve_rotor_airflow
 
                 return self._json(solve_rotor_airflow(RotorScenario.model_validate(body)))

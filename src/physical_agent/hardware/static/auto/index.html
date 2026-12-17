@@ -5,20 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vehicle Design · Franklin Auto</title>
   <link rel="stylesheet" href="/static/classical/workbench.css?v=9">
-  <script type="module" src="/static/classical/vehicles.mjs"></script>
+  <script type="module" src="/static/auto/vehicles.mjs"></script>
 </head>
 <body>
   <header class="top">
-    <a href="/auto">Franklin Auto</a>
+    <a href="/modules/auto">Franklin Auto</a>
+    <a href="/auto">Vehicle repair and reconstruction</a>
     <a href="/classical">Franklin Classical</a>
   </header>
   <main>
     <div class="heading">
       <div>
-        <h1>Vehicle Design</h1>
-        <p>Compare drivetrain and aerodynamic estimates for two vehicle configurations.</p>
+        <h1>Franklin Auto</h1>
+        <p>Compare drivetrain and aerodynamic estimates for two vehicle configurations. Replace the example inputs with your own measurements.</p>
       </div>
     </div>
+    <section class="panel inputs" aria-labelledby="project-title">
+      <h2 id="project-title">Vehicle project</h2>
+      <p>Start a new design below, or open PhysIDE Maintenance to create or reopen an existing vehicle project. Copy Configuration JSON between the two workspaces to save or restore a design. Maintenance keeps the project ID, parts, usage, and tests.</p>
+      <p><a href="/modules/auto/maintenance" target="_blank" rel="noopener noreferrer">Open PhysIDE Maintenance</a></p>
+      <label>Configuration JSON <textarea id="vehicle-config" rows="4"></textarea></label>
+      <div class="actions">
+        <button type="button" id="export-config">Export current design to text</button>
+        <button type="button" id="load-config">Load design from text</button>
+      </div>
+      <p id="config-status" role="status"></p>
+    </section>
     <form id="vehicle-comparison">
       <div class="panel inputs">
         <h2>Operating conditions</h2>
@@ -38,7 +50,8 @@
       </div>
     </form>
     <section class="panel visual" aria-labelledby="results-title">
-      <h2 id="results-title">Speed sweep</h2>
+      <h2 id="results-title">Wind tunnel speed sweep</h2>
+      <canvas id="drag-chart" width="680" height="260" style="max-width:680px;height:auto" hidden aria-label="Drag versus airspeed. The data table follows." role="img"></canvas>
       <p id="comparison-status" role="status"></p>
       <div style="overflow-x:auto">
         <table>
@@ -53,7 +66,7 @@
         </table>
       </div>
       <p>RPM assumes a fixed gear, a locked drivetrain, and no tire slip.
-        The <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">drag equation</a>
+        The Franklin Classical <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">drag equation</a>
         uses the supplied drag coefficient and frontal area. Use measured or simulated coefficients to compare body designs.
         Aerodynamic power excludes rolling resistance, grade, and drivetrain losses.</p>
     </section>
@@ -80,7 +93,7 @@
         </div>
         <p id="part-life-results" role="status"></p>
       </form>
-      <p>Remaining hours are measured against the entered service interval. Actual wear depends on condition and duty cycle.</p>
+      <p>Remaining hours are measured against the entered service interval. Actual wear depends on condition and duty cycle. Record compatibility, tests, and installations in PhysIDE Maintenance.</p>
     </section>
   </main>
 </body>
