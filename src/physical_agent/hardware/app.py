@@ -12,6 +12,8 @@ use a reverse proxy for static assets while Studio keeps EditSession authority.
 
 from __future__ import annotations
 
+from franklin_auto import STATIC_DIR as _AUTO_STATIC_DIR
+
 from ..harness_gate import gated
 
 import gzip
@@ -1016,6 +1018,9 @@ class _Handler(BaseHTTPRequestHandler):
         if rel.startswith("fonts/"):
             return self._serve_font("/static/" + rel)
         root = _STATIC_DIR.resolve()
+        if rel.startswith("auto/"):
+            root = _AUTO_STATIC_DIR.resolve()
+            rel = rel.removeprefix("auto/")
         target = (root / rel).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             return self._send(b"not found", "text/plain", 404)
@@ -1936,7 +1941,7 @@ class _Handler(BaseHTTPRequestHandler):
         route = parsed.path.rstrip("/") or "/"
         if request_hostname(self.headers.get("Host")) == "auto.physide.org":
             if route in {"/", "/modules/auto", "/auto/design", "/classical/vehicles"}:
-                return self._send((_STATIC_DIR / "auto" / "index.html").read_bytes())
+                return self._send((_AUTO_STATIC_DIR / "index.html").read_bytes())
             if route == "/modules/auto/maintenance":
                 return self._auto_maintenance_redirect("https://physide.org/maintenance/")
             if route in {"/static/auto/vehicles.mjs", "/static/classical/workbench.css"}:
@@ -1993,7 +1998,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._require_studio_access(html=wants_html):
             return
         if route in {"/modules/auto", "/auto/design", "/classical/vehicles"}:
-            return self._send((_STATIC_DIR / "auto" / "index.html").read_bytes())
+            return self._send((_AUTO_STATIC_DIR / "index.html").read_bytes())
         if route == "/modules/auto/maintenance":
             return self._auto_maintenance_redirect(os.environ.get(
                 "FRANKLIN_MAINTENANCE_URL", "https://physide.org/maintenance/"

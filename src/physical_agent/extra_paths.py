@@ -61,7 +61,7 @@ def ensure_optional_extra_paths(*, start: Path | None = None) -> list[str]:
     """Put each present extra first on ``sys.path``. Return the entries added."""
 
     added: list[str] = []
-    for folder, _package in OPTIONAL_EXTRAS:
+    for folder in ("auto", *(folder for folder, _ in OPTIONAL_EXTRAS)):
         directory = optional_extra_dir(folder, start=start)
         if directory is None:
             continue

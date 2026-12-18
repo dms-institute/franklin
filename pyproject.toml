@@ -44,12 +44,13 @@ franklin-bio = "franklin_bio.cli:main"
 franklin-interface = "franklin_interface.cli:main"
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = {"" = "src", franklin_auto = "modules/auto/franklin_auto"}
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "modules/auto"]
 
 [tool.setuptools.package-data]
+franklin_auto = ["static/*"]
 physical_agent = [
   "tutorials/*.frag",
   "tutorials/service-bay.json",
@@ -59,7 +60,6 @@ physical_agent = [
   "hardware/static/parts/*",
   "hardware/static/drones/*",
   "hardware/static/classical/*",
-  "hardware/static/auto/*",
   "hardware/static/classical/vendor/*",
   "hardware/static/thumbs/builders/*",
   "hardware/static/thumbs/library/*",

@@ -1260,6 +1260,8 @@ sends jobs to printers.
 
 ### Franklin Auto public hostname
 
+The vehicle workspace assets live in `modules/auto/franklin_auto/static`.
+
 Route `auto.physide.org` to the Franklin HTTP origin with the original Host
 header, using the same TLS ingress as Drones. The host serves only Vehicle
 Design, its assets, and the Classical drag calculation. Its Maintenance link
