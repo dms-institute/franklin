@@ -408,7 +408,8 @@ def _header(machine: Machine, part: str, assembly: Any, *,
 @gated("physical_agent.hardware.gcode.slice_with_external")
 def slice_with_external(stl_path: str, machine: str = "prusa_mk4", *,
                         binary: str = "prusa-slicer",
-                        output: str | None = None) -> dict[str, Any]:
+                        output: str | None = None, material: str = "petg",
+                        overrides: dict[str, str] | None = None) -> dict[str, Any]:
     """Drive a real slicer binary, keeping the same refusal logic in front.
 
     For production parts. PrusaSlicer and OrcaSlicer both take ``--export-gcode``
@@ -424,13 +425,29 @@ def slice_with_external(stl_path: str, machine: str = "prusa_mk4", *,
     target = MACHINES.get(machine)
     out = output or (stl_path.rsplit(".", 1)[0] + ".gcode")
     command = [binary, "--export-gcode", "-o", out, stl_path]
+    profile: dict[str, Any] = {}
+    if "prusa" in binary:
+        # Bare `prusa-slicer` uses generic defaults (200x200 bed, 200 C). Load
+        # the flattened vendor presets so the G-code matches the real machine.
+        from .prusa_profiles import PRESETS, flat_config
+        if machine in PRESETS:
+            try:
+                ini_text, profile = flat_config(
+                    machine, material, {"binary_gcode": "0", **(overrides or {})})
+                ini_path = out.rsplit(".", 1)[0] + ".ini"
+                with open(ini_path, "w", encoding="utf-8") as fh:
+                    fh.write(ini_text)
+                command = [binary, "--export-gcode", "--load", ini_path, "-o", out, stl_path]
+                profile["ini"] = ini_path
+            except (FileNotFoundError, KeyError) as exc:
+                profile = {"warning": f"vendor presets unavailable: {exc}"}
     if not found:
         return {"ok": False, "reason": f"{binary} is not installed",
                 "would_run": " ".join(command),
                 "install": "PrusaSlicer or OrcaSlicer; Orca reads Bambu profiles",
                 "machine": target.name if target else machine}
     finished = subprocess.run(command, capture_output=True, text=True, timeout=1800)
-    return {"ok": finished.returncode == 0, "output": out,
+    return {"ok": finished.returncode == 0, "output": out, "profile": profile,
             "stderr": finished.stderr[-400:], "machine": target.name if target else machine}
 
 
