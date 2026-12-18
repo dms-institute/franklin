@@ -131,7 +131,12 @@ mkdir "$tmp/workspace"
 (
     cd "$tmp/workspace"
     exec env -i HOME="$tmp" PATH=/usr/bin:/bin FRANKLIN_STUDIO_PROFILE=demo \
-        "$release/.venv/bin/python" -m physical_agent --workspace "$tmp/workspace" \
+        "$release/.venv/bin/python" -c '
+import runpy
+from physical_agent.harness_gate import get_and_acknowledge
+get_and_acknowledge()
+runpy.run_module("physical_agent", run_name="__main__", alter_sys=True)
+' --workspace "$tmp/workspace" \
         design-studio --port 18788 --host 127.0.0.1 --no-browser --empty
 ) >"$tmp/stage.log" 2>&1 &
 stagepid=$!
@@ -153,6 +158,16 @@ print("Startup exception classes:",types)
 PY
     exit 1
 }
+curl -fsS -H 'Host: auto.physide.org' http://127.0.0.1:18788/ >"$tmp/auto.html"
+grep -q '<h1>Franklin Auto</h1>' "$tmp/auto.html"
+curl -fsS -H 'Host: auto.physide.org' -H 'Content-Type: application/json' \
+    --data '{"air_density_kg_m3":1.2,"max_airspeed_m_s":20,"configurations":[{"drag_coefficient":0.3,"frontal_area_m2":2}]}' \
+    http://127.0.0.1:18788/api/classical/drag >"$tmp/drag.json"
+python3 - "$tmp/drag.json" <<'PYTHON'
+import json, sys
+with open(sys.argv[1]) as report:
+    assert json.load(report)["rows"][-1]["loads"][0]["drag_n"] == 144
+PYTHON
 kill "$stagepid"; wait "$stagepid" 2>/dev/null || true; stagepid=""
 if [[ "$mode" == stage-only ]]; then
     echo "Staged release passed; no production service changes made."
