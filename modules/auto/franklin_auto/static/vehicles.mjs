@@ -72,7 +72,7 @@ function drawDrag(rows) {
   }
 }
 
-async function renderComparison(form) {
+export async function renderComparison(form) {
   const status = document.querySelector("#comparison-status");
   const table = document.querySelector("#comparison-rows");
   const chart = document.querySelector("#drag-chart");
@@ -120,86 +120,17 @@ async function renderComparison(form) {
     drawDrag(report.rows);
     chart.hidden = false;
     status.textContent = "Analytical estimates using the supplied drag coefficients and frontal areas.";
+    return report.rows.at(-1);
   } catch (error) {
     status.textContent = `Comparison unavailable. ${error.message}`;
+    throw error;
   } finally {
     button.disabled = false;
   }
 }
 
-const form = globalThis.document?.querySelector("#vehicle-comparison");
-if (form) {
-  if (location.hostname === "auto.physide.org") {
-    document.querySelectorAll("[data-studio-link]").forEach(link => link.remove());
-  }
+export function vehicleControls(form) {
   populateInputs(form, "baseline");
   populateInputs(form, "candidate");
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    renderComparison(form);
-  });
-
-  const transfer = document.querySelector("#vehicle-config");
-  const status = document.querySelector("#config-status");
-  const controls = Array.from(form.querySelectorAll("input[name]"));
-  document.querySelector("#export-config").addEventListener("click", () => {
-    if (!form.reportValidity()) return;
-    transfer.value = JSON.stringify({
-      schema: "franklin-auto-1",
-      inputs: Object.fromEntries(controls.map(input => [input.name, input.valueAsNumber])),
-    }, null, 2);
-    status.textContent = "Copy this text to Configuration JSON in PhysIDE Maintenance.";
-  });
-  document.querySelector("#load-config").addEventListener("click", () => {
-    try {
-      const configuration = JSON.parse(transfer.value);
-      if (configuration?.schema !== "franklin-auto-1" || !configuration.inputs) {
-        throw new Error("Use Configuration JSON exported from Franklin Auto.");
-      }
-      for (const input of controls) {
-        const value = configuration.inputs[input.name];
-        if (!Number.isFinite(value) || value < Number(input.min) || value > Number(input.max)) {
-          throw new Error(`Missing or out-of-range input: ${input.labels[0].textContent.trim()}.`);
-        }
-      }
-      for (const input of controls) input.value = configuration.inputs[input.name];
-      status.textContent = "Vehicle design loaded.";
-      renderComparison(form);
-    } catch (error) {
-      status.textContent = error.message;
-    }
-  });
-}
-
-const lifeForm = globalThis.document?.querySelector("#part-life");
-if (lifeForm) {
-  lifeForm.addEventListener("input", () => {
-    document.querySelector("#part-life-results").textContent = "";
-  });
-  lifeForm.addEventListener("submit", event => {
-    event.preventDefault();
-    const inputs = new FormData(lifeForm);
-    const hours = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-    const part = (prefix, fallback) => {
-      const name = inputs.get(`${prefix}Name`).trim() || fallback;
-      const remaining = remainingServiceHours(
-        Number(inputs.get(`${prefix}Interval`)),
-        Number(inputs.get(`${prefix}Used`)),
-      );
-      return { name, remaining };
-    };
-    const describe = ({ name, remaining }) => {
-      if (remaining < 0) return `${name} is ${hours.format(-remaining)} operating hours past its service interval.`;
-      if (remaining === 0) return `${name} has reached its service interval.`;
-      return `${name} has an estimated ${hours.format(remaining)} operating hours until service.`;
-    };
-    const installed = part("installed", "Installed part");
-    const candidate = part("candidate", "Replacement candidate");
-    const difference = Math.max(0, candidate.remaining) - Math.max(0, installed.remaining);
-    const ranking = difference === 0
-      ? "Both have the same estimated hours remaining."
-      : `${difference > 0 ? candidate.name : installed.name} has ${hours.format(Math.abs(difference))} more estimated operating hours until service.`;
-    document.querySelector("#part-life-results").textContent =
-      `${describe(installed)} ${describe(candidate)} ${ranking}`;
-  });
+  return Array.from(form.querySelectorAll("input[name]"));
 }

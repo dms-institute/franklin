@@ -33,7 +33,7 @@ def test_classical_studio_page_and_solvers(tmp_path):
             assert b'href="/auto/design"' in page.read()
         with urlopen(base + "/modules/auto", timeout=5) as page:
             auto_design = page.read()
-            assert b"/static/auto/vehicles.mjs" in auto_design
+            assert b"/static/auto/workspace.mjs" in auto_design
         for alias in ("/auto/design", "/classical/vehicles"):
             with urlopen(base + alias, timeout=5) as page:
                 assert page.read() == auto_design

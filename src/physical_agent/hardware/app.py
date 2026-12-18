@@ -1944,7 +1944,12 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._send((_AUTO_STATIC_DIR / "index.html").read_bytes())
             if route == "/modules/auto/maintenance":
                 return self._auto_maintenance_redirect("https://physide.org/maintenance/")
-            if route in {"/static/auto/vehicles.mjs", "/static/classical/workbench.css"}:
+            if route in {
+                "/static/auto/vehicles.mjs",
+                "/static/auto/workspace.mjs",
+                "/static/auto/workspace.css",
+                "/static/classical/workbench.css",
+            }:
                 return self._serve_static(route)
             return self._send(b"Not found", "text/plain", 404)
         if hwr_submissions.handle(self, route):

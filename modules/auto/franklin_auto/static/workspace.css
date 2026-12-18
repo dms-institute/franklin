@@ -1,0 +1,20 @@
+.auto-workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: 100dvh;
+}
+.auto-chat, .auto-renderer { min-width: 0; padding: 18px; }
+.auto-chat { display: flex; flex-direction: column; gap: 12px; }
+.auto-chat a { color: var(--accent); }
+.auto-chat details { margin: 0; }
+.auto-chat label { display: grid; gap: 5px; margin-top: 8px; }
+.auto-chat input { width: 100%; padding: 6px; }
+#auto-messages { display: grid; align-content: start; gap: 9px; flex: 1; overflow: auto; max-height: 50vh; }
+#auto-messages p { white-space: pre-wrap; overflow-wrap: anywhere; }
+#auto-messages .user { color: var(--ink); }
+#auto-chat-form textarea { margin: 0 0 8px; font: inherit; }
+@media (max-width: 730px) {
+  .auto-workspace { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+}
