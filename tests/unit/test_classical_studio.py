@@ -78,3 +78,34 @@ def test_classical_studio_page_and_solvers(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_public_auto_hostname_is_scoped(tmp_path):
+    studio = run_studio(tmp_path, port=0, open_browser=False, block=False, empty=True)
+    server = studio["server"]
+    base = studio["url"].rstrip("/")
+
+    def request(path, data=None):
+        return urlopen(Request(
+            base + path, data=data,
+            headers={"Host": "auto.physide.org", "Content-Type": "application/json"},
+        ), timeout=5)
+
+    try:
+        with request("/") as page:
+            assert b"<h1>Franklin Auto</h1>" in page.read()
+        with request("/static/auto/vehicles.mjs") as asset:
+            assert b"engineRpm" in asset.read()
+        for path, data in [("/studio", None), ("/api/studio-update", b"{}"),
+                           ("/api/classical/rotor", b"{}")]:
+            with pytest.raises(HTTPError) as denied:
+                request(path, data)
+            assert denied.value.code == 404
+        with request("/api/classical/drag", b"""{
+            "air_density_kg_m3": 1.2, "max_airspeed_m_s": 20,
+            "configurations": [{"drag_coefficient": 0.3, "frontal_area_m2": 2}]
+        }""") as response:
+            assert json.load(response)["rows"][-1]["loads"][0]["drag_n"] == 144
+    finally:
+        server.shutdown()
+        server.server_close()

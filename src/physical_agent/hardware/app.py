@@ -1882,7 +1882,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _public_site_host(self) -> str:
         host = request_hostname(self.headers.get("Host"))
-        return host if host in PHYSIDE_HOSTS or host == "drones.physide.org" else ""
+        return host if host in PHYSIDE_HOSTS or host in {"drones.physide.org", "auto.physide.org"} else ""
 
     def _proxy_scheme(self) -> str:
         # The hosted origin listens on loopback. Trust Cloudflare's protocol
@@ -1934,6 +1934,14 @@ class _Handler(BaseHTTPRequestHandler):
             return
         parsed = urlparse(self.path)
         route = parsed.path.rstrip("/") or "/"
+        if request_hostname(self.headers.get("Host")) == "auto.physide.org":
+            if route in {"/", "/modules/auto", "/auto/design", "/classical/vehicles"}:
+                return self._send((_STATIC_DIR / "auto" / "index.html").read_bytes())
+            if route == "/modules/auto/maintenance":
+                return self._auto_maintenance_redirect("https://physide.org/maintenance/")
+            if route in {"/static/auto/vehicles.mjs", "/static/classical/workbench.css"}:
+                return self._serve_static(route)
+            return self._send(b"Not found", "text/plain", 404)
         if hwr_submissions.handle(self, route):
             return
         host = request_hostname(self.headers.get("Host"))
@@ -1987,13 +1995,9 @@ class _Handler(BaseHTTPRequestHandler):
         if route in {"/modules/auto", "/auto/design", "/classical/vehicles"}:
             return self._send((_STATIC_DIR / "auto" / "index.html").read_bytes())
         if route == "/modules/auto/maintenance":
-            destination = os.environ.get(
+            return self._auto_maintenance_redirect(os.environ.get(
                 "FRANKLIN_MAINTENANCE_URL", "https://physide.org/maintenance/"
-            )
-            self.send_response(303)
-            self.send_header("Location", destination + "?type=vehicle")
-            self.end_headers()
-            return
+            ))
         if route == "/api/live-view" and live_view.handle(self, route):
             return
         try:
@@ -2850,6 +2854,33 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
         self._json({"error": "not found"}, 404)
 
+    def _auto_maintenance_redirect(self, destination: str) -> None:
+        self.send_response(303)
+        self.send_header("Location", destination + "?type=vehicle")
+        self.end_headers()
+
+    def _classical_calculation(self, route: str) -> None:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 < length <= 131_072:
+                return self._json({"error": "Provide a JSON scenario up to 128 KiB."}, 400)
+            if self.headers.get_content_type() != "application/json":
+                return self._json({"error": "Expected an application/json scenario."}, 415)
+            body = self._body()
+            if route == "/api/classical/vacuum":
+                from .classical import ClassicalScenario, simulate_classical
+
+                return self._json(simulate_classical(ClassicalScenario.model_validate(body)))
+            if route == "/api/classical/drag":
+                from .classical_drag import DragSweep, solve_drag_sweep
+
+                return self._json(solve_drag_sweep(DragSweep.model_validate(body)))
+            from .classical_rotor import RotorScenario, solve_rotor_airflow
+
+            return self._json(solve_rotor_airflow(RotorScenario.model_validate(body)))
+        except (ValueError, OverflowError) as exc:
+            return self._json({"error": str(exc)}, 400)
+
     # -- POST ------------------------------------------------------------- #
 
     @gated("physical_agent.hardware.app._Handler.do_POST")
@@ -2862,6 +2893,10 @@ class _Handler(BaseHTTPRequestHandler):
             return
         parsed = urlparse(self.path)
         route = parsed.path.rstrip("/") or "/"
+        if request_hostname(self.headers.get("Host")) == "auto.physide.org":
+            if route == "/api/classical/drag":
+                return self._classical_calculation(route)
+            return self._json({"error": "not found"}, 404)
         if hwr_submissions.handle(self, route):
             return
         if route == "/auth/invite":
@@ -2872,26 +2907,7 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._require_studio_access(html=False):
             return
         if route in {"/api/classical/vacuum", "/api/classical/rotor", "/api/classical/drag"}:
-            try:
-                length = int(self.headers.get("Content-Length") or 0)
-                if not 0 < length <= 131_072:
-                    return self._json({"error": "Provide a JSON scenario up to 128 KiB."}, 400)
-                if self.headers.get_content_type() != "application/json":
-                    return self._json({"error": "Expected an application/json scenario."}, 415)
-                body = self._body()
-                if route == "/api/classical/vacuum":
-                    from .classical import ClassicalScenario, simulate_classical
-
-                    return self._json(simulate_classical(ClassicalScenario.model_validate(body)))
-                if route == "/api/classical/drag":
-                    from .classical_drag import DragSweep, solve_drag_sweep
-
-                    return self._json(solve_drag_sweep(DragSweep.model_validate(body)))
-                from .classical_rotor import RotorScenario, solve_rotor_airflow
-
-                return self._json(solve_rotor_airflow(RotorScenario.model_validate(body)))
-            except (ValueError, OverflowError) as exc:
-                return self._json({"error": str(exc)}, 400)
+            return self._classical_calculation(route)
         if route == "/api/drones/review":
             from .drones_review import handle_review
 

@@ -129,6 +129,9 @@ async function renderComparison(form) {
 
 const form = globalThis.document?.querySelector("#vehicle-comparison");
 if (form) {
+  if (location.hostname === "auto.physide.org") {
+    document.querySelectorAll("[data-studio-link]").forEach(link => link.remove());
+  }
   populateInputs(form, "baseline");
   populateInputs(form, "candidate");
   form.addEventListener("submit", event => {

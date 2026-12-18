@@ -1257,3 +1257,11 @@ Export the current object as STL (mm) or 3MF, a plate as STL, or all plates as a
 ZIP of separate 3MF files. Confirm clearances, forbidden zones, material and
 slicer settings independently. This editor neither verifies physical fit nor
 sends jobs to printers.
+
+### Franklin Auto public hostname
+
+Route `auto.physide.org` to the Franklin HTTP origin with the original Host
+header, using the same TLS ingress as Drones. The host serves only Vehicle
+Design, its assets, and the Classical drag calculation. Its Maintenance link
+always opens `https://physide.org/maintenance/?type=vehicle` so existing browser
+projects stay on the PhysIDE origin.
