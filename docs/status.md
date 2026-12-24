@@ -20,6 +20,14 @@ Entries below are historical. Newer work should update those guides when
 behaviour changes, and append here only what shipped and what is still missing
 — without promoting estimated adapters to validated ones.
 
+## Franklin Classical vacuum-rover benchmark
+
+Studio visualizes the vacuum duty-cycle trace and drone hover estimate at
+`/classical`. The vacuum model includes optional wire temperature and an
+isolated-conductor DC field probe. The hover model computes disk airflow,
+thrust, and shaft power. The vacuum CLI remains available. The example data
+is synthetic, and bench reconciliation and CAD assembly coupling are pending.
+
 ## Hosted Studio workspace
 
 Hosted designs, uploads, and generated files use a per-browser workspace.
@@ -2536,6 +2544,10 @@ Standalone scenes support rigid-group searches over supplied offsets.
 The service bay fixture distinguishes module clearance from hand clearance.
 The model omits flexible disconnects, arbitrary release motions, actual
 labor times and automatic CAD remating. Physical validation remains open.
+
+## Whole-system cost trade (review, 2026-12-14)
+
+- Adds planning-only procurement CLI `trade` comparison; supplied candidate records, fixed minimum performance and required checks, explicit cost roles, shared equipment and Pareto ranking. Focused local regression tests passed; full suite and automatic simulator/price-index integration remain unverified. No release or physical validation.
 
 ## Franklin Everything viewer
 

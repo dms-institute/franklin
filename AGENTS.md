@@ -95,6 +95,11 @@ results. Until it does, a value taken from a reference is `declared` evidence
 with the source recorded in its provenance string — not `measured`, and not
 `computed` unless Franklin ran the calculation itself.
 
+## Paused modules
+
+Development of `modules/neuro/` and `modules/interface/` is paused. Do not modify,
+extend, or add dependencies on them. Leave the existing code as it is.
+
 ## Invariants
 
 1. An agent may propose a design or repair; deterministic verifiers decide

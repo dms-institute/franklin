@@ -37,6 +37,19 @@ CAD and simulation dependencies declared in pyproject.toml. Hosted accounts
 and optional science modules are separate. For sharing across the internet,
 open https://physide.org/studio and use Share live view.
 
+## Run privately
+
+    sh start-local.sh --private
+    sh start-local.sh --private --ollama MODEL_ID
+    sh start-local.sh --private --lm-studio MODEL_ID
+
+Private mode clears cloud AI provider settings and skips the embedded
+Claude Code terminal. Studio listens only on 127.0.0.1. Design proposals and
+verifiers work offline; add a local Ollama or LM Studio model for AI chat.
+Check http://127.0.0.1:8788/api/ai-mode/status reports provider "none" or a
+127.0.0.1 endpoint. Studio contacts physide.org only when you choose
+Settings > Check for Studio updates.
+
 ## Connect a coding agent to Franklin
 
 From the extracted franklin-local directory, install the MCP server extra:

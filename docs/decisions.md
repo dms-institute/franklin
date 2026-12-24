@@ -4,6 +4,14 @@
 
 Keep contact postprocessing independent of the generic termination rule. Compare loading curves without assigning strength or dissipation from a topology name.
 
+## Franklin Classical operating models
+
+Use a fixed-speed fan map with quadratic path losses for the vacuum benchmark.
+Couple its electrical input power to the high-voltage DC operating point and
+drive the pack thermal model with computed internal resistive heating. Share
+the electrical module's copper resistance formula with harness checks. Use
+explicit supply-and-return lengths and preserve each input model's provenance.
+
 ## Hosted Studio workspace
 
 Use a browser-scoped workspace for files created or opened in the hosted
@@ -2873,3 +2881,7 @@ Keep illustrative vehicle shells separate from measured fit dimensions.
 Store user-supplied CAD in the browser and omit it from portable projects.
 Use calibrated silhouettes for controlled turntable video so reconstruction
 runs locally. Treat the result as an outer approximation.
+
+## Whole-system costs
+
+Keep commercial planning separate from the assembly trade matrix and physical gates. Compare complete cost roles and fixed requirements across supplied candidates, preserve shared inventory assumptions and missing evidence, and never equate a price/performance planning frontier with a validated design.

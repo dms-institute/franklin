@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Invoked by the production GitHub Actions job over temporary Lightsail SSH.
+# Invoked over temporary Lightsail SSH to deploy a tested commit from DMSI Git.
 set -Eeuo pipefail
 umask 027
 
-sha="${1:?Pass the tested GitHub commit SHA}"
+sha="${1:?Pass the tested DMSI Git commit SHA}"
 mode="${2:-deploy}"
 [[ "$mode" == deploy || "$mode" == stage-only ]] || exit 2
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid commit SHA" >&2; exit 2; }
@@ -14,7 +14,7 @@ state=/var/lib/physide/studio
 unit=/etc/systemd/system/physide-studio.service
 dropdir=/etc/systemd/system/physide-studio.service.d
 override="$dropdir/90-github-release.conf"
-repository=https://github.com/dmsinstitute/franklin.git
+repository=https://git.dmsinstitute.org/DMSI/franklin.git
 
 # The first cutover requires an explicit migration review: the existing server
 # has code not represented in the public repository.

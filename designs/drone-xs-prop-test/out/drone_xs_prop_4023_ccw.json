@@ -1,0 +1,32 @@
+{
+  "diameter_mm": 101.6,
+  "pitch_mm": 58.419999999999995,
+  "blades": 3,
+  "shaft_mm": 1.5,
+  "shaft_clearance_mm": 0.15,
+  "hub_od_mm": 7.0,
+  "hub_h_mm": 5.5,
+  "root_r_mm": 3.2,
+  "stations": 9,
+  "part": "drone_xs_prop_4023_ccw",
+  "volume_mm3": 1567.0,
+  "mass_g_petg_solid": 1.99,
+  "bbox_mm": [
+    77.26,
+    89.21,
+    6.52
+  ],
+  "flight_use": "NO - print-pipeline and fit test only",
+  "slice": {
+    "ok": true,
+    "output": "designs/drone-xs-prop-test/out/p1s/drone_xs_prop_4023_ccw_P1S-0.2_PLA.gcode.3mf",
+    "presets": {
+      "machine": "Bambu Lab P1S 0.2 nozzle",
+      "process": "0.10mm Standard @BBL P1P 0.2 nozzle",
+      "filament": "Generic PLA @0.2 nozzle"
+    },
+    "plate": "Textured PEI Plate",
+    "error": "Success.",
+    "stderr": ""
+  }
+}
