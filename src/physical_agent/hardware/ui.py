@@ -8718,7 +8718,10 @@ function restoreEverythingView() {
 }
 
 const MENU_ACTIONS = {
-  "everything": openEverything,
+  "everything": () => openEverything(),
+  "classical": () => import("/static/classical/viewport.mjs?v=9")
+    .then((m) => m.openClassicalOverlay(document.querySelector("main")))
+    .catch((error) => { console.error(error); window.location.assign("/classical"); }),
   "build-quote": () => window.open("/build-quote", "_blank", "noopener,noreferrer"),
   "tab-new": () => newTab(),
   "open": () => showPicker("document"),
@@ -8878,12 +8881,6 @@ document.querySelectorAll(".menu .items button").forEach((item) => {
     ev.stopPropagation();
     closeMenus();
     const cmd = item.dataset.cmd;
-    if (cmd === "classical") {
-      import("/static/classical/viewport.mjs?v=9")
-        .then((m) => m.openClassicalOverlay(document.querySelector("main")))
-        .catch((error) => { console.error(error); window.location.assign("/classical"); });
-      return;
-    }
     if (MENU_ACTIONS[cmd]) { MENU_ACTIONS[cmd](); return; }
     const target = $(cmd);
     if (target) target.click();
