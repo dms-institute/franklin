@@ -1,0 +1,134 @@
+{
+  "schema": "franklin.fixture.wren4_v05_clearance.v1",
+  "source": {
+    "design_files": [
+      "designs/wren-4-v0.5/build.py",
+      "designs/wren-4-v0.5/BOM.csv",
+      "designs/wren-4-v0.5/README.md"
+    ],
+    "sha256_prefix": {
+      "build.py": "ff4ea80229758f1e",
+      "BOM.csv": "c0e26e1cb5d17bd6",
+      "README.md": "f39572dfe9702f09"
+    },
+    "note": "Provenance uses paths relative to the Wren 4 source checkout."
+  },
+  "projection": "planform: obstacle z ranges span +/-1 m so the check equals build.py's coplanar-disk layout check; true prop-plane height is missing",
+  "rotors": [
+    {
+      "name": "rotor_1_45deg",
+      "center_m": [
+        0.073539,
+        0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_2_135deg",
+      "center_m": [
+        -0.073539,
+        0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_3_225deg",
+      "center_m": [
+        -0.073539,
+        -0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    },
+    {
+      "name": "rotor_4_315deg",
+      "center_m": [
+        0.073539,
+        -0.073539,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_m": 0.1016
+    }
+  ],
+  "obstacles": [
+    {
+      "name": "hub_76x66",
+      "min_m": [
+        -0.038,
+        -0.033,
+        -1.0
+      ],
+      "max_m": [
+        0.038,
+        0.033,
+        1.0
+      ]
+    },
+    {
+      "name": "front_tray_44x30",
+      "min_m": [
+        0.026,
+        -0.015,
+        -1.0
+      ],
+      "max_m": [
+        0.07,
+        0.015,
+        1.0
+      ]
+    },
+    {
+      "name": "rear_tray_44x30",
+      "min_m": [
+        -0.07,
+        -0.015,
+        -1.0
+      ],
+      "max_m": [
+        -0.026,
+        0.015,
+        1.0
+      ]
+    }
+  ],
+  "min_tip_clearance_m": 0.003,
+  "disk_thickness_m": 0.0,
+  "evidence": {
+    "hub": "declared (build.py plate('hub',76,66,3) at origin)",
+    "trays": "declared (build.py TRAY_LENGTH=44, TRAY_WIDTH=30, TRAY_CENTER=48)",
+    "min_tip_clearance_m": "declared design assumption (build.py/README 3 mm hub and rail margin; 10 mm adjacent-disk margin checked separately)",
+    "disk_thickness_m": "assumed planar disk (blade thickness not in files)"
+  },
+  "excluded": [
+    "arms (lie under the disks by design; motors mount on them; arm-vs-blade vertical gap needs the missing prop-plane height)",
+    "battery 37x35x75 mm (README) - position not declared",
+    "camera, GPS, FC, motor bells, wiring - no positioned geometry"
+  ],
+  "missing": [
+    "prop_plane_z_m",
+    "battery_position",
+    "motor_bell_geometry"
+  ]
+}

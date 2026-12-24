@@ -58,6 +58,8 @@ physical_agent = [
   "hardware/static/studio/*",
   "hardware/static/parts/*",
   "hardware/static/drones/*",
+  "hardware/static/classical/*",
+  "hardware/static/classical/vendor/*",
   "hardware/static/thumbs/builders/*",
   "hardware/static/thumbs/library/*",
   "hardware/static/thumbs/manifest.json",

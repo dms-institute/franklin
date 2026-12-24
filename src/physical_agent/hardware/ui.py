@@ -163,6 +163,7 @@ _TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Franklin Design Studio</title>
+<script type="importmap">{"imports":{"three":"/static/classical/vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"/static/classical/vendor/OrbitControls.js"}}</script>
 <style>
 @font-face {
   font-family: "Syne"; font-style: normal; font-weight: 400;
@@ -1567,6 +1568,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
     <div class="menu" data-menu="analyse"><button type="button">Analyse</button>
       <div class="items">
         <button data-cmd="btnCodesign">Physical co-design compiler</button>
+        <button data-cmd="classical">Classical solvers</button>
         <button data-cmd="btnAerial">Aerial design &amp; wind lab</button>
         <button data-cmd="btnConnections">Creative connections</button>
         <hr>
@@ -7072,6 +7074,17 @@ function setGrid(next) {
   draw();
 }
 function toggleGrid() { setGrid(!showGrid); }
+// Narrow handle for overlays that live in ES modules (the classical-solver
+// view). They read the camera; they never touch the GL context.
+window.franklinViewport = {
+  canvas, matrices, setGrid,
+  get showGrid() { return showGrid; },
+  frame(center, framingDist) {
+    target = [center[0], center[1], center[2]];
+    dist = framingDist;
+    draw();
+  },
+};
 if ($("btnGrid")) $("btnGrid").addEventListener("click", toggleGrid);
 function setGround(next) {
   showGround = Boolean(next);
@@ -8829,6 +8842,12 @@ document.querySelectorAll(".menu .items button").forEach((item) => {
     ev.stopPropagation();
     closeMenus();
     const cmd = item.dataset.cmd;
+    if (cmd === "classical") {
+      import("/static/classical/viewport.mjs?v=9")
+        .then((m) => m.openClassicalOverlay(document.querySelector("main")))
+        .catch((error) => { console.error(error); window.location.assign("/classical"); });
+      return;
+    }
     if (MENU_ACTIONS[cmd]) { MENU_ACTIONS[cmd](); return; }
     const target = $(cmd);
     if (target) target.click();

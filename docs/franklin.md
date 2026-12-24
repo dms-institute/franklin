@@ -53,6 +53,63 @@ evidence column, distrust it.
 
 ---
 
+## Franklin Classical simulation
+
+Open **Analyse → Classical solvers** in Design Studio, or visit `/classical`
+on the running Studio. Choose **Vacuum rover** to inspect fan and battery
+behavior across a duty cycle. Move the timeline slider to inspect individual
+samples and their branch currents, temperatures, and DC magnetic-field
+estimates. Choose **Drone hover** to inspect rotor disk loading, airflow,
+hover shaft power, and static thrust. Use **Scenario JSON** to customize all
+model inputs.
+
+Run the synthetic clean-filter and restricted-filter benchmark after
+acknowledging the [Franklin harness contract](continuing.md#local-setup).
+
+```bash
+python -m physical_agent simulate-classical tests/fixtures/classical/vacuum-rover.json
+```
+
+Copy the scenario to supply your own fan map, path losses, battery data, and
+duty phases. The pack curve uses SOC fractions from 0 to 1 and volts. Pack
+capacity uses ampere-hours. Wire length is the total copper length of supply
+and return for each branch, in meters. Use an explicit resistance coefficient
+in Pa·s²/m⁶ for each quadratic air loss. With no leakage branch, the inlet is
+modeled as sealed against bypass air. The fan map runs from shutoff to free
+delivery, with airflow, pressure rise, and electrical input power at each point.
+
+Each phase uses the declared fixed-speed blower map. The solver feeds the
+fan's operating power into a parallel DC circuit with a constant-power blower
+and optional constant-current branches. The battery reports loaded voltage,
+charge remaining, and a single bulk temperature. Each wire branch reports
+voltage drop and resistive heat at its declared gauge and loop length. The
+trace reports when the schedule completes, charge runs out, the pack or load
+falls below its voltage limit, or no DC operating point exists. The step size
+limits temporal resolution for voltage cutoffs. The example uses synthetic
+data and keeps `physical_validation` false.
+
+The vacuum model uses steady, incompressible air losses, a fixed-speed fan,
+a constant pack resistance, and an optional lumped temperature for each wire
+branch. The DC field probe estimates flux density near one isolated straight
+conductor. The drone model assumes stationary hover with independent, equally
+loaded rotors. CAD mesh coupling, return-path field cancellation, detailed
+electrochemistry, and bench validation are future work.
+
+AI clients connected to Franklin's MCP server can call
+`simulate_vacuum_airflow` with the vacuum scenario above or
+`simulate_rotor_hover` with a mass, rotor geometry, and air density.
+`simulate_rotor_hover_for_session` derives rotor geometry and mass from the
+active design when that data is available. Use `check_rotor_clearance` for
+declared rotor disks and obstacle boxes, or `check_rotor_clearance_for_session`
+for a design session. Tilted geometry uses sampled clearances. Each result
+states its assumptions and keeps physical validation false.
+
+The Wren 4 v0.5.1 fixtures in `tests/fixtures/classical/` capture the
+four-inch propeller layout and declared hub and tray dimensions. The
+clearance fixture checks the planform. The hover fixture records the missing
+all-up mass and test conditions so Franklin can report which inputs are
+needed before estimating hover performance.
+
 ## How you run it
 
 The public [PhysIDE homepage](https://physide.org) links to the browser
@@ -936,6 +993,7 @@ Tool groups (not exhaustive):
 | Project lineage | `create_project`, `open_project`, `record_project_revision`, `record_project_job`, `record_project_artifact`, document diff |
 | Creative connections | `creative_search`, `formalize_hypothesis`, `critique_hypothesis`, `design_falsification_test`, `run_hypothesis_test`, `ingest_creative_catalogue`, `ingest_creative_fel_design`, `archive_candidate`, `reject_graph_edge`, graph promotion |
 | Dynamics | `simulate_session`, balance, `run_locomotion_sim`, aerial |
+| Airflow | `simulate_rotor_hover`, `simulate_rotor_hover_for_session`, `simulate_vacuum_airflow`, `check_rotor_clearance`, `check_rotor_clearance_for_session` |
 | Harness gate | `get_harness_instructions`, `acknowledge_harness_instructions` (unlocks MCP tools and nested `@gated` library verifiers for this process) |
 | Solver / intelligence | `get_solver_schema`, `run_solver_episode`, `get_physical_language_schema`, `run_physical_language_loop_tool`, `run_physical_curriculum_pipeline`, `optimize_physical_goal`, `attribute_physical_failure`, `get_control_schema`, `train_controller`, `get_gauntlet_schema`, `run_gauntlet_campaign`, `resume_gauntlet_campaign`, `get_rewrite_space_schema`, `measure_rewrite_information`, `future_state_cone`, `get_brain_interface_schema`, `list_brain_interface_modalities`, `design_brain_interface`, `get_whole_brain_schema`, `run_whole_brain_episode`, `get_brain_field_ladder_schema`, `run_brain_field_ladder`, `get_fbfm_schema`, `run_fbfm_experiment`, `get_interface_catalogue`, `run_interface_analyze`, `run_interface_search`, `get_model_discovery_schema`, `run_model_discovery`, `get_relational_motifs_schema`, `run_relational_motifs` |
 

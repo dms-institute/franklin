@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Franklin Studio · Classical solvers</title>
+  <link rel="stylesheet" href="/static/classical/workbench.css?v=9">
+  <script type="importmap">{"imports":{"three":"/static/classical/vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"/static/classical/vendor/OrbitControls.js"}}</script>
+  <script type="module" src="/static/classical/workbench.mjs?v=9"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="/studio">Franklin Studio</a>
+    <span>Classical solvers</span>
+  </header>
+  <main>
+    <div class="heading">
+      <div><h1>Classical solvers</h1><p>Explore airflow, electrical loads, and heat under operating conditions.</p></div>
+      <label class="select">Scenario
+        <select id="mode"><option value="vacuum">Vacuum rover</option><option value="rotor">Drone hover</option></select>
+      </label>
+    </div>
+    <div class="layout">
+      <aside class="panel inputs">
+        <h2>Inputs</h2>
+        <form id="solver">
+          <div id="controls"></div>
+          <details>
+            <summary>Scenario JSON</summary>
+            <label class="sr-only" for="scenario">Scenario JSON</label>
+            <textarea id="scenario" rows="12" spellcheck="false"></textarea>
+            <button id="apply" type="button" class="secondary">Apply JSON to inputs</button>
+          </details>
+          <div class="actions">
+            <button id="run" type="submit" disabled>Run solver</button>
+            <button id="reset" type="button" class="secondary" disabled>Reset example</button>
+          </div>
+          <p id="status" role="status">Loading example…</p>
+        </form>
+      </aside>
+      <section id="results" aria-label="Solver results" hidden>
+        <div class="result-head">
+          <div id="outcome"></div>
+          <span class="evidence">Computed · Bench validation pending</span>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <section class="panel visual">
+          <h2 id="visual-title"></h2>
+          <div id="scene3d" class="scene3d" aria-label="3D view: drag to orbit, scroll to zoom"></div>
+          <div id="diagram" class="diagram"></div>
+          <div id="timeline" class="timeline" hidden>
+            <label for="cursor">Duty-cycle sample</label>
+            <input id="cursor" type="range" min="0" value="0" step="1">
+            <output id="sample" for="cursor"></output>
+          </div>
+        </section>
+        <div id="charts" class="charts"></div>
+        <section id="details" class="panel visual"></section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

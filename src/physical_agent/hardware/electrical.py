@@ -67,6 +67,13 @@ AWG_TABLE: dict[int, dict[str, float]] = {
 }
 
 
+def copper_wire_resistance_ohm(
+    awg: int, length_m: float, parallel_conductors: int,
+) -> float:
+    """DC resistance of a copper path at approximately 20 °C."""
+    return COPPER_RESISTIVITY_OHM_M * length_m / (AWG_TABLE[awg]["area_m2"] * parallel_conductors)
+
+
 @gated("electrical.select_awg_for_current")
 def select_awg_for_current(branch_current_a: float) -> dict[str, Any]:
     """Pick the finest (largest AWG number) chassis gauge that still carries.
@@ -469,8 +476,7 @@ def _branch_physics(
     # n times one conductor, so resistance and drop divide by n and ampacity
     # multiplies by it. Two 2/0 cables is what a 260 A pack lead actually is.
     strands = max(1, int(getattr(net, "parallel_conductors", 1) or 1))
-    resistance = (COPPER_RESISTIVITY_OHM_M * cut_length_m
-                  / (gauge["area_m2"] * strands))
+    resistance = copper_wire_resistance_ohm(net.awg, cut_length_m, strands)
     drop = branch_current_a * resistance
     limit = net.max_voltage_drop_v
     if limit is None and net.nominal_voltage_v > 0:

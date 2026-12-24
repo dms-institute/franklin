@@ -1978,7 +1978,7 @@ class _Handler(BaseHTTPRequestHandler):
         wants_html = (
             route == "/"
             or route == "/studio"
-            or route == "/discover"
+            or route in {"/discover", "/classical"}
             or route.startswith("/reference")
             or route.startswith("/modules/")
         )
@@ -1987,6 +1987,8 @@ class _Handler(BaseHTTPRequestHandler):
         if route == "/api/live-view" and live_view.handle(self, route):
             return
         try:
+            if route == "/classical":
+                return self._send((_STATIC_DIR / "classical" / "index.html").read_bytes())
             # `/` is the chooser; the editor moved to `/studio`. Opening the
             # assembly editor on arrival answered a question the visitor had
             # not been asked, and made the other surfaces invisible.
@@ -2859,6 +2861,23 @@ class _Handler(BaseHTTPRequestHandler):
             return self._serve_neural_field(route, parsed)
         if not self._require_studio_access(html=False):
             return
+        if route in {"/api/classical/vacuum", "/api/classical/rotor"}:
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if not 0 < length <= 131_072:
+                    return self._json({"error": "Provide a JSON scenario up to 128 KiB."}, 400)
+                if self.headers.get_content_type() != "application/json":
+                    return self._json({"error": "Expected an application/json scenario."}, 415)
+                body = self._body()
+                if route == "/api/classical/vacuum":
+                    from .classical import ClassicalScenario, simulate_classical
+
+                    return self._json(simulate_classical(ClassicalScenario.model_validate(body)))
+                from .classical_rotor import RotorScenario, solve_rotor_airflow
+
+                return self._json(solve_rotor_airflow(RotorScenario.model_validate(body)))
+            except (ValueError, OverflowError) as exc:
+                return self._json({"error": str(exc)}, 400)
         if route == "/api/drones/review":
             from .drones_review import handle_review
 
