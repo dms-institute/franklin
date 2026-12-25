@@ -1,3 +1,5 @@
+import {mountPhoto} from "./photo.mjs?v=1";
+
 const controls = {
   vacuum: {label: "Starting battery charge (0–1)", min: 0, max: 1, step: .05, initial: .85},
   rotor: {label: "Takeoff mass (kg)", min: .01, max: 100, step: .01, initial: .25},
@@ -107,17 +109,35 @@ function chartView(chart) {
   return {view, draw: () => drawChart(canvas, chart)};
 }
 
-export function mountEverything(viewport, showScene) {
+export const MODULES = {
+  everything: "Everything",
+  classical: "Classical",
+  bio: "Bio",
+  nano: "Nano",
+  neuro: "Neuro",
+  interface: "Interface",
+};
+
+export function normalizeModule(value) {
+  const key = String(value ?? "").toLowerCase();
+  return key in MODULES ? key : "everything";
+}
+
+export function mountEverything(viewport, showScene, options = {}) {
+  let module = normalizeModule(options.module);
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/static/everything/viewer.css";
+  css.href = "/static/everything/viewer.css?v=2";
   document.head.append(css);
   const panel = document.createElement("section");
   panel.className = "everything-controls";
   panel.setAttribute("aria-label", "Everything simulator");
   panel.hidden = true;
   panel.innerHTML = `
-    <header><strong>Everything simulator</strong><button type="button" data-close>Close</button></header>
+    <header><strong data-title>Everything simulator</strong>
+      <select data-module aria-label="Franklin module">${Object.entries(MODULES)
+        .map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}</select>
+      <button type="button" data-close>Close</button></header>
     <p data-ai-hint>Ask AI Coder to run anything across the Franklins; its results appear here.</p>
     <ol data-steps hidden aria-label="Cross-Franklin steps"></ol>
     <div>
@@ -136,6 +156,7 @@ export function mountEverything(viewport, showScene) {
   chartPanel.setAttribute("aria-label", "Simulation results");
   chartPanel.hidden = true;
   viewport.append(panel, chartPanel);
+  let photo;
   const el = (selector) => panel.querySelector(selector);
   const slider = el("[data-scale]");
   const model = el("[data-model]");
@@ -144,6 +165,11 @@ export function mountEverything(viewport, showScene) {
   let shownSeq = null;
   const stepList = el("[data-steps]");
   const status = el("[data-status]");
+  const moduleSelect = el("[data-module]");
+  const title = el("[data-title]");
+  const scaleBlock = slider.parentElement;
+  const endpoints = el(".everything-endpoints");
+  const modelLabel = model.parentElement;
   let catalog;
   let sequence = 0;
   let charts = [];
@@ -156,6 +182,7 @@ export function mountEverything(viewport, showScene) {
     panel.hidden = true;
     chartPanel.hidden = true;
     viewport.classList.remove("everything-open", "everything-plot-only");
+    photo?.show(null);
     showScene(null);
     return true;
   }
@@ -169,21 +196,19 @@ export function mountEverything(viewport, showScene) {
       const params = userValue === undefined ? {model: key} : {model: key, value: userValue};
       const data = await request(params);
       if (token !== sequence) return;
-      viewport.classList.toggle("everything-plot-only", data.scene.empty);
-      showScene(data.scene);
-      charts = data.charts.map(chartView);
-      chartPanel.replaceChildren(...charts.map((chart) => chart.view));
-      chartPanel.hidden = charts.length === 0;
-      charts.forEach((chart) => chart.draw());
+      render(data, model.selectedOptions[0].text);
       status.textContent = `${formatLength(data.extent_m)} model extent · ${data.note}`;
     } catch (error) {
       if (token === sequence) status.textContent = error.message;
     }
   }
 
-  function render(data) {
-    viewport.classList.toggle("everything-plot-only", data.scene.empty);
+  function render(data, title) {
+    if (photo === undefined) photo = mountPhoto(viewport);
+    const pictured = Boolean(photo && data.photo);
+    viewport.classList.toggle("everything-plot-only", data.scene.empty && !pictured);
     showScene(data.scene);
+    photo?.show(data.photo, title);
     charts = data.charts.map(chartView);
     chartPanel.replaceChildren(...charts.map((chart) => chart.view));
     chartPanel.hidden = charts.length === 0;
@@ -193,10 +218,11 @@ export function mountEverything(viewport, showScene) {
   async function pollLatest() {
     if (panel.hidden) return;
     try {
-      const head = await request({}, "/api/everything/latest");
+      const head = await request(module === "everything" ? {} : {module}, "/api/everything/latest");
       if (!head.seq || head.seq === shownSeq) return;
       if (shownSeq === null && !head.fresh) { shownSeq = head.seq; return; }
       shownSeq = head.seq;
+      if (!head.result) return;  // the latest run is outside this module
       showResult(head.result);
     } catch { /* AI Coder has not run anything yet */ }
   }
@@ -204,7 +230,7 @@ export function mountEverything(viewport, showScene) {
   function showResult(data) {
     sequence++;
     try {
-      render(data);
+      render(data, data.title);
       stepList.replaceChildren(...data.steps.map((step) => {
         const item = document.createElement("li");
         item.dataset.ok = String(step.ok);
@@ -236,6 +262,20 @@ export function mountEverything(viewport, showScene) {
   }
 
   function selectScale() {
+    const empty = !catalog.length;
+    scaleBlock.hidden = empty;
+    endpoints.hidden = empty;
+    modelLabel.hidden = empty;
+    if (empty) {
+      form.hidden = true;
+      model.replaceChildren();
+      sequence++;
+      chartPanel.hidden = true;
+      photo?.show(null);
+      showScene(null);
+      status.textContent = `No ${MODULES[module]} models in the viewer yet.`;
+      return;
+    }
     const exponent = Number(slider.value);
     const physicalScale = formatLength(10 ** exponent);
     el("[data-scale-label]").textContent = physicalScale;
@@ -251,6 +291,50 @@ export function mountEverything(viewport, showScene) {
     selectModel();
   }
 
+  function applyModuleLabel() {
+    moduleSelect.value = module;
+    title.textContent = `${MODULES[module]} simulator`;
+    panel.dataset.module = module;
+  }
+
+  async function loadCatalog() {
+    const token = ++sequence;
+    status.textContent = "Loading models…";
+    slider.disabled = true;
+    model.disabled = true;
+    const data = await request(module === "everything" ? {} : {module});
+    if (token !== sequence) return false;
+    catalog = data.models;
+    slider.disabled = false;
+    model.disabled = false;
+    // Start the slider at a band this module actually has.
+    if (catalog.length && !catalog.some((item) => item.band === Number(slider.value))) {
+      slider.value = String(Math.max(...catalog.map((item) => item.band)));
+    }
+    return true;
+  }
+
+  async function setModule(next, {updateUrl = true} = {}) {
+    module = normalizeModule(next);
+    applyModuleLabel();
+    shownSeq = null;
+    if (updateUrl) {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("view", module);
+        history.replaceState(history.state, "", url);
+      } catch { /* not fatal */ }
+    }
+    if (panel.hidden) { catalog = undefined; return; }
+    try {
+      if (await loadCatalog()) { selectScale(); pollLatest(); }
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+
+  applyModuleLabel();
+  moduleSelect.addEventListener("change", () => setModule(moduleSelect.value));
   el("[data-close]").addEventListener("click", close);
   setInterval(pollLatest, 1500);
   slider.addEventListener("input", selectScale);
@@ -262,19 +346,19 @@ export function mountEverything(viewport, showScene) {
 
   return {
     close,
-    async open() {
+    get module() { return module; },
+    setModule,
+    async open(nextModule) {
+      if (nextModule !== undefined && normalizeModule(nextModule) !== module) {
+        module = normalizeModule(nextModule);
+        applyModuleLabel();
+        catalog = undefined;
+      }
       if (!panel.hidden) return;
       panel.hidden = false;
       viewport.classList.add("everything-open");
-      const token = ++sequence;
-      status.textContent = "Loading models…";
-      slider.disabled = true;
-      model.disabled = true;
       try {
-        catalog ??= (await request()).models;
-        if (token !== sequence) return;
-        slider.disabled = false;
-        model.disabled = false;
+        if (!catalog && !(await loadCatalog())) return;
         selectScale();
         slider.focus();
         pollLatest();

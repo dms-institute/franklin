@@ -246,6 +246,16 @@ fonts, no CDN required locally. **This is the product.** The public site
 (`https://physide.org`) is the same Studio with `FRANKLIN_STUDIO_PROFILE=demo`
 for trying the editor. Use the local installation for full simulation and CAD workflows.
 
+The main view renders as a photo by default and sharpens while the camera is
+still. The **Photo** button switches it off. The photo is illustrative; checks,
+measurements and exports use the design geometry.
+
+Open `/studio?view=everything` for the cross-scale simulator, or use `classical`,
+`bio`, `nano`, `neuro` or `interface` to show one module. Neuro and Interface
+have no models in the viewer yet. With `FRANKLIN_BROWSER_DESIGN_FILES=1`, Studio
+runs as a public site: designs download to the visitor's computer and only the
+simulator and editor routes are served.
+
 The public robotics roadmap at `https://physide.org/roadmap` describes the
 research stages and links to the current drone design in the Hardware
 Repository. The roadmap distinguishes design targets from physical results.

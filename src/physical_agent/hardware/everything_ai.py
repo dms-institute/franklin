@@ -15,14 +15,16 @@ from __future__ import annotations
 import math
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
+from . import everything_photo
 from .assembly import Assembly, Instance
 from .biology import biocompatibility
 from .catalogue import CatalogPart
 from .editor import EditSession
-from .everything import _MODELS, _series, _solid, model_view
+from .everything import MODULES, _MODELS, _series, _solid, in_module, model_view
 from .solids import Transform
 
 _K_B = 1.380649e-23
@@ -215,6 +217,10 @@ def nanobot_biocompatibility(p: dict[str, Any]) -> dict:
     solids = [_solid("sphere", "#55D8BE", (0, 0, 0), radius_m=cell_d * stage / 2),
               _solid("sphere", "#F9BA69", (cell_d * stage / 2 + particle_r * 1.5, 0, 0),
                      radius_m=particle_r)]
+    photo, enlarged = everything_photo.nanobot(radius, cell_d, core, coating != core)
+    drawn = "Particle drawn at its true size beside the cell. " if enlarged == 1 else (
+        f"Particles at the cell are drawn {enlarged:.2g}× larger than scale, and the one in "
+        "front is magnified further. ")
     return {
         "workflow": "nanobot_biocompatibility",
         "title": "Nanobot biocompatibility screen",
@@ -225,7 +231,9 @@ def nanobot_biocompatibility(p: dict[str, Any]) -> dict:
         "steps": steps, "verdict": verdict, "ok": not blocking,
         "charts": charts, "scene": _scene("nanobot", "Nanobot and cell", solids),
         "extent_m": cell_d,
-        "note": "Screening only: real nanotoxicity needs in-vitro and in-vivo testing.",
+        "photo": photo,
+        "note": drawn + "Cell interior is illustrative. "
+                "Screening only: real nanotoxicity needs in-vitro and in-vivo testing.",
     }
 
 
@@ -279,8 +287,18 @@ def ask(goal: str, overrides: dict | None = None) -> dict:
         "name a model: " + ", ".join(t for t, _, _ in _MODELS.values()))
 
 
-def workflows() -> list[dict]:
-    return [{"id": k, "title": t} for k, (t, _, _) in WORKFLOWS.items()]
+#: Franklin modules each workflow draws on (for module-scoped viewers).
+WORKFLOW_MODULES: dict[str, tuple[str, ...]] = {
+    "nanobot_biocompatibility": ("nano", "bio"),
+}
+
+
+def workflows(module: str | None = None) -> list[dict]:
+    return [
+        {"id": k, "title": t, "modules": list(WORKFLOW_MODULES.get(k, ()))}
+        for k, (t, _, _) in WORKFLOWS.items()
+        if in_module([MODULES[m] for m in WORKFLOW_MODULES.get(k, ())], module)
+    ]
 
 
 # ------------------------------------------------- AI Coder pane hand-off
@@ -333,8 +351,19 @@ def show(request: dict) -> dict:
     return result
 
 
-def latest() -> dict:
-    """What the pane should show: recompute the last request (results are cheap)."""
+@lru_cache(maxsize=1)
+def _rerun(request: str) -> dict:
+    import json
+
+    return run(**json.loads(request))
+
+
+def latest(module: str | None = None) -> dict:
+    """What the pane should show: recompute the last request (results are cheap).
+
+    With ``module``, a result that does not touch that module is withheld
+    (``seq`` is still returned so the pane does not re-poll it as new).
+    """
 
     import json
     import time
@@ -343,8 +372,11 @@ def latest() -> dict:
         head = json.loads(_store().read_text())
     except (OSError, ValueError):
         return {"seq": None}
-    return {"seq": head["seq"], "fresh": time.time() - head.get("at", 0) < 60,
-            "result": run(**head["request"])}
+    result = _rerun(json.dumps(head["request"], sort_keys=True))
+    fresh = time.time() - head.get("at", 0) < 60
+    if not in_module(result.get("domains", ()), module):
+        return {"seq": head["seq"], "fresh": fresh, "result": None, "filtered": True}
+    return {"seq": head["seq"], "fresh": fresh, "result": result}
 
 
 def summary(result: dict) -> dict:

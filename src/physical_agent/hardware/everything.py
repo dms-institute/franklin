@@ -7,6 +7,7 @@ import math
 from functools import cache
 from pathlib import Path
 
+from . import everything_photo
 from .assembly import Assembly, Instance
 from .catalogue import CatalogPart
 from .classical import ClassicalScenario, simulate_classical
@@ -46,10 +47,42 @@ def _data(name: str):
     return json.loads((_DATA / f"{name}.json").read_text())
 
 
-def models() -> list[dict]:
+#: Franklin modules a viewer can be scoped to (Studio ``?view=<module>``).
+#: Each maps to the model ``domain`` labels it shows.
+MODULES: dict[str, str] = {
+    "classical": "Classical",
+    "bio": "Bio",
+    "nano": "Nano",
+    "neuro": "Neuro",
+    "interface": "Interface",
+}
+
+
+def normalize_module(module: str | None) -> str | None:
+    """``None``/``""``/``"everything"`` mean unscoped; otherwise a key of MODULES."""
+
+    if module is None:
+        return None
+    key = module.strip().lower()
+    if key in ("", "everything", "all"):
+        return None
+    if key not in MODULES:
+        raise ValueError(f"Unknown module {module!r}; have everything, {', '.join(MODULES)}.")
+    return key
+
+
+def in_module(domains, module: str | None) -> bool:
+    """True when a model/result with these domain labels belongs to ``module``."""
+
+    key = normalize_module(module)
+    return key is None or MODULES[key] in set(domains)
+
+
+def models(module: str | None = None) -> list[dict]:
     return [
         {"id": key, "title": title, "domain": domain, "band": band}
         for key, (title, domain, band) in _MODELS.items()
+        if in_module([domain], module)
     ]
 
 
@@ -372,16 +405,30 @@ def _classical(key, value):
     return solids, 0.31, note, charts
 
 
+@cache
+def _nano_photo(key):
+    return everything_photo.nano(key, _data("nano-results")["cases"][key])
+
+
 def model_view(key: str, value: float | None = None) -> dict:
     title, domain, band = _MODELS[key]
+    photo = None
     if domain == "Classical":
         control_key = "mass_kg" if key == "rotor" else "initial_soc"
         parameter = _data(key)[control_key] if value is None else value
         solids, extent, note, charts = _classical(key, parameter)
+        photo = {"object": "rover"}
+        if key == "rotor":
+            photo = {"object": "drone", "count": _data(key)["rotor_count"], "diameter_m": extent}
     elif domain == "Bio":
         solids, extent, note, charts = _cell(3 if value is None else value)
+        cell = _data("bio-cell")[int(3 if value is None else value)]
+        photo = everything_photo.microbe(cell["diameter_um"], cell["length_um"])
     else:
         solids, extent, note, charts = _nano(key)
+        photo = _nano_photo(key)
+    if key in everything_photo.DRAWN:
+        note += " · picture: " + everything_photo.DRAWN[key]
     instances = []
     if solids:
         part = CatalogPart(
@@ -395,4 +442,11 @@ def model_view(key: str, value: float | None = None) -> dict:
         instances.append(Instance(instance_id=key, part=part, world_transform=Transform()))
     assembly = Assembly(id=key, name=title, instances=instances, free_standing=True)
     scene = EditSession(assembly).scene()
-    return {"scene": scene, "extent_m": extent, "note": note, "charts": charts, "band": band}
+    return {
+        "scene": scene,
+        "extent_m": extent,
+        "note": note,
+        "charts": charts,
+        "band": band,
+        "photo": photo,
+    }

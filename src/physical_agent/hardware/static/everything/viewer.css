@@ -43,3 +43,9 @@
 .everything-controls li[data-ok="true"] b { color: #72dac7; }
 .everything-controls li[data-ok="false"] b { color: #ff8f8f; }
 .everything-controls li[data-ok="null"] b { color: #f9ba69; }
+.everything-controls header select[data-module] { width: auto; margin: 0 0 0 auto; font-size: .72rem; }
+.everything-controls header strong { white-space: nowrap; }
+.everything-photo { position: absolute; inset: 0; z-index: 7; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.everything-photo:active { cursor: grabbing; }
+.everything-photo:focus-visible { outline: 2px solid #1f6dff; outline-offset: -2px; }
+.everything-photo[hidden] { display: none; }

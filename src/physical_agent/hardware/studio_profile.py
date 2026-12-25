@@ -37,3 +37,9 @@ def studio_profile() -> StudioProfile:
 
 def is_demo_profile() -> bool:
     return studio_profile() == "demo"
+
+
+def browser_design_files() -> bool:
+    """Public site mode: designs live in the visitor's browser and other routes are closed."""
+
+    return os.environ.get("FRANKLIN_BROWSER_DESIGN_FILES") == "1"
