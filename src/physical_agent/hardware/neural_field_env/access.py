@@ -20,7 +20,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-DEFAULT_OPERATOR_EMAIL = "davidsoussana2005@gmail.com"
+DEFAULT_OPERATOR_EMAIL = "david@dmsinstitute.org"
 
 
 def _env(name: str) -> str:
