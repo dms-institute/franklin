@@ -648,7 +648,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="emit machine-readable JSON")
 
     parser = argparse.ArgumentParser(
-        prog="fel", description="The Formal Engineering Language toolchain.",
+        prog="fel", description="The FEL (Formal English Language) engineering toolchain.",
         parents=[common])
     subparsers = parser.add_subparsers(dest="command", required=True,
                                        parser_class=lambda **kwargs:
