@@ -11,7 +11,7 @@ Agents propose designs, mechanisms, and equations; deterministic verifiers decid
 - **PhysIDE Drones**: Configurable fixed-wing, hybrid, and quadcopter prototypes. Open `/drones` in local Studio for the 3D workspace, STL export, and estimated revision comparisons.
 - **Design Studio & Assembly Editor** (`src/physical_agent/hardware/`): Catalogue parts, mates, drives, nets, geometry, BOMs, fastener schedules, buildability, and fabrication readiness gates.
 - **MCP Server & CLI** (`franklin-mcp`, `pa`, `fel`): Harness-gated tools for coding agents and local automation.
-- **FEL (Formal Engineering Language)** (`src/physical_agent/fel/`): Dimensional, interval, and evidence-tracked engineering specifications and co-design.
+- **FEL (Formal English Language) engineering toolchain** (`src/physical_agent/fel/`): Dimensional, interval, and evidence-tracked engineering specifications and co-design.
 - **Model Discovery Engine** (`src/physical_agent/model_discovery/`): Structure search over ODE/PDE libraries (SINDy, Weak-SINDy with spatial IBP, evolutionary/beam search) and an honest failure ladder for latent-field gaps.
 - **Relational Motif Learner** (`src/physical_agent/relational_motifs/`): Experimental relational dynamical motif search over observation graphs.
 - **Neural-Field Research Environment** (`src/physical_agent/hardware/neural_field_env/`): Continuous-field PDE and DMS PDE benchmark harness.
