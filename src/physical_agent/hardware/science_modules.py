@@ -606,7 +606,15 @@ def nano_optical_swarm(
     """
 
     load_module("nano")
-    optical = import_science("nano", "compatibility.optical")
+    try:
+        optical = import_science("nano", "compatibility.optical")
+    except ModuleNotFoundError as exc:
+        if exc.name != "franklin_nano.compatibility.optical":
+            raise
+        raise RuntimeError(
+            "the optical-swarm check (franklin_nano.compatibility.optical) is "
+            "not included in this copy of Franklin"
+        ) from exc
     carbon = import_science("nano", "materials.carbon")
 
     names = [item for item in (channel_names or []) if item] or list(carbon.CATALOGUE)

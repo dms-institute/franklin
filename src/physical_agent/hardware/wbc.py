@@ -202,6 +202,22 @@ class WbcStep(BaseModel):
     saturated: bool
 
 
+def _cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """``a × b`` for one 3-vector ``a`` and a 3-vector or 3×n matrix ``b``.
+
+    ``np.cross`` spends almost all its time on axis bookkeeping at this size.
+    Called per friction ray per contact per tick, that alone held the balance
+    loop below real time. The arithmetic here is the same, term for term.
+    """
+
+    a0, a1, a2 = float(a[0]), float(a[1]), float(a[2])
+    out = np.empty(b.shape)
+    out[0] = a1 * b[2] - a2 * b[1]
+    out[1] = a2 * b[0] - a0 * b[2]
+    out[2] = a0 * b[1] - a1 * b[0]
+    return out
+
+
 def friction_basis(
     normal: np.ndarray, friction: float, rays: int = FRICTION_RAYS
 ) -> np.ndarray:
@@ -221,9 +237,9 @@ def friction_basis(
     seed = np.array([1.0, 0.0, 0.0])
     if abs(float(np.dot(seed, normal))) > 0.9:
         seed = np.array([0.0, 1.0, 0.0])
-    tangent_a = np.cross(normal, seed)
+    tangent_a = _cross(normal, seed)
     tangent_a /= np.linalg.norm(tangent_a)
-    tangent_b = np.cross(normal, tangent_a)
+    tangent_b = _cross(normal, tangent_a)
 
     columns = []
     for index in range(rays):
@@ -266,16 +282,17 @@ def distribute_contact_forces(
     if not contacts:
         return np.zeros((0, 3)), np.zeros(6), float(np.linalg.norm(desired_wrench))
 
+    # One basis per contact, used for the map, the load shares and the forces.
+    bases = [
+        friction_basis(np.asarray(contact.normal, dtype=float), contact.friction)
+        for contact in contacts
+    ]
     blocks: list[np.ndarray] = []
-    for contact in contacts:
-        basis = friction_basis(
-            np.asarray(contact.normal, dtype=float), contact.friction
-        )
+    for contact, basis in zip(contacts, bases):
         lever = np.asarray(contact.position_m, dtype=float) - centre_m
         # Each generator contributes a force and the moment it makes about the
         # centre of mass; that pair is the column of the wrench map.
-        moment = np.column_stack([np.cross(lever, basis[:, i]) for i in range(basis.shape[1])])
-        blocks.append(np.vstack([basis, moment]))
+        blocks.append(np.vstack([basis, _cross(lever, basis)]))
     matrix = np.hstack(blocks)
 
     # A wrench can be produced by many force splits, and unconstrained least
@@ -295,9 +312,7 @@ def distribute_contact_forces(
         share_target: list[float] = []
         vertical = float(abs(target[2])) / len(contacts)
         cursor = 0
-        for contact in contacts:
-            basis = friction_basis(
-                np.asarray(contact.normal, dtype=float), contact.friction)
+        for basis in bases:
             width = basis.shape[1]
             row = np.zeros(matrix.shape[1])
             # The normal component each generator contributes.
@@ -343,10 +358,7 @@ def distribute_contact_forces(
 
     forces = np.zeros((len(contacts), 3))
     cursor = 0
-    for index, contact in enumerate(contacts):
-        basis = friction_basis(
-            np.asarray(contact.normal, dtype=float), contact.friction
-        )
+    for index, basis in enumerate(bases):
         width = basis.shape[1]
         forces[index] = basis @ coefficients[cursor : cursor + width]
         cursor += width
@@ -1067,7 +1079,7 @@ def _angular_momentum(model: Any, data: Any, com: np.ndarray) -> np.ndarray:
             continue
         lever = np.asarray(data.xipos[body], dtype=float) - com
         velocity = np.asarray(data.cvel[body][3:6], dtype=float)
-        momentum += mass * np.cross(lever, velocity)
+        momentum += mass * _cross(lever, velocity)
     return momentum
 
 

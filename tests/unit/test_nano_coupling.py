@@ -16,6 +16,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "modules" / "nano"))
 
+# Unpublished research, absent from the public repository.
+pytest.importorskip(
+    "franklin_nano.neural_field.coupling",
+    reason="franklin_nano.neural_field is not included in this checkout",
+)
+
 from franklin_nano.neural_field.coupling import (  # noqa: E402
     coupling_report,
     granger_causality,

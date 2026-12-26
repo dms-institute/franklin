@@ -2908,3 +2908,18 @@ that is not on the allow list in `hardware/app.py`, so the site cannot be
 deployed with browser files on and the lock off. Without the variable, Studio
 is unchanged. A new page or script the simulator needs must be added to the
 list. Public visitors get no hosted AI; the panel links to the local setup guide.
+
+## Optional and unpublished module parts
+
+Some Nano files (`neural_field`, `compatibility.medium`, `compatibility.optical`,
+`simulation.surrogate.model`) are unpublished research and are not in this
+repository. Public code must not need them to import. The ladder keeps the
+surrogate rung and reports it missing, `optimise` and the optical-swarm check
+refuse by name, and their tests skip with the reason. Only the missing file
+itself is tolerated; an import error inside a file that is present still raises.
+
+The Bio viewer page, the tissue sheet arithmetic and the Nano `Finding` record
+are written for this repository from what the public callers need.
+
+The test summary warns when MuJoCo is not the pinned release, because another
+release fails the exact replay baselines in ways that look like broken code.

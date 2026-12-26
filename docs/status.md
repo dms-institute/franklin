@@ -1,5 +1,12 @@
 # Implementation status
 
+## Main test failures (2026-12-26)
+
+- The balance controller runs faster than real time again: the contact-force solver no longer spends its time inside `np.cross`. Forces are unchanged to the last bit.
+- Camera rendering works on Linux with no display and no `MUJOCO_GL` set; it used to abort the process.
+- The Bio viewer, the Bio tissue sheet and the Nano turbidity check load from a public checkout. The core no longer imports Bio directly.
+- Still missing from this repository: the Nano learned surrogate, neural-field, medium and optical checks. They report that by name, and their tests skip.
+
 ## Photoreal renderer (2026-12-25)
 
 - Studio's main view and Franklin Everything render as path-traced photos by default. All catalogue parts have a recipe; unknown parts fall back to their design shape. Labels and etched marks print catalogue values.

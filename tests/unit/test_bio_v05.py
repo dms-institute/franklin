@@ -496,3 +496,30 @@ def test_the_cli_renders_figures(tmp_path):
     assert main(["render", "--out", str(tmp_path), "--cutaway"]) == 0
     assert (tmp_path / "cell.svg").exists()
     assert (tmp_path / "cell_cutaway.svg").exists()
+
+
+def test_viewer_serves_its_page_and_every_route_the_page_calls():
+    import json
+    import re
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from franklin_bio.data.packs import ecoli_core
+    from franklin_bio.viewer.server import ViewerState, _Handler
+
+    handler = type("H", (_Handler,), {"state": ViewerState(pack=ecoli_core.load())})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        page = urllib.request.urlopen(base + "/").read().decode("utf-8")
+        assert "/api/condition" in page
+        for route in ("scales", "model", "essentiality", "coupled", "sensitivity",
+                      "variability"):
+            assert re.search(rf'["/]{route}"', page), route
+            payload = json.load(urllib.request.urlopen(f"{base}/api/{route}"))
+            assert "error" not in payload, route
+    finally:
+        server.shutdown()
+        server.server_close()

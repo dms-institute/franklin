@@ -24,7 +24,6 @@ import numpy as np
 
 from ..core.provenance import Provenance, Quantity
 from ..core.system import NanoSystem
-from ..simulation.surrogate.model import MIN_TRAINING_POINTS, SurrogateStore
 
 
 @dataclass(slots=True)
@@ -138,6 +137,17 @@ def optimise(
     running the expensive level on it is how a design-space search produces a
     number nobody can reproduce.
     """
+
+    from ..simulation.surrogate import absent
+
+    try:
+        from ..simulation.surrogate.model import MIN_TRAINING_POINTS, SurrogateStore
+    except ModuleNotFoundError as exc:
+        if not absent.is_missing(exc):
+            raise
+        # Refuse before spending the expensive budget. Without a surrogate this
+        # would be random search reported as an optimisation.
+        raise RuntimeError(f"optimise cannot run: {absent.REASON}") from exc
 
     started = time.perf_counter()
     rng = np.random.default_rng(seed)
