@@ -81,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
                        help="also let phones on this network in, with a code")
     serve.add_argument("--address", metavar="HTTPS",
                        help="an https address that you pass on to this computer, for a phone")
+    serve.add_argument("--open", metavar="HTTPS", action="append",
+                       help="an https address that anyone may use without a code. Every visitor "
+                       "has a separate scan, and none of them sees your places")
     serve.add_argument("--keep", type=Path, metavar="FOLDER",
                        help="keep the phones' code and measured places in this folder")
     args = parser.parse_args(argv)
@@ -107,7 +110,7 @@ def run(args: argparse.Namespace) -> int:
 
         keep = args.keep.expanduser().resolve() if args.keep else None
         place = opened(args.place) if args.place else (keep and latest(keep)) or opened("house")
-        serve(place, args.port, args.phone, args.address, keep)
+        serve(place, args.port, args.phone, args.address, keep, args.open)
         return 0
     place = opened(args.place)
     if args.command == "check":

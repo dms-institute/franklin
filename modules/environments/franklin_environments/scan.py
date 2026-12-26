@@ -525,6 +525,7 @@ SIDES = {(0, 1): "x0", (0, -1): "x1", (2, 1): "z0", (2, -1): "z1"}
 ACROSS = {"x0": "x1", "x1": "x0", "z0": "z1", "z1": "z0"}
 
 
+_TURN = threading.Semaphore(1)  # One place is worked out at a time. The others wait.
 AUTO = "auto"  # Given as the room of a picture when its sheets shall tell the room.
 SET = 6  # Wall sheets that are printed for one room. Each room also has one floor sheet.
 
@@ -541,8 +542,8 @@ def _share(at: np.ndarray) -> float:
 class Scan:
     """One scan in progress. It is held in memory only."""
 
-    def __init__(self) -> None:
-        self.lock = threading.RLock()
+    def __init__(self, photos: int = PHOTOS) -> None:
+        self.lock, self.most = threading.RLock(), photos
         self.clear()
 
     def clear(self) -> None:
@@ -611,8 +612,8 @@ class Scan:
                 room = self._told(seen)
             if live and (not seen or self._stale(seen, room, lens, max(size))):
                 return answer | {"state": self.state()}
-            if len(self.photos) >= PHOTOS:
-                raise ValueError(f"A scan holds {PHOTOS} pictures. Remove some first.")
+            if len(self.photos) >= self.most:
+                raise ValueError(f"A scan holds {self.most} pictures. Remove some first.")
             if auto:
                 self._open(seen)
             tones = {k: tone for k, v in seen.items() if (tone := wall_tone(image, v))}
@@ -720,7 +721,8 @@ class Scan:
 
     def _work(self) -> None:
         try:
-            answer = self.build()
+            with _TURN:
+                answer = self.build()
         except Exception as error:  # noqa: BLE001 - the page must hear of any failure
             answer = {"place": None, "notes": [f"This could not be worked out: {error}"]}
         with self.lock:

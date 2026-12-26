@@ -53,6 +53,8 @@ To use a phone as the camera, select **Use a phone** and scan the code it shows,
 
 With `--keep FOLDER` the code stays the same after a restart, so a phone stays let in. Measured places are written to that folder and the newest one opens at the next start. Pictures are never written.
 
+`--open https://…` lets anyone who reaches that address use the app without a code. Every visitor has a separate scan that no other visitor can open. It is held in memory and removed two hours after its last use. Visitors see the example places, never yours, and what they measure stays on their own device.
+
 An installed app opens without the computer and shows the place as last seen on that device. Changes and measuring need the computer.
 
 ## The place file

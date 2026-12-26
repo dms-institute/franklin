@@ -19,14 +19,16 @@
     main: "M4 14h16v5H4zM12 14V7M7 7h10", pump: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 12l4-4M19 19h3", heater: "M7 3h10v18H7zM12 9c2 3 2 5 0 6-2-1-2-3 0-6z", sink: "M4 12h16l-2 7H6zM12 12V5h4", toilet: "M7 3h10v7H7zM6 10h12l-3 7v4H9v-4z", shower: "M5 21V5h9v4M10 9h8M11 13v2M14 13v2M17 13v2", washer: "M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", tap: "M4 9h12v5h-3v-2H4zM9 9V5M6 5h6", waterfilter: "M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM8 14h8", sprinkler: "M12 3v8M7 11h10M6 15v2M12 15v3M18 15v2",
     furnace: "M5 3h14v18H5zM12 8c4 5 3 8 0 9-3-1-4-4 0-9z", airhandler: "M3 6h18v12H3zM12 8a4 4 0 1 0 0 8M12 8v8", ac: "M3 5h18v14H3zM7 9h10M7 12h10M7 15h10", filter: "M4 4h16v16H4zM8 4v16M12 4v16M16 4v16", vent: "M4 6h16M4 10h16M4 14h16M4 18h16", thermostat: "M12 4v10M12 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M16 6h3M16 10h3", fan: "M12 12 6 5M12 12l8-3M12 12l-2 9", compressor: "M4 10h16v8H4zM8 10V5h6v5M6 18v3M18 18v3", gas: "M12 3c5 6 6 8 6 11a6 6 0 0 1-12 0c0-3 3-4 6-11z",
   };
-  let data = null, layer = "all", chosen = null, hunt = null, changed = false, walking = null, turn = 0, examples = [], placing = null, keeps = false, offline = false;
+  let data = null, layer = "all", chosen = null, hunt = null, changed = false, walking = null, turn = 0, examples = [], placing = null, keeps = false, guest = false, offline = false;
 
   const say = (text) => { const box = byId("say"); box.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { box.textContent = ""; }, 6000); };
   // Other devices send the code that this computer shows. It is kept on the device.
   const home = ["localhost", "127.0.0.1"].includes(location.hostname), keep = { get: (key) => { try { return localStorage.getItem(key); } catch { return null; } }, set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode or full */ } } };
+  // Tells one visitor's recording from another's at an open address. Nobody else can guess it.
+  let visitor = keep.get("franklin-visitor"); if (!visitor) { visitor = [...crypto.getRandomValues(new Uint8Array(20))].map((one) => one.toString(16).padStart(2, "0")).join(""); keep.set("franklin-visitor", visitor); }
   const invited = new URLSearchParams(location.hash.slice(1)).get("code"); if (invited) { keep.set("franklin-code", invited); history.replaceState(null, "", location.pathname); }
   async function raw(path, how = {}) {
-    let answer; try { answer = await fetch(path, { ...how, headers: { ...how.headers, "X-Franklin-Code": keep.get("franklin-code") || "" } }); } catch { throw Object.assign(new Error("The computer that runs this cannot be reached."), { away: true }); }
+    let answer; try { answer = await fetch(path, { ...how, headers: { ...how.headers, "X-Franklin-Code": keep.get("franklin-code") || "", "X-Franklin-Visitor": visitor } }); } catch { throw Object.assign(new Error("The computer that runs this cannot be reached."), { away: true }); }
     if (answer.status === 401) { enter(); throw new Error("Enter the code that the computer shows."); }
     if (!answer.ok) throw new Error((await answer.json().catch(() => ({}))).error || "That did not work."); return answer;
   }
@@ -42,7 +44,8 @@
 
   function show(made, { fresh = false } = {}) { data = made; placing = null; keep.set("franklin-last", JSON.stringify(made)); if (fresh) { chosen = null; hunt = null; changed = false; layer = "all"; } if (chosen && !part(chosen)) chosen = null; draw(); }
   // Requests can overlap. Only the newest one may change the page.
-  const change = guard(async (edit) => { const next = structuredClone(data.place); edit(next); const mine = ++turn, made = await ask("/api/view", next); if (mine !== turn) return; changed = true; show(made); });
+  const own = (place) => { if (guest) keep.set("franklin-own", JSON.stringify(place)); }; // A visitor's place stays on their own device.
+  const change = guard(async (edit) => { const next = structuredClone(data.place); edit(next); const mine = ++turn, made = await ask("/api/view", next); if (mine !== turn) return; changed = true; own(made.place); show(made); });
   const swap = guard(async (work) => { if (changed && !confirm("Leave without saving your changes to this place?")) { draw(); return; } const mine = ++turn, made = await work(); if (mine !== turn || !made) return; show(made, { fresh: true }); if (made.unsaved) { changed = true; drawTop(); } });
   const setPart = (id, values) => change((place) => { const one = place.parts.find((other) => other.id === id); for (const [key, value] of Object.entries(values)) if (value == null) delete one[key]; else one[key] = value; });
 
@@ -229,9 +232,10 @@
   addEventListener("beforeunload", (event) => { if (changed) event.preventDefault(); });
   let sized = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - sized) < 40 || !data || walking) return; sized = innerWidth; draw(); });
   const capture = window.franklinCapture({ h, ask, raw, say, guard, kinds, show: (made) => swap(async () => ({ ...made, unsaved: true })) });
-  const recorder = window.franklinRecord({ h, ask, say, guard, walk, keeps: () => keeps, name: () => data.place.name, show: (made, saved) => swap(async () => ({ ...made, unsaved: !saved })) }, capture);
+  const recorder = window.franklinRecord({ h, ask, say, guard, walk, keeps: () => keeps, name: () => data.place.name, guest: () => guest, own, show: (made, saved) => swap(async () => ({ ...made, unsaved: !saved })) }, capture);
   (async () => {
-    try { [data, examples] = await Promise.all([ask("/api/place"), ask("/api/examples")]); keeps = Boolean(data.keeps); } catch (error) {
+    try { [data, examples] = await Promise.all([ask("/api/place"), ask("/api/examples")]); keeps = Boolean(data.keeps); guest = Boolean(data.guest);
+      const mine = guest && keep.get("franklin-own"); if (mine) data = await ask("/api/view", JSON.parse(mine)).catch(() => data); } catch (error) {
       const last = keep.get("franklin-last"); if (!error.away || !last) { say(error.message); if (error.away) byId("stage").append(h("p", {}, "The computer that runs Franklin Environments cannot be reached. Check that it is on and that the app is running there.")); return; }
       data = JSON.parse(last); offline = true; byId("top").before(h("p", { class: "away", role: "status" }, "The computer cannot be reached. This is the place as last seen on this device, and changes will not work.", h("button", { onclick: () => location.reload() }, "Try again")));
     }

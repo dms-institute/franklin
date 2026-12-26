@@ -216,3 +216,49 @@ def test_a_folder_keeps_the_code_and_places(tmp_path, ask):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_visitors_to_an_open_address_are_kept_apart(tmp_path):
+    cv2, np = pytest.importorskip("cv2"), pytest.importorskip("numpy")
+    from franklin_environments.scan import _CODES
+    from franklin_environments.server import Guests
+
+    server = make(load(examples()["workshop"]), 0, tmp_path / "kept")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    access, call = server.RequestHandlerClass.access, caller(server.server_address[1])
+    access.name("https://places.example.org", anyone=True)
+    came = {"Host": "places.example.org", "X_Forwarded_For": "203.0.113.5"}
+    one, two = ({**came, "X_Franklin_Visitor": letter * 40} for letter in "ab")
+    try:
+        told = json.loads(call("GET", "/api/place", **came)[1])
+        assert told["guest"] is True and told["keeps"] is False
+        assert told["place"]["name"] == load(examples()["house"]).name  # Not the owner's place.
+        for path, body in (("/api/place", told["place"]), ("/api/rules", {}), ("/api/phone", {})):
+            assert call("POST", path, json.dumps(body), **one)[0].status == 403
+        assert call("GET", "/api/phone", **one)[0].status == 403
+        assert call("GET", "/api/place", Origin="https://evil.example", **one)[0].status == 403
+        assert call("GET", "/api/scan", **came)[0].status == 400  # No visitor was named.
+        assert call("POST", "/api/view", "[" * 1_000_001, **one)[0].status == 400
+        image = np.full((720, 960), 255, np.uint8)
+        image[200:500, 300:600] = cv2.aruco.generateImageMarker(_CODES, 9, 300)
+        jpeg = cv2.imencode(".jpg", image)[1].tobytes()
+        answer, data = call("POST", "/api/scan/photo?room=auto", jpeg,
+                            Content_Type="image/jpeg", **one)
+        photo = json.loads(data)["photo"]
+        assert answer.status == 200
+        assert call("GET", f"/api/scan/photo/{photo}", **one)[1] == jpeg
+        assert call("GET", f"/api/scan/photo/{photo}", **two)[0].status == 404
+        assert json.loads(call("GET", "/api/scan", **two)[1])["photos"] == []
+        assert json.loads(call("GET", "/api/scan")[1])["photos"] == []
+        # Empty scans give way to new visitors, one with pictures does not.
+        for n in range(Guests.MOST + 3):
+            assert call("GET", "/api/scan", X_Franklin_Visitor=f"{n:040}", **came)[0].status == 200
+        assert len(access.guests.scans) == Guests.MOST
+        assert len(json.loads(call("GET", "/api/scan", **one)[1])["photos"]) == 1
+        for held in access.guests.scans.values():
+            held[1] -= Guests.IDLE_S + 1
+        access.guests.sweep()
+        assert access.guests.scans == {}
+    finally:
+        server.shutdown()
+        server.server_close()

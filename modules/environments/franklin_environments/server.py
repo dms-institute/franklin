@@ -50,12 +50,47 @@ HEADERS = {
 CODE = "abcdefghjkmnpqrstuvwxyz23456789"  # Letters and digits that are hard to mix up.
 
 
+class Guests:
+    """The scans of visitors to an open address. Each belongs to the browser that made it, is held
+    in memory only, and is gone two hours after it was last used."""
+
+    MOST, PHOTOS, IDLE_S = 8, 150, 7200
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.scans: dict[str, list[Any]] = {}  # visitor: the scan and when it was last used
+        self.reading = threading.Semaphore(2)  # pictures read at the same time
+
+    def sweep(self) -> None:
+        with self.lock:
+            old = time.monotonic() - self.IDLE_S
+            self.scans = {k: one for k, one in self.scans.items() if one[1] > old}
+
+    def scan(self, visitor: str, new: Any) -> Any:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{22,64}", visitor):
+            raise ValueError("Reload this page first.")
+        self.sweep()
+        with self.lock:
+            if visitor not in self.scans:
+                if len(self.scans) >= self.MOST:
+                    # Opening the page makes an empty scan, which may give way to another.
+                    empty = [k for k, one in self.scans.items() if not one[0].photos]
+                    if not empty:
+                        raise ValueError("Too many people are recording just now. Try again later.")
+                    del self.scans[min(empty, key=lambda k: self.scans[k][1])]
+                self.scans[visitor] = [new(self.PHOTOS), 0.0]
+            self.scans[visitor][1] = time.monotonic()
+            return self.scans[visitor][0]
+
+
 class Access:
     """Who may ask. This computer's own page always may. Any other device needs the code."""
 
     def __init__(self, keep: Path | None = None) -> None:
         self.keep = keep  # the folder that holds the code, so that phones stay let in
         self.home: set[str] = set()  # this computer's own names, with the port
+        self.open: set[str] = set()  # names that anyone may use, without a code
+        self.guests = Guests()
         self.away: dict[str, str] = {}  # other names the app answers to: name and full address
         self.code = self._kept() or self._fresh()
         self.shared: ThreadingHTTPServer | None = None
@@ -95,7 +130,7 @@ class Access:
             shared.shutdown()
             shared.server_close()
 
-    def name(self, address: str) -> None:
+    def name(self, address: str, anyone: bool = False) -> None:
         """Answer to an https address that is passed on to this computer."""
         parts = urlsplit(address.strip().rstrip("/"))
         if parts.scheme != "https" or not re.fullmatch(r"[A-Za-z0-9.-]+(:\d+)?", parts.netloc) \
@@ -103,10 +138,13 @@ class Access:
             raise ValueError("Give an address like https://my-computer.example.ts.net")
         with self.lock:
             self.away[parts.netloc.lower()] = f"https://{parts.netloc.lower()}"
+            if anyone:
+                self.open.add(parts.netloc.lower())
 
     def told(self) -> dict[str, Any]:
         with self.lock:
-            links = sorted(self.away.values(), key=lambda one: not one.startswith("https:"))
+            named = [v for k, v in self.away.items() if k not in self.open]
+            links = sorted(named, key=lambda one: not one.startswith("https:"))
             return {"on": bool(self.shared), "code": self.code, "addresses": [
                 {"address": one, "secure": one.startswith("https:"),
                  "square": _square(f"{one}/#code={self.code}")} for one in links]}
@@ -120,6 +158,13 @@ def _write(path: Path, text: str) -> None:
     with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
         file.write(text)
     part.replace(path)
+
+
+def _shown() -> Place:
+    """What a visitor to an open address sees first. Never the place this app was opened with."""
+    from .cli import examples
+
+    return load(examples()["house"])
 
 
 def latest(keep: Path) -> Place | None:
@@ -201,6 +246,10 @@ class Handler(BaseHTTPRequestHandler):
                 and not any(self.headers.get(name) for name in (
                     "X-Forwarded-For", "Forwarded", "X-Forwarded-Host")))
 
+    def guest(self) -> bool:
+        """True for someone who came through the open address."""
+        return not self.at_home() and self.headers.get("Host", "").lower() in self.access.open
+
     def allowed(self, route: str) -> bool:
         """Refuse other sites, including one whose name was pointed at this computer, and devices
         that do not have the code."""
@@ -209,7 +258,7 @@ class Handler(BaseHTTPRequestHandler):
         if not home and not away or origin not in (None, f"http://{host}" if home else away):
             self.refuse("Only this app's own page may ask.", 403)
             return False
-        if home or not route.startswith("/api/"):
+        if home or not route.startswith("/api/") or self.guest():
             return True
         given = self.headers.get("X-Franklin-Code", "")
         if secrets.compare_digest(given.encode(), self.access.code.encode()):
@@ -228,6 +277,8 @@ class Handler(BaseHTTPRequestHandler):
         except ImportError:
             raise ValueError("Measuring from photos needs OpenCV on the computer: "
                              'pip install "opencv-python-headless"') from None
+        if self.guest():
+            return self.access.guests.scan(self.headers.get("X-Franklin-Visitor", ""), scan.Scan)
         with self.access.lock:
             if not self.scan:
                 self.scan.append(scan.Scan())
@@ -250,7 +301,10 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(200, (WEB / name).read_bytes(), kind,
                         "max-age=86400" if name == "house.pack" else "no-cache")
         elif route == "/api/place":
-            self.give(view(self.first) | {"keeps": bool(self.access.keep)})
+            guest = self.guest()
+            place = _shown() if guest else self.first
+            self.give(view(place) | {"keeps": bool(self.access.keep) and not guest,
+                                     "guest": guest})
         elif route == "/api/examples":
             self.give([{"id": key, "name": load(path).name} for key, path in examples().items()])
         elif route.startswith("/api/examples/") and route[14:] in examples():
@@ -327,16 +381,20 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             size = -1
         kind = "image/jpeg" if route == "/api/scan/photo" else "application/json"
-        if not 0 < size <= LIMIT or self.headers.get_content_type() != kind:
-            self.refuse("Send {} of up to 8 MB.".format(
-                "a JPEG picture" if kind == "image/jpeg" else "JSON"), 400)
+        most = 1_000_000 if self.guest() and kind != "image/jpeg" else LIMIT
+        if not 0 < size <= most or self.headers.get_content_type() != kind:
+            self.refuse("Send {} of up to {} MB.".format(
+                "a JPEG picture" if kind == "image/jpeg" else "JSON", most // 1_000_000), 400)
             return
         try:
             body = self.rfile.read(size)
             if route == "/api/scan/photo":
                 asked = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
-                self.give(self.scanning().add(body, asked.get("room", ""),
-                                              asked.get("lens", "photo"), asked.get("live") == "1"))
+                scan = self.scanning()
+                with self.access.guests.reading:
+                    made = scan.add(body, asked.get("room", ""), asked.get("lens", "photo"),
+                                    asked.get("live") == "1")
+                self.give(made)
                 return
             asked = json.loads(body)
             if not isinstance(asked, dict):
@@ -346,7 +404,9 @@ class Handler(BaseHTTPRequestHandler):
             self.give({"error": str(error) or "That could not be read."}, 400)
 
     def act(self, route: str, asked: dict[str, Any]) -> None:
-        if route == "/api/view":
+        if self.guest() and route in ("/api/place", "/api/rules"):
+            self.refuse("Only the owner of the computer can do this.", 403)
+        elif route == "/api/view":
             self.give(view(parse(asked)))
         elif route == "/api/place":
             self.keep(parse(asked))
@@ -404,7 +464,7 @@ def make(place: Place, port: int, keep: Path | None = None) -> ThreadingHTTPServ
 
 
 def serve(place: Place, port: int, phone: bool = False, address: str | None = None,
-          keep: Path | None = None) -> None:
+          keep: Path | None = None, anyone: list[str] | None = None) -> None:
     server = make(place, port, keep)
     handler = server.RequestHandlerClass
     access: Access = handler.access
@@ -412,6 +472,17 @@ def serve(place: Place, port: int, phone: bool = False, address: str | None = No
     try:
         if address:
             access.name(address)
+        if anyone:
+            for one in anyone:
+                access.name(one, anyone=True)
+                print(f"Open to anyone: {one}")
+
+            def tidy() -> None:
+                while True:
+                    time.sleep(300)
+                    access.guests.sweep()
+
+            threading.Thread(target=tidy, daemon=True).start()
         if phone:
             access.share(handler, port + 1 if port else 0)
         for one in access.told()["addresses"]:

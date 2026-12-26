@@ -56,10 +56,10 @@ window.franklinRecord = (kit, capture) => {
     const mine = (turn += 1); go("work");
     while (box && mine === turn) { try { scan = await ask("/api/scan"); if (!scan.working) break; } catch (error) { if (!error.away) { go("idle"); throw error; } } await wait(900); }
     if (!box || mine !== turn) return; answer = await ask("/api/scan/answer"); renamed = false; go("done");
-    if (answer.view && kit.keeps()) { await ask("/api/place", answer.place); kept = true; draw(); }
+    if (answer.view && kit.keeps()) { await ask("/api/place", answer.place); kept = true; draw(); } else if (answer.view && kit.guest()) { kit.own(answer.place); kept = true; draw(); }
   });
   const enter = (walk) => guard(async () => {
-    let made = answer.view; if (renamed) { made = await ask("/api/view", answer.place); if (kit.keeps()) { kept = false; await ask("/api/place", answer.place); kept = true; } }
+    let made = answer.view; if (renamed) { made = await ask("/api/view", answer.place); if (kit.keeps()) { kept = false; await ask("/api/place", answer.place); kept = true; } else if (kit.guest()) kit.own(answer.place); }
     close(); await kit.show(made, kept); if (walk) kit.walk();
   });
   const clear = guard(async () => { if (!confirm("Remove the pictures of this recording and start over?")) return; scan = await ask("/api/scan/clear", {}); capture.forget(); answer = null; draw(); });
@@ -78,7 +78,7 @@ window.franklinRecord = (kit, capture) => {
   const more = (tab) => () => { close(); capture.open(tab); };
   const pages = {
     idle: () => [h("div", { class: "mid" }, byHand() ? [h("p", {}, "A scan with rooms chosen by hand is still open."), h("div", { class: "row" }, h("button", { class: "main", onclick: more("pictures") }, "Go on with it"), h("button", { onclick: clear }, "Clear it and record"))]
-      : [button(), h("p", {}, "Walk along the walls and point across each room. Take a slow look through every doorway."), h("div", { class: "sets" }, progress()),
+      : [button(), h("p", {}, "Walk along the walls and point across each room. Take a slow look through every doorway."), kit.guest() && h("p", { class: "soft small" }, "Tape up the printed sheets first. Only you can see your recording. It is used to measure the rooms and deleted after two hours."), h("div", { class: "sets" }, progress()),
         scan?.auto && scan.photos.length > 0 && h("div", { class: "row" }, h("button", { onclick: answer ? () => go("done") : finish }, answer ? "Show the rooms" : "Work out the rooms"), h("button", { onclick: clear }, "Start over"))]),
       h("div", { class: "foot" }, h("button", { onclick: close }, `Open ${kit.name()}`), h("button", { onclick: more("sheets") }, "Print the sheets"))],
     live: () => [h("div", { class: "view" }, h("div", { class: "film" }, h("video", { playsinline: true, muted: true })), h("div", { class: "sets", "data-seen": "" }, progress()), h("span", { class: "clock" }, h("i", {}), h("span", { "data-clock": "" }, "0:00"))),
@@ -89,7 +89,7 @@ window.franklinRecord = (kit, capture) => {
       return [h("div", { class: "body" }, answer.view ? [h("h2", {}, plural(place.rooms.length, "room"), " measured"),
         h("div", { class: "fields" }, h("label", {}, "Name of this place", h("input", { value: place.name, maxlength: 80, onchange: (event) => { place.name = event.target.value.trim() || place.name; renamed = true; } }))),
         place.rooms.map((room) => { const [w, d] = answer.inside[room.id], [a, b] = answer.doubt[room.id]; return h("div", { class: "found" }, h("span", { class: "swatch", style: { background: room.paint || "transparent" }, title: "Wall color" }), h("input", { value: room.name, maxlength: 80, "aria-label": `Name of ${room.name}`, onchange: (event) => { room.name = event.target.value.trim() || room.name; renamed = true; } }), h("strong", {}, `${metres(w)} × ${metres(d)} m`), h("small", {}, `give or take ${Math.max(1, Math.round(Math.max(a, b) * 100))} cm`)); }),
-        h("p", { class: "soft" }, kept ? "Kept on the computer." : "Not saved yet. Open it, then select “Save place file”.", " Check one wall with a tape measure before you rely on these sizes.")]
+        h("p", { class: "soft" }, kept ? kit.guest() ? "Kept on this device only." : "Kept on the computer." : "Not saved yet. Open it, then select “Save place file”.", " Check one wall with a tape measure before you rely on these sizes.")]
         : [h("h2", {}, "Not enough to go on yet"), h("p", {}, "What you recorded is kept. Record what is missing and it is added.")],
         answer.notes.length > 0 && [h("h3", {}, answer.view ? "What would make it better" : "What is still needed"), h("ul", { class: "tips" }, answer.notes.map((one) => h("li", {}, one)))]),
       h("div", { class: "foot" }, answer.view ? h("div", { class: "row" }, h("button", { class: "main", onclick: enter(true) }, "Walk around"), h("button", { onclick: enter(false) }, "Open the plan"), h("button", { onclick: () => go("idle") }, "Record more")) : button(), h("button", { class: "plain", onclick: more("mark") }, "Mark doors, windows and parts"))]; },
