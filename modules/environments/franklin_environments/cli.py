@@ -101,6 +101,9 @@ def main(argv: list[str] | None = None) -> int:
     tried = does.add_parser("trial", help="test the memory in simulated flats (needs MuJoCo)")
     tried.add_argument("--flats", type=int, default=3)
     tried.add_argument("--no-depth", action="store_true", help="a camera without depth")
+    named = does.add_parser("recognise", help="name the things in pictures, on this computer")
+    named.add_argument("pictures", nargs="*", type=Path)
+    named.add_argument("--get", action="store_true", help="download the detector (42 MB, once)")
     args = parser.parse_args(argv)
     try:
         return run(args)
@@ -136,6 +139,8 @@ def run(args: argparse.Namespace) -> int:
 
         print(json.dumps(trial(args.flats, not args.no_depth), indent=1))
         return 0
+    if args.command == "recognise":
+        return recognise(args)
     place = opened(args.place)
     if args.command == "check":
         made = report(place, args.on)
@@ -155,6 +160,26 @@ def run(args: argparse.Namespace) -> int:
         args.output.write_bytes(simulator(place, memory))
         print(f"{args.output}: {args.output.stat().st_size / 1e6:.1f} MB. "
               "Unzip it and open home.xml in MuJoCo 3 or later.")
+    return 0
+
+
+def recognise(args: argparse.Namespace) -> int:
+    import cv2
+
+    from .recognise import MODEL, Dfine, fetch
+
+    if args.get:
+        print(f"{MODEL['name']} ({MODEL['license']}, {MODEL['source']}): {fetch()}")
+    if not args.pictures:
+        return 0
+    detector = Dfine()
+    for path in args.pictures:
+        picture = cv2.imread(str(path))
+        if picture is None:
+            raise ValueError(f"{path} is not a picture")
+        for one in detector(picture):
+            word = "" if one.sure >= detector.sure_from else "  (a person has to confirm this)"
+            print(f"{path.name}: {one.kind}, right in {one.sure:.0%} of such cases{word}")
     return 0
 
 

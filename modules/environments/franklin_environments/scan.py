@@ -875,6 +875,20 @@ class Scan:
         way = turn @ np.array([*xy, 1.0])
         return eye, way / np.linalg.norm(way)
 
+    def views(self) -> list[tuple[bytes, tuple[int, int], np.ndarray, np.ndarray, np.ndarray]]:
+        """Every picture with its size, its lens, where its camera was and how it was turned, in
+        the coordinates of the place that was worked out. Rows: right, down, forward."""
+        with self.lock:
+            solved, answer = self.solved, self.answer
+            if not solved or not answer or not answer.get("place"):
+                return []
+            turn, spot = _level(solved), {s["id"]: s for s in answer["place"]["sheets"]}
+            first = next(iter(spot))
+            move = np.array(spot[first]["position"]) - turn @ solved.sheets[first][1]
+            return [(self.photos[c].jpeg, self.photos[c].size, solved.lenses[self.photos[c].lens],
+                     turn @ (-r.T @ t) + move, (turn @ r.T).T)
+                    for c, (r, t) in sorted(solved.cameras.items()) if c in self.photos]
+
     def _hit(self, mark: dict, index: int, eyes: dict, inner: dict, ground: float, high: float,
              walls_only: bool = True) -> tuple[np.ndarray | None, str, str]:
         """Where the line through a tapped point leaves the room the camera stood in."""

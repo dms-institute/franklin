@@ -34,19 +34,24 @@ def memory_file(folder: Path, place: Place) -> Path:
 
 
 class Service:
-    def __init__(self, folder: Path, place: Place) -> None:
-        self.folder, self.lock = folder, threading.Lock()
+    def __init__(self, folder: Path, place: Place, detector: Any = None) -> None:
+        self.folder, self.lock, self.detector = folder, threading.Lock(), detector
+        self.scan: Any = None  # gives the recording in progress, when the app has one
         self.turn_to(place)
         self.does = {
             "observe": self.observe, "where": self.where, "near": self.near,
             "changes": self.changes, "tell": self.tell, "forget": self.forget, "all": self.all,
             "summary": self.summary, "doors": self.doors, "floor": self.floor,
-            "route": self.route, "locate": self.locate, "step": self.step, "lose": self.lose}
+            "route": self.route, "locate": self.locate, "step": self.step, "lose": self.lose,
+            "recognise": self.recognise, "survey": self.survey, "questions": self.questions,
+            "answer": self.answer}
 
     def turn_to(self, place: Place) -> None:
         with self.lock:
             self.memory = Memory(place, memory_file(self.folder, place))
             self.finder: Any = None
+            self.recogniser: Any = None
+            self.survey_state: dict[str, Any] = {"working": False, "done": 0, "of": 0}
             path = memory_file(self.folder, place)
             self.readings = Readings(place, path.with_name(f"readings-{path.stem[7:]}.json"))
 
@@ -124,32 +129,17 @@ class Service:
                things: list[dict[str, Any]] | None = None, now: float | None = None
                ) -> dict[str, Any]:
         """`picture` is a JPEG or PNG in base64. One camera is followed at a time."""
-        try:
-            import cv2
-            import numpy as np
-
-            from .locate import Finder, Lens
-        except ImportError:
-            raise ValueError("finding the camera needs OpenCV on this computer: "
-                             'pip install "opencv-python-headless"') from None
-        image, lens = None, None
-        if picture is not None:
-            try:
-                data = np.frombuffer(base64.b64decode(picture, validate=True), np.uint8)
-            except (binascii.Error, ValueError):
-                raise ValueError("picture is not base64") from None
-            image = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if len(data) else None
-            if image is None:
-                raise ValueError("picture is not a JPEG or PNG")
-            size = (image.shape[1], image.shape[0])
-            if (fov_deg is None) == (focal_px is None):
-                raise ValueError("give fov_deg, the angle across the picture, or focal_px")
-            if not (1 < fov_deg < 175 if fov_deg is not None else focal_px > 1):
-                raise ValueError("no lens is like that")
-            focal = Lens.of(size, fov_deg).focal_px if fov_deg is not None else float(focal_px)
-            lens = Lens(size, focal, float(k1), float(k2))
-        elif not things:
+        if picture is None and not things:
             raise ValueError("send a picture, or the things that were found in it")
+        image, lens = _picture(picture, fov_deg, focal_px, k1, k2) if picture is not None else (
+            None, None)
+        return self._find(image, lens, things, now)
+
+    def _find(self, image: Any, lens: Any, things: list[dict[str, Any]] | None,
+              now: float | None) -> dict[str, Any]:
+        _needs_opencv()
+        from .locate import Finder, Lens
+
         with self.lock:
             if self.finder is None:
                 self.finder = Finder(self.memory.place, lens or Lens((1, 1), 1.0), self.memory)
@@ -170,3 +160,124 @@ class Service:
         if self.finder:
             self.finder.lose()
         return {"following": False}
+
+    # Recognising things in pictures
+
+    def _recogniser(self) -> Any:
+        _needs_opencv()
+        from .recognise import Dfine, Recogniser
+
+        with self.lock:
+            if self.recogniser is None:
+                self.detector = self.detector or Dfine()
+                self.recogniser = Recogniser(self.memory, self.detector)
+            return self.recogniser
+
+    def recognise(self, picture: str, fov_deg: float | None = None, focal_px: float | None = None,
+                  k1: float = 0.0, k2: float = 0.0, camera: dict[str, Any] | None = None,
+                  depth_m: Any = None, time: float | None = None) -> dict[str, Any]:
+        """Find what is in a picture and remember it. Without `camera`, the camera's own position
+        is first worked out as `locate` does."""
+        able = self._recogniser()
+        image, lens = _picture(picture, fov_deg, focal_px, k1, k2)
+        at = None
+        if camera is None:
+            at = self._find(image, lens, None, time)
+            if at["status"] == "lost":
+                return {"status": "lost", "why": at["why"], "camera": None}
+            camera = at["camera"]
+        made = able.look(image, lens, camera, time, depth_m)
+        return {"status": "found", "camera": camera} | made
+
+    def survey(self) -> dict[str, Any]:
+        """Start to look for things in the pictures of the recording that this place came from."""
+        able = self._recogniser()
+        import cv2
+        import numpy as np
+
+        from .locate import Lens
+        from .recognise import Picture
+
+        scan = self.scan() if self.scan else None
+        views = scan.views() if scan else []
+        if not views:
+            raise ValueError("There is no recording to look at. Record the rooms first.")
+        made = scan.answer["place"]
+        if [r["box"] for r in made["rooms"]] != [
+                r["box"] for r in json.loads(json.dumps(self.memory.place.as_dict()))["rooms"]]:
+            raise ValueError("The recording is of another place than the one that is open.")
+        with self.lock:
+            if self.survey_state["working"]:
+                return dict(self.survey_state)
+            state = self.survey_state = {"working": True, "done": 0, "of": len(views)}
+
+        class Reader:
+            """Opens one picture at a time, since many of them would not fit in memory."""
+
+            def __len__(self) -> int:
+                return len(views)
+
+            def __iter__(self) -> Any:
+                for jpeg, size, lens, at, turn in views:
+                    image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
+                    yield Picture(image, Lens(size, float(lens[0]) * max(size), float(lens[1]),
+                                              float(lens[2])), at, turn)
+
+        def told(done: int, of: int) -> None:
+            state["done"] = done
+
+        def work() -> None:
+            try:
+                got = able.survey(Reader(), tell=told)
+                state["found"], state["asked"] = len(got["seen"]), len(got["asked"])
+            except Exception as error:  # noqa: BLE001 - said to the person who asked
+                state["error"] = str(error) or type(error).__name__
+            finally:
+                state["working"] = False
+
+        threading.Thread(target=work, daemon=True).start()
+        return dict(state)
+
+    def questions(self) -> dict[str, Any]:
+        """What a person has to decide, with a piece of the picture as JPEG in base64."""
+        rows = self.recogniser.questions() if self.recogniser else []
+        return {"survey": dict(self.survey_state), "count": len(rows), "questions": [
+            row | {"picture": base64.b64encode(row["picture"]).decode()} for row in rows[:20]]}
+
+    def answer(self, id: str, kind: str | None = None) -> dict[str, Any]:  # noqa: A002
+        """`kind` is what the thing is, in any word. Without it, there is nothing to remember."""
+        if not self.recogniser:
+            raise ValueError(f"there is no question {id!r}")
+        return self.recogniser.answer(id, kind)
+
+
+def _needs_opencv() -> None:
+    try:
+        import cv2  # noqa: F401
+    except ImportError:
+        raise ValueError("working with pictures needs OpenCV on this computer: "
+                         'pip install "opencv-python-headless"') from None
+
+
+def _picture(picture: str, fov_deg: float | None, focal_px: float | None, k1: float, k2: float
+             ) -> tuple[Any, Any]:
+    _needs_opencv()
+    import cv2
+    import numpy as np
+
+    from .locate import Lens
+
+    try:
+        data = np.frombuffer(base64.b64decode(picture, validate=True), np.uint8)
+    except (binascii.Error, ValueError):
+        raise ValueError("picture is not base64") from None
+    image = cv2.imdecode(data, cv2.IMREAD_COLOR) if len(data) else None
+    if image is None:
+        raise ValueError("picture is not a JPEG or PNG")
+    size = (image.shape[1], image.shape[0])
+    if (fov_deg is None) == (focal_px is None):
+        raise ValueError("give fov_deg, the angle across the picture, or focal_px")
+    if not (1 < fov_deg < 175 if fov_deg is not None else focal_px > 1):
+        raise ValueError("no lens is like that")
+    focal = Lens.of(size, fov_deg).focal_px if fov_deg is not None else float(focal_px)
+    return image, Lens(size, focal, float(k1), float(k2))

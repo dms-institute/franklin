@@ -512,6 +512,8 @@ def make(place: Place, port: int, keep: Path | None = None,
         access.memory = Service(memory, place)
         access.readings = access.memory.readings
     handler = type("PlaceHandler", (Handler,), {"first": place, "access": access, "scan": []})
+    if memory:
+        access.memory.scan = lambda: handler.scan[0] if handler.scan else None
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     port = server.server_address[1]
     access.home |= {f"127.0.0.1:{port}", f"localhost:{port}"}
