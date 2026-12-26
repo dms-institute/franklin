@@ -797,6 +797,17 @@ def make_part(builder: str, parameters: dict[str, Any]) -> CatalogPart:
     )
 
 
+def _photo(part: CatalogPart, world: Transform, looks: dict[str, Any]) -> dict[str, Any]:
+    """How Studio photographs an instance: its recipe's name and where it stands."""
+    from .photoreal import look
+
+    found = look(part)
+    if found is None:
+        return {"look": None, "matrix": None}
+    looks[found[0]] = found[1]
+    return {"look": found[0], "matrix": [float(v) for row in world.matrix[:3] for v in row]}
+
+
 class EditSession:
     """One design being edited."""
 
@@ -1628,6 +1639,7 @@ class EditSession:
                 "can_redo": self.can_redo,
                 "empty": True,
                 "instances": [],
+                "looks": {},
                 "display_fidelity": "empty",
                 "bounds_m": {
                     "minimum": [-0.2, -0.2, 0.0], "maximum": [0.2, 0.2, 0.2]
@@ -1637,6 +1649,7 @@ class EditSession:
         placements = self.assembly.solve()
         mated = {item.child: item for item in self.assembly.mates}
         instances = []
+        looks: dict[str, Any] = {}
         display_count = 0
         proxy_count = 0
         for instance in self.assembly.instances:
@@ -1707,6 +1720,7 @@ class EditSession:
                 {
                     "instance_id": instance.instance_id,
                     "part_id": instance.part.id,
+                    **_photo(instance.part, world, looks),
                     "part_name": instance.part.name,
                     "category": instance.part.category,
                     "standard": instance.part.standard,
@@ -1781,6 +1795,7 @@ class EditSession:
             "can_redo": self.can_redo,
             "empty": False,
             "instances": instances,
+            "looks": looks,
             "display_fidelity": fidelity,
             "cable_polylines": self._cable_polylines(placements),
             "display_mesh_count": display_count,
@@ -1830,6 +1845,7 @@ class EditSession:
                 "can_redo": self.can_redo,
                 "empty": True,
                 "instances": [],
+                "looks": {},
                 "display_fidelity": "empty",
                 "bounds_m": {
                     "minimum": [-0.2, -0.2, 0.0],
@@ -1839,6 +1855,7 @@ class EditSession:
         placements = self.assembly.solve()
         mated = {item.child: item for item in self.assembly.mates}
         instances: list[dict[str, Any]] = []
+        looks: dict[str, Any] = {}
         pending = 0
         low_all = [float("inf")] * 3
         high_all = [float("-inf")] * 3
@@ -1893,6 +1910,7 @@ class EditSession:
                 {
                     "instance_id": instance.instance_id,
                     "part_id": instance.part.id,
+                    **_photo(instance.part, world, looks),
                     "part_name": instance.part.name,
                     "category": instance.part.category,
                     "standard": instance.part.standard,
@@ -1956,6 +1974,7 @@ class EditSession:
             "can_redo": self.can_redo,
             "empty": False,
             "instances": instances,
+            "looks": looks,
             "display_fidelity": "progressive" if pending else "collision_proxy",
             "cable_polylines": self._cable_polylines(placements),
             "display_mesh_count": pending,

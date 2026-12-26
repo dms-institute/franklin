@@ -164,6 +164,8 @@ _TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Franklin Design Studio</title>
 <script type="importmap">{"imports":{"three":"/static/classical/vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"/static/classical/vendor/OrbitControls.js"}}</script>
+<script src="/static/classical/franklin-light.js?v=7"></script>
+<script src="/static/studio/photo-parts.js?v=3"></script>
 <style>
 @font-face {
   font-family: "Syne"; font-style: normal; font-weight: 400;
@@ -469,6 +471,9 @@ main.empty #scaleBar { display: none; }
     rgba(226,232,240,0.75) calc(100% - 1px) 100%);
 }
 #scaleBar .label { text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+.photo-on #scaleBar { color: #22262c; }
+.photo-on #scaleBar .bar { border-color: #22262c; background: none; }
+.photo-on #scaleBar .label { text-shadow: none; }
 #sculptPanel {
   /* Clears the viewcube, which occupies the top-right corner from 0.75rem for
      76px. At the old 2.1rem this panel sat straight on top of it: the cube was
@@ -1246,6 +1251,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
   text-decoration: none;
 }
 #aiChatRail .ai-claude-link:hover { background: #1d4ed8; }
+#aiChatRail :is(.ai-status, .ai-compose)[hidden] { display: none; }
 #aiChatRail .ai-head p a { color: var(--select-hi); }
 #aiChatRail .ai-status {
   margin-top: 0.45rem; font-size: 0.64rem; color: var(--warn);
@@ -1567,6 +1573,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
     </div>
     <div class="menu" data-menu="analyse"><button type="button">Analyse</button>
       <div class="items">
+        <button data-cmd="everything">Everything simulator</button>
         <button data-cmd="btnCodesign">Physical co-design compiler</button>
         <button data-cmd="classical">Classical solvers</button>
         <button data-cmd="btnAerial">Aerial design &amp; wind lab</button>
@@ -1652,6 +1659,7 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
        handlers, so there is exactly one implementation of every command. -->
   <div id="hiddenCommands">
     <select id="samplePick"><option value="">Load sample…</option></select>
+    <input id="browserDesignFile" type="file" accept=".json,application/json" hidden>
     <select id="documentPick"><option value="">Open design…</option></select>
     <button id="btnImportStep">Import…</button>
     <input id="stepFile" type="file" accept=".step,.stp,.stl,model/step,model/stl" hidden>
@@ -1933,8 +1941,8 @@ main.measuring #hint, main.sectioning #hint, main.mating #hint { display: none; 
       <button id="btnGround" title="Show or hide the ground plane and cast shadow">Ground</button>
     <button id="btnProjection"
         title="Perspective / orthographic projection (O)">Persp</button>
-      <button id="btnRenderStyle"
-        title="Drafting edges / realistic shading (V)">Drafting</button>
+      <button id="btnRenderStyle" class="on"
+        title="Drafting edges / photoreal (V)">Photo</button>
       <button id="btnIsolate" title="Isolate selection (I)">Isolate</button>
       <button id="btnHide" title="Hide selection (H)">Hide</button>
       <button id="btnShot">Snapshot</button>
@@ -2378,6 +2386,7 @@ function esc(value) {
 // every part reading as the same grey plastic.
 const MATERIALS = __MATERIAL_APPEARANCE__;
 const DEFAULT_MATERIAL = [0.0, 0.5, 0];
+let scaleScene = null;
 let scene = null, selected = null, hovered = null, specs = [], busy = false;
 let aerialResult = null, codesignResult = null;
 let studioMode = "ai";
@@ -4759,13 +4768,14 @@ function buildBuffers() {
   instanceRanges = {};
   edgeInstanceRanges = {};
   curveInstances = [];
+  photoRanges = [];
   const pushInstance = (inst, opts) => {
-    if (!opts.ghost && !opts.cable && !partVisible(inst)) return;
+    if (!opts.preview && !opts.ghost && !opts.cable && !partVisible(inst)) return;
     if (!opts.ghost && curveRendering && inst.curve_surface) {
       curveInstances.push(inst);
     }
-    const isSel = !opts.ghost && inst.instance_id === selected ? 1 : 0;
-    const isHover = (!opts.ghost && !isSel && inst.instance_id === hovered) ? 1 : 0;
+    const isSel = !opts.preview && !opts.ghost && inst.instance_id === selected ? 1 : 0;
+    const isHover = (!opts.preview && !opts.ghost && !isSel && inst.instance_id === hovered) ? 1 : 0;
     const rangeStart = pos.length/3;
     const edgeStart = edgePos.length/3;
     const role = opts.role || "";
@@ -4807,6 +4817,8 @@ function buildBuffers() {
         edgeCol.push(...edges.col);
       }
     }
+    photoRanges.push({id: inst.instance_id, inst, role: opts.ghost ? role || "ghost" : "",
+      start: rangeStart, count: pos.length/3 - rangeStart});
     if (!opts.ghost && !opts.cable) {
       instanceRanges[inst.instance_id] =
         {start: rangeStart, count: pos.length/3 - rangeStart};
@@ -4815,7 +4827,9 @@ function buildBuffers() {
     }
   };
   const fullReplace = !!(ghostScene && ghostScene.full_replace);
-  if (scene && !scene.empty && !fullReplace) {
+  if (scaleScene) {
+    for (const inst of scaleScene.instances) pushInstance(inst, {preview: true});
+  } else if (scene && !scene.empty && !fullReplace) {
     for (const inst of scene.instances) pushInstance(inst, {ghost: false});
     if ($("btnCablePaths").getAttribute("aria-pressed") === "true") {
       for (const route of scene.cable_polylines || []) {
@@ -4823,7 +4837,7 @@ function buildBuffers() {
       }
     }
   }
-  if (ghostScene) {
+  if (!scaleScene && ghostScene) {
     if (!fullReplace) {
       for (const inst of ghostScene.before_ghosts || []) {
         pushInstance(inst, {ghost: true, role: inst.ghost_role || "removed"});
@@ -4851,6 +4865,9 @@ function buildBuffers() {
   liveNormals = new Float32Array(nrm);
   baseEdgePositions = new Float32Array(edgePos);
   liveEdgePositions = new Float32Array(edgePos);
+  photoColors = new Float32Array(col);
+  photoFinish = new Float32Array(mr);
+  feedPhoto();
   upload(solidBuffers.pos, pos);
   upload(solidBuffers.nrm, nrm);
   upload(solidBuffers.col, col);
@@ -4992,6 +5009,10 @@ function _applyDeltas(deltas) {
     }
   }
   simDirtyIds = new Set(moving);
+  for (const id of photoPoses.keys()) if (!deltas[id]) posePhoto(id, null);
+  for (const [id, m] of Object.entries(deltas)) {
+    posePhoto(id, [m[0],m[1],m[2],m[9], m[3],m[4],m[5],m[10], m[6],m[7],m[8],m[11]]);
+  }
 }
 function _syncJointUi(joints) {
   if (!joints) return;
@@ -5057,6 +5078,8 @@ function restoreDesignPose() {
   if (!basePositions) return;
   simDirtyIds = new Set();
   simContacts = [];
+  livePositions.set(basePositions); liveNormals.set(baseNormals);
+  for (const id of [...photoPoses.keys()]) posePhoto(id, null);
   gl.bindBuffer(gl.ARRAY_BUFFER, solidBuffers.pos);
   gl.bufferData(gl.ARRAY_BUFFER, basePositions, gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, solidBuffers.nrm);
@@ -5435,7 +5458,7 @@ let projectionMode = "perspective";
 //: occlusion and contact shadows do the separating, which is how every
 //: production renderer shows a mechanical assembly. Neither is the "right"
 //: one; they answer different questions about the same geometry.
-let renderStyle = "drafting";
+let renderStyle = "realistic";
 // The floor grid is a drafting aid. It is useful for placing a part and it is
 // the first thing anybody wants gone when looking at the machine itself, so it
 // is a toggle rather than a consequence of the render style.
@@ -5485,6 +5508,117 @@ function matrices() {
     view: lookAt(eyePosition(), target, [0,0,1]),
   };
 }
+// ------------------------------------------------------------- photoreal view
+// The default view is a photograph: Franklin Light traces light through the
+// scene with this same camera. Drafting, live sculpting and the shader curves
+// keep the pipeline below, and so does a browser that cannot trace.
+//
+// A part whose type has a recipe (`look`, from photoreal.py) is drawn from exact
+// shapes: threads, balls, sockets and chamfers built from the part's own
+// dimensions. Every other part is traced through its own mesh. Neither touches
+// the engineering geometry, which Drafting still shows as it is.
+let photo, photoRanges = [], photoColors = null, photoFinish = null;
+let photoKey = null, photoMeshes = [], photoIndex = new Map(), photoPoses = new Map();
+function photoWanted() {
+  if (!realistic() || sculpt.active || (curveRendering && curveInstances.length)) return false;
+  // Franklin Everything lays its own photograph over this canvas.
+  if (canvas.parentElement.classList.contains("everything-photographed")) return false;
+  if (photo === undefined) {
+    photo = window.FranklinLight ? FranklinLight.photo(canvas) : null;
+    if (photo) feedPhoto();
+  }
+  return Boolean(photo);
+}
+function photoLook(range) {
+  const {inst, role} = range;
+  if (role || !window.FranklinParts || !inst.look || !inst.matrix) return null;
+  const recipe = scene?.looks?.[inst.look];
+  return recipe ? FranklinParts.place(recipe, inst.matrix) : null;
+}
+function feedPhoto() {
+  if (!photo || !basePositions || !photoColors) return;
+  // Hovering and selecting rebuild the buffers without changing a shape.
+  const key = photoRanges.flatMap((r) => [r.id, r.inst.solids, r.inst.look, r.role, r.count,
+    basePositions[r.start*3], basePositions[r.start*3+1], basePositions[r.start*3+2]]);
+  if (photoKey && key.length === photoKey.length && key.every((v, i) => v === photoKey[i])) return;
+  photoKey = key; photoMeshes = []; photoIndex = new Map(); photoPoses = new Map();
+  for (const range of photoRanges) {
+    let mesh = photoLook(range);
+    if (!mesh) {
+      if (!range.count) continue;
+      const from = range.start*3, to = from + range.count*3;
+      const mr = photoFinish.slice(from, to), col = photoColors.slice(from, to);
+      for (let i = 0; i < mr.length; i += 3) {
+        mr[i+2] = window.FranklinParts ? FranklinParts.finish(mr[i+2], col[i], col[i+1], col[i+2]) : 0;
+      }
+      mesh = {pos: basePositions.slice(from, to), nrm: baseNormals.slice(from, to), col, mr, skins: true};
+      if (range.role) mesh.alpha = 0.4;
+    }
+    if (!range.role) photoIndex.set(range.id, photoMeshes.length);
+    photoMeshes.push(mesh);
+  }
+  photo.show(photoMeshes);
+}
+function posePhoto(id, by) {
+  const i = photoIndex.get(id);
+  if (by) photoPoses.set(id, by); else photoPoses.delete(id);
+  if (photo && i !== undefined) photo.pose(i, by);
+}
+function photoMarks() {
+  const lists = [];
+  for (const id of new Set([selected, hovered])) {
+    const mesh = id && photoMeshes[photoIndex.get(id)], m = photoPoses.get(id);
+    if (!mesh) continue;
+    if (!m) { lists.push(mesh.pos); continue; }
+    const out = new Float32Array(mesh.pos.length);
+    for (let i = 0; i < out.length; i += 3) for (let r = 0; r < 3; r++) {
+      out[i+r] = m[r*4]*mesh.pos[i] + m[r*4+1]*mesh.pos[i+1] + m[r*4+2]*mesh.pos[i+2] + m[r*4+3];
+    }
+    lists.push(out);
+  }
+  if (lists.length < 2) return lists[0] || null;
+  const all = new Float32Array(lists[0].length + lists[1].length);
+  all.set(lists[0]); all.set(lists[1], lists[0].length);
+  return all;
+}
+// While a part is dragged by its handles the scene is not rebuilt yet, so the
+// photo moves that part itself, with the transform the shader applies.
+let photoDragged = null;
+function dragPhoto() {
+  const {offset, rot: r, pivot: p} = preview;
+  const moving = selected && !sim && !scaleScene
+    && (offset.some(Boolean) || Math.abs(r[0] + r[4] + r[8] - 3) > 1e-9);
+  if (photoDragged && (!moving || photoDragged !== selected)) posePhoto(photoDragged, null);
+  photoDragged = moving ? selected : null;
+  if (!moving) return;
+  posePhoto(selected, [0,1,2].flatMap((k) => [r[k], r[k+3], r[k+6],
+    p[k] + offset[k] - r[k]*p[0] - r[k+3]*p[1] - r[k+6]*p[2]]));
+}
+function drawPhoto() {
+  const wanted = photoWanted();
+  if (photo && photo.on !== wanted) photo.set(wanted);
+  canvas.parentElement.classList.toggle("photo-on", wanted);
+  if (!wanted) return false;
+  const w = Math.max(1, Math.floor(canvas.clientWidth*devicePixelRatio));
+  const h = Math.max(1, Math.floor(canvas.clientHeight*devicePixelRatio));
+  if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
+  dragPhoto();
+  // A photo stays free of joint axes until a part is picked or the design moves.
+  const axes = selected || sim ? jointAxisLines() : {pos:[], col:[]};
+  const guides = scaleScene ? [] : [gizmoLines(selectedOrigin()), axes, measureLines(),
+    portConnectorLines(), mateGhostLines(), contactMarkerLines()];
+  photo.look({...matrices(), marks: photoMarks(),
+    floor: showGround ? undefined : false,
+    clip: section.on && !scaleScene ? clipPlane() : [0,0,0,0],
+    lines: {pos: [].concat(...guides.map((p) => p.pos)),
+            col: [].concat(...guides.map((p) => p.col))}});
+  $("btnCablePaths").hidden = !scene?.cable_polylines?.length;
+  updateHud(gridSpacing());
+  updateScaleBar();
+  return true;
+}
+// The canvas a snapshot or the shared live view should copy.
+function shownCanvas() { return photo && photo.on ? photo.canvas : canvas; }
 // Every existing caller of draw() means "something changed", so draw() restarts
 // the accumulation and renderFrame() is the one that actually renders. Nothing
 // at a call site has to know progressive refinement exists.
@@ -5498,7 +5632,7 @@ function accumulationWanted() {
   // Not while something is genuinely animating: playback and drags repaint
   // continuously, and queueing refinement frames behind them would only
   // compete for the GPU with the interaction the user is mid-way through.
-  return accumTarget && !playing && !drag && !interacting && vertexCount > 0;
+  return accumTarget && !(photo && photo.on) && !playing && !drag && !interacting && vertexCount > 0;
 }
 function scheduleAccumulation() {
   if (!accumulationWanted() || accumSample >= ACCUM_SAMPLES) return;
@@ -5511,6 +5645,7 @@ function scheduleAccumulation() {
 }
 function renderFrame() {
   if (!solidProgram) return;
+  if (drawPhoto()) return;
   const w = Math.max(1, Math.floor(canvas.clientWidth*devicePixelRatio));
   const h = Math.max(1, Math.floor(canvas.clientHeight*devicePixelRatio));
   if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
@@ -5578,20 +5713,14 @@ function renderFrame() {
 
   // ground plane: grid, axes and the cast shadow, all in one surface
   const grid = gridSpacing();
-  const gizmo = gizmoLines(selectedOrigin());
-  const joints = jointAxisLines();
-  const measure = measureLines();
-  const ports = portConnectorLines();
-  const mateGhost = mateGhostLines();
-  const contacts = contactMarkerLines();
-  const brush = sculptCursorLines();
-  const overlay = {
-    pos: gizmo.pos.concat(joints.pos, measure.pos, ports.pos, mateGhost.pos,
-                          contacts.pos, brush.pos),
-    col: gizmo.col.concat(joints.col, measure.col, ports.col, mateGhost.col,
-                          contacts.col, brush.col),
-  };
-  if (showGround) {
+  const overlay = {pos: [], col: []};
+  if (!scaleScene) {
+    const layers = [gizmoLines(selectedOrigin()), jointAxisLines(), measureLines(),
+      portConnectorLines(), mateGhostLines(), contactMarkerLines(), sculptCursorLines()];
+    overlay.pos = layers.flatMap((layer) => layer.pos);
+    overlay.col = layers.flatMap((layer) => layer.col);
+  }
+  if (!scaleScene && showGround) {
   gl.useProgram(groundProgram);
   const gu = (n) => gl.getUniformLocation(groundProgram, n);
   gl.uniformMatrix4fv(gu("uProj"), false, proj);
@@ -5644,7 +5773,7 @@ function renderFrame() {
     // reflects; the solids sample the room a little hotter than the backdrop
     // shows it so the subject stays brighter than its own background.
     gl.uniform1f(uni("uEnvGain"), 1.35);
-    gl.uniform1f(uni("uHasSelection"), selected ? 1.0 : 0.0);
+    gl.uniform1f(uni("uHasSelection"), selected && !scaleScene ? 1.0 : 0.0);
     gl.uniform1f(uni("uDetail"), interacting ? 0.0 : 1.0);
     gl.uniform3fv(uni("uModelMin"), scene && !scene.empty
       ? scene.bounds_m.minimum : [0,0,0]);
@@ -5662,7 +5791,7 @@ function renderFrame() {
   // The live sculpt, drawn with the same program and the same lighting as
   // every other solid — a surface judged by eye has to be lit the way the rest
   // of the machine is lit or the judgement does not transfer.
-  if (sculpt.active && sculpt.vertexCount && sculpt.buffers) {
+  if (!scaleScene && sculpt.active && sculpt.vertexCount && sculpt.buffers) {
     gl.useProgram(solidProgram);
     useAttribs(solidProgram, [[sculpt.buffers.pos,3,"aPos"],
       [sculpt.buffers.nrm,3,"aNormal"], [sculpt.buffers.col,3,"aColor"],
@@ -5871,7 +6000,7 @@ function updateHud(grid) {
   if (!sim && scene?.cable_polylines?.length && $("btnCablePaths").getAttribute("aria-pressed") === "true") {
     lines.push(`${scene.cable_polylines.length} draft cable paths`);
   }
-  lines.push(`grid ${(grid.minor*1000).toFixed(grid.minor<0.001?2:1)} mm`);
+  if (!(photo && photo.on)) lines.push(`grid ${(grid.minor*1000).toFixed(grid.minor<0.001?2:1)} mm`);
   const inst = selectedInstance();
   if (inst) {
     const lo = inst.bounds_m.minimum, hi = inst.bounds_m.maximum;
@@ -5892,7 +6021,11 @@ function updateFidelityChip() {
     return;
   }
   const fidelity = scene.display_fidelity || "collision_proxy";
-  if (fidelity === "display_mesh") {
+  el.title = `Checks use the ${fidelity.replace("_", " ")}, not the photo.`;
+  if (photo && photo.on) {
+    el.textContent = "photo · illustrative";
+    el.className = "";
+  } else if (fidelity === "display_mesh") {
     el.textContent = "display mesh";
     el.className = "ok";
   } else if (fidelity === "mixed") {
@@ -5929,6 +6062,7 @@ function unionInstanceBounds(instances) {
   return any ? {minimum: lo, maximum: hi} : null;
 }
 function framingBounds() {
+  if (scaleScene) return scaleScene.bounds_m;
   if (ghostScene && ghostScene.full_replace) {
     const proposed = unionInstanceBounds(ghostScene.after_ghosts);
     if (proposed) return proposed;
@@ -6392,6 +6526,7 @@ function syncWelcome() {
   const occupied = !!(
     (scene && !scene.empty) ||
     ghostScene ||
+    scaleScene ||
     pendingProposal ||
     studioMode === "ai"
   );
@@ -6399,7 +6534,7 @@ function syncWelcome() {
   if (main) {
     main.classList.toggle(
       "empty",
-      !!(scene && scene.empty) && !ghostScene && !pendingProposal
+      !!(scene && scene.empty) && !ghostScene && !scaleScene && !pendingProposal
     );
   }
 }
@@ -6562,7 +6697,7 @@ let orbiting = false, lastX = 0, lastY = 0, moved = 0;
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   moved = 0; lastX = e.clientX; lastY = e.clientY;
-  if (studioMode === "ai") { orbiting = true; return; }
+  if (scaleScene || studioMode === "ai") { orbiting = true; return; }
   // Sculpting owns the left button while a sculpt is open; orbiting moves to
   // the middle button and to left-drag off the mesh, so the camera is still
   // reachable without leaving the mode.
@@ -6583,7 +6718,7 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 canvas.addEventListener("pointermove", (e) => {
   if (drag) { beginInteraction(); updateDrag(e.clientX, e.clientY, e.shiftKey); return; }
-  if (sculpt.active && !orbiting) {
+  if (!scaleScene && sculpt.active && !orbiting) {
     const hit = sculptRaycast(e.clientX, e.clientY);
     if (sculpt.stroke) {
       if (hit) {
@@ -6606,7 +6741,7 @@ canvas.addEventListener("pointermove", (e) => {
     if (hit) return;
   }
   if (!orbiting) {
-    if (studioMode === "ai") return;
+    if (scaleScene || studioMode === "ai") return;
     const portHit = (mode === "mate" || selected) ? pickPort(e.clientX, e.clientY) : null;
     hoveredPort = portHit;
     const nextHover = portHit ? portHit.instance_id : pickPart(e.clientX, e.clientY);
@@ -6647,7 +6782,7 @@ canvas.addEventListener("pointerup", (e) => {
   if (drag) { endDrag(); orbiting = false; return; }
   if (sculpt.stroke) { orbiting = false; sculptEndStroke(); return; }
   orbiting = false;
-  if (studioMode === "ai" || moved >= 4) return;
+  if (scaleScene || studioMode === "ai" || moved >= 4) return;
   if (mode === "mate") {
     mateClick(pickPort(e.clientX, e.clientY));
     return;
@@ -6669,7 +6804,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.isComposing ||
       (target instanceof HTMLElement &&
        (target.isContentEditable || target.closest("input, textarea, select")))) return;
-  if (studioMode === "ai" &&
+  if ((scaleScene || studioMode === "ai") &&
       (e.key === "Delete" || ["b", "g", "r", "m", "c", "t"].includes(e.key.toLowerCase()))) return;
   if (e.key === "Delete" && selected)
     guard(async () => { await api("/remove", {instance_id: selected});
@@ -7052,7 +7187,7 @@ $("btnProjection").addEventListener("click", toggleProjection);
 function setRenderStyle(next) {
   renderStyle = next === "realistic" ? "realistic" : "drafting";
   const btn = $("btnRenderStyle");
-  btn.textContent = realistic() ? "Realistic" : "Drafting";
+  btn.textContent = realistic() ? "Photo" : "Drafting";
   btn.classList.toggle("on", realistic());
   // The grid is a drafting instrument: against a studio backdrop it reads as a
   // floor made of graph paper. Kept, because losing the size reference
@@ -7759,7 +7894,27 @@ function progressLines(progress) {
     return `${mark} ${s.label || s.id}${t}`;
   }).join("\n");
 }
+// Public site mode: designs stay in the visitor's browser, and AI runs on their
+// own computer, so the chat is replaced by how to set that up.
+let browserDesignFiles = false;
+function showOwnAi() {
+  $("btnSave2").textContent = "Download design";
+  const status = $("aiLlmStatus"), head = $("aiChatRail").querySelector(".ai-head");
+  status.hidden = true;
+  $("aiChatRail").querySelector(".ai-compose").hidden = true;
+  head.querySelector("p").textContent = "This public demo has no built-in AI. " +
+    "To design by describing what you want, run Franklin on your computer with your own AI.";
+  const link = document.createElement("a");
+  link.className = "ai-claude-link";
+  link.href = "//physide.org/setup";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Use your own AI";
+  head.append(link);
+  document.querySelector('[data-cmd="classical"]').hidden = true;
+}
 async function refreshAiLlmStatus() {
+  if (browserDesignFiles) return;
   const el = $("aiLlmStatus");
   if (!el) return;
   try {
@@ -8682,10 +8837,49 @@ document.querySelectorAll("#viewcube [data-view]").forEach((el) => {
 // ------------------------------------------------------------------- menus
 // Every item delegates to the real control, so there is one implementation of
 // each command and the menu cannot drift from the button it mirrors.
+let everythingPanel;
+async function openEverything(module) {
+  try {
+    if (!everythingPanel) {
+      const {mountEverything} = await import("/static/everything/viewer.mjs?v=3");
+      everythingPanel ??= mountEverything(document.querySelector("main"), (preview) => {
+        if (preview && sim) closeSim();
+        const entering = preview && !scaleScene;
+        const leaving = !preview && scaleScene;
+        if (cameraSettle) cancelAnimationFrame(cameraSettle);
+        cameraSettle = null;
+        scaleScene = preview;
+        if (entering) rememberEverythingView();
+        if (leaving) restoreEverythingView();
+        syncWelcome();
+        buildBuffers();
+        if (preview) frameAll(false);
+        draw();
+      });
+    }
+    everythingPanel.open(module);
+  } catch (error) {
+    toast(error.message, "err");
+  }
+}
+let everythingCamera;
+function rememberEverythingView() {
+  everythingCamera = {target, dist, yaw, pitch, activeView};
+}
+function restoreEverythingView() {
+  ({target, dist, yaw, pitch, activeView} = everythingCamera);
+  syncZoomSlider();
+  updateCube();
+}
+
 const MENU_ACTIONS = {
+  "everything": () => openEverything(),
+  "classical": () => import("/static/classical/viewport.mjs?v=9")
+    .then((m) => m.openClassicalOverlay(document.querySelector("main")))
+    .catch((error) => { console.error(error); window.location.assign("/classical"); }),
   "build-quote": () => window.open("/build-quote", "_blank", "noopener,noreferrer"),
   "tab-new": () => newTab(),
-  "open": () => showPicker("document"),
+  "open": () => browserDesignFiles ? $("browserDesignFile").click() : showPicker("document"),
   "delete": () => { if (selected) guard(async () => {
       await api("/remove", {instance_id: selected}); selected = null; await refresh();
     }); },
@@ -8842,12 +9036,6 @@ document.querySelectorAll(".menu .items button").forEach((item) => {
     ev.stopPropagation();
     closeMenus();
     const cmd = item.dataset.cmd;
-    if (cmd === "classical") {
-      import("/static/classical/viewport.mjs?v=9")
-        .then((m) => m.openClassicalOverlay(document.querySelector("main")))
-        .catch((error) => { console.error(error); window.location.assign("/classical"); });
-      return;
-    }
     if (MENU_ACTIONS[cmd]) { MENU_ACTIONS[cmd](); return; }
     const target = $(cmd);
     if (target) target.click();
@@ -8864,6 +9052,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeMenus();
     if (!$("commandBackdrop").hidden) { closeCommands(); return; }
+    if (everythingPanel?.close()) return;
     if (!$("codesignLab").hidden) { $("codesignLab").hidden = true; return; }
     if (!$("aerialLab").hidden) { $("aerialLab").hidden = true; return; }
     if ($("settingsDialog").open) { $("settingsDialog").close(); return; }
@@ -9170,7 +9359,7 @@ $("btnAnalysePrint").addEventListener("click", () => guard(async () => {
 let section = { on: false, axis: "x", offset: 0, flip: false };
 const SECTION_NORMALS = { x: [1,0,0], y: [0,1,0], z: [0,0,1] };
 function clipPlane() {
-  if (!section.on) return [1, 0, 0, 1e9];
+  if (scaleScene || !section.on) return [1, 0, 0, 1e9];
   const sign = section.flip ? -1 : 1;
   const n = SECTION_NORMALS[section.axis].map((v) => v * sign);
   return [n[0], n[1], n[2], section.offset * sign];
@@ -9235,7 +9424,7 @@ $("btnShot").addEventListener("click", () => guard(async () => {
   // Draw immediately before reading: WebGL clears its drawing buffer on
   // composite, so the capture has to happen in the same frame.
   draw();
-  const r = await api("/snapshot", {data_url: canvas.toDataURL("image/png")});
+  const r = await api("/snapshot", {data_url: shownCanvas().toDataURL("image/png")});
   toast(`Snapshot saved to ${r.path}`, "ok");
 }));
 $("snapPick").addEventListener("change", (e) => { snap = Number(e.target.value); });
@@ -9243,7 +9432,28 @@ $("btnClear").addEventListener("click", () => guard(async () => {
   if (!confirm("Remove every part from this design?")) return;
   await api("/clear", {}); selected = null; await refresh(true);
 }));
+$("browserDesignFile").addEventListener("change", (event) => guard(async () => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) throw new Error("Choose a Franklin JSON design under 5 MiB.");
+  await api("/browser-design", JSON.parse(await file.text()));
+  selected = null;
+  await refresh(true);
+}));
 $("btnSave").addEventListener("click", () => guard(async () => {
+  if (browserDesignFiles) {
+    const design = await api("/browser-design");
+    const blob = new Blob([JSON.stringify(design, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = (design.document_id.replace(/[^a-z0-9_-]/gi, "_") || "design") + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Design downloaded", "ok");
+    return;
+  }
   const r = await api("/save", {name: $("designName").value});
   toast(`Saved to ${r.path}`, "ok");
   await refreshDocumentPicker();
@@ -9331,9 +9541,10 @@ async function liveRequest(body) {
 }
 async function publishViewport() {
   draw();
-  thumbnail.width = Math.min(800, canvas.width);
-  thumbnail.height = Math.max(1, Math.round(canvas.height * thumbnail.width / canvas.width));
-  thumbnail.getContext("2d").drawImage(canvas,0,0,thumbnail.width,thumbnail.height);
+  const from = shownCanvas();
+  thumbnail.width = Math.min(800, from.width);
+  thumbnail.height = Math.max(1, Math.round(from.height * thumbnail.width / from.width));
+  thumbnail.getContext("2d").drawImage(from,0,0,thumbnail.width,thumbnail.height);
   return liveRequest({frame:thumbnail.toDataURL("image/jpeg",0.65).split(",")[1]});
 }
 function scheduleFrame() {
@@ -9364,6 +9575,8 @@ shareButton.onclick = async () => {
 (async function start() {
   initGL();
   const meta = await api("/meta");
+  browserDesignFiles = meta.browser_design_files === true;
+  if (browserDesignFiles) showOwnAi();
   if (meta.studio_profile === "demo") {
     const chip = $("demoChip");
     if (chip) chip.hidden = false;
@@ -9634,6 +9847,11 @@ $("skBuild").addEventListener("click", () => guard(async () => {
     setRenderStyle("realistic");
     setGrid(false);
   }
+  // ?view=<module> opens the Everything viewer scoped to that Franklin module.
+  const everythingViews = ["everything", "classical", "bio", "nano", "neuro", "interface"];
+  const requestedView = viewParams.get("view");
+  if (everythingViews.includes(requestedView)) openEverything(requestedView);
+  else if (!requestedView && browserDesignFiles) openEverything("everything");
   const requestedSample = viewParams.get("sample");
   if (requestedSample === "indoor-hover-quadcopter" && meta.samples.includes(requestedSample) &&
       scene?.name !== "Indoor hover quadcopter reference" &&

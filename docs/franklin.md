@@ -246,6 +246,16 @@ fonts, no CDN required locally. **This is the product.** The public site
 (`https://physide.org`) is the same Studio with `FRANKLIN_STUDIO_PROFILE=demo`
 for trying the editor. Use the local installation for full simulation and CAD workflows.
 
+The main view renders as a photo by default and sharpens while the camera is
+still. The **Photo** button switches it off. The photo is illustrative; checks,
+measurements and exports use the design geometry.
+
+Open `/studio?view=everything` for the cross-scale simulator, or use `classical`,
+`bio`, `nano`, `neuro` or `interface` to show one module. Neuro and Interface
+have no models in the viewer yet. With `FRANKLIN_BROWSER_DESIGN_FILES=1`, Studio
+runs as a public site: designs download to the visitor's computer and only the
+simulator and editor routes are served.
+
 The public robotics roadmap at `https://physide.org/roadmap` describes the
 research stages and links to the current drone design in the Hardware
 Repository. The roadmap distinguishes design targets from physical results.
@@ -1248,3 +1258,19 @@ sends jobs to printers.
 ## Complete-system cost planning
 
 The local procurement CLI `trade` compares supplied candidate cost and performance records with shared equipment separated from repeat costs. See [whole-system planning cost comparison](system-cost-trade.md). It does not purchase, validate hardware, or automatically generate candidates.
+
+## Franklin Everything
+
+Franklin Everything puts Classical, Bio, Nano, Materials and FEL behind one
+viewer and one agent call. In AI Coder, open **Franklin Everything** from the
+services menu: the chat stays on the left and Studio opens at
+`/studio?view=everything` on the right. The chat's agent calls the Franklin MCP
+tools `everything_catalog` and `everything_run`; each run is written to
+`$XDG_RUNTIME_DIR/franklin-everything/latest.json` and the pane redraws it.
+
+Cross-domain workflows chain sub-Franklins step by step. The first,
+`nanobot_biocompatibility`, reports Brownian transport and clearance (Nano),
+particle against cell size (Bio, with Franklin Bio's growth-law cell), tissue
+heating through FEL's Pennes relation (Nano), CEM43 thermal dose (Bio) and an
+ISO 10993 surface-material screen (Materials). Every result is a screen, not
+an approval; the specific loss powers are mid-range literature values.

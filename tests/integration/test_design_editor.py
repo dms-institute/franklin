@@ -336,7 +336,14 @@ def test_editor_page_and_metadata_are_served(studio: _Studio) -> None:
     assert 'id="printabilityPanel"' in page
     assert "/api/analyse-printability" in page or "analyse-printability" in page
     assert "Physical IDE" not in page or "Design Studio" in page
-    assert "https://" not in page and "<script src=" not in page
+    # Nothing is fetched from outside: every script is one Franklin serves itself.
+    assert "https://" not in page
+    scripts = [part.split('"', 1)[0] for part in page.split('<script src="')[1:]]
+    assert len(scripts) == page.count("<script src=")
+    for script in scripts:
+        assert script.startswith("/static/"), script
+        with urllib.request.urlopen(studio.base + script, timeout=30) as response:
+            assert response.status == 200 and response.read(), script
     assert 'url("/static/fonts/Syne-Regular.ttf")' in page
 
     meta = studio.call("/api/meta")

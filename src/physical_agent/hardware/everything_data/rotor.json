@@ -1,0 +1,9 @@
+{
+  "source": "Synthetic four-rotor hover example",
+  "mass_kg": 0.25,
+  "rotor_count": 4,
+  "diameter_m": 0.1016,
+  "air_density_kg_m3": 1.225,
+  "figure_of_merit": 0.55,
+  "shaft_power_available_each_w": 4.5
+}

@@ -1,5 +1,12 @@
 # Implementation status
 
+## Photoreal renderer (2026-12-25)
+
+- Studio's main view and Franklin Everything render as path-traced photos by default. All catalogue parts have a recipe; unknown parts fall back to their design shape. Labels and etched marks print catalogue values.
+- Renderer 1.5.0 adds studio lighting, softened edges, surface finishes, depth of field, a film tone curve and a noise-aware denoiser.
+- The Everything viewer can show one Franklin module at a time, and Studio has a locked public-site mode with browser-side design files.
+- Still missing: maker-accurate detail (circuit-board layouts are an illustrative fill), slight noise in dark bores, and mottling in soft shadows. The photo is illustrative and is not validation evidence.
+
 ## Unified Workbench AI HUD & Roadmap Domain Modules (2026-12-14)
 
 - **Unified Franklin AI HUD & 3D Scene** (`static/studio/workbench-hud.mjs`, `workbench-hud.css`): Mounted across `/drones`, `/print`, and `/auto` with a shared WebGL2 3D scene (ViewCube, `#hud` telemetry, `#scaleBar`, X/Y/Z section cut plane, 2-point 3D measure, Persp/Ortho, drafting mode, snapshot, ghost proposal overlays), live validation strip, and full Franklin AI cockpit (`/api/ai-mode/*`, `/api/prompt-to-fab-ready`, `/api/proposal-*`).
@@ -2548,3 +2555,10 @@ labor times and automatic CAD remating. Physical validation remains open.
 ## Whole-system cost trade (review, 2026-12-14)
 
 - Adds planning-only procurement CLI `trade` comparison; supplied candidate records, fixed minimum performance and required checks, explicit cost roles, shared equipment and Pareto ranking. Focused local regression tests passed; full suite and automatic simulator/price-index integration remain unverified. No release or physical validation.
+
+## Franklin Everything viewer
+
+Studio's Everything simulator brings together two runnable Classical examples,
+Franklin Bio's cell-size sweep and 13 saved Franklin Nano cases. The scale
+slider browses the nearest populated band. The viewer shows geometry and plots
+where available. Models are examples with separate simulations and runs.

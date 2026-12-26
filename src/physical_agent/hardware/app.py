@@ -36,6 +36,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote as url_quote, unquote, urlparse, urlsplit
 
 from .document import (
+    AssemblyDocument,
     list_document_summaries,
     load_document,
     new_document,
@@ -75,6 +76,7 @@ from .studio_auth import (
     verify_auth_cookie,
     verify_invite_cookie,
 )
+from .studio_profile import browser_design_files
 from .studio_sessions import BrowserStudioSession, StudioSessionRegistry
 from . import live_view
 from .ui import EDITOR_HTML, HOSTED_EDITOR_HTML
@@ -1925,7 +1927,32 @@ class _Handler(BaseHTTPRequestHandler):
                 self.send_header("Strict-Transport-Security", "max-age=604800")
         super().end_headers()
 
+    def _allow_everything_demo_request(self) -> bool:
+        """Public site mode serves only the simulator and the visitor's own design."""
+
+        if not browser_design_files():
+            return True
+        route = urlsplit(self.path).path.rstrip("/") or "/"
+        if self.command == "GET":
+            return route in {
+                "/", "/studio", "/api/everything", "/api/meta", "/api/session", "/api/browser-design",
+                "/api/scene", "/api/scene-manifest", "/api/scene-asset",
+                "/api/parameters", "/api/environment/kinds", "/api/electrical",
+                "/api/frames", "/api/fits", "/api/fasteners", "/api/completeness",
+                "/api/report", "/api/joints", "/api/requirements", "/api/validation-summary",
+                "/static/classical/franklin-light.js", "/static/classical/franklin-rover.js",
+                "/static/classical/franklin-drone.js", "/static/studio/photo-parts.js",
+            } or route.startswith(("/static/everything/", "/static/fonts/", "/static/thumbs/"))
+        return self.command == "POST" and route in {
+            "/api/add", "/api/place", "/api/pose", "/api/remove", "/api/duplicate",
+            "/api/rename", "/api/reparam", "/api/mate", "/api/mate-intent",
+            "/api/unmate", "/api/set-parameter", "/api/undo", "/api/redo",
+            "/api/clear", "/api/load-sample", "/api/open-library", "/api/verify", "/api/browser-design",
+        }
+
     def do_GET(self) -> None:  # noqa: N802
+        if not self._allow_everything_demo_request():
+            return self._json({"error": "This endpoint is unavailable in the public demo."}, 403)
         if not self._public_transport():
             return
         if self._redirect_public_www():
@@ -1934,6 +1961,12 @@ class _Handler(BaseHTTPRequestHandler):
             return
         parsed = urlparse(self.path)
         route = parsed.path.rstrip("/") or "/"
+        if route == "/" and browser_design_files():
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", "/studio?view=everything")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if hwr_submissions.handle(self, route):
             return
         host = request_hostname(self.headers.get("Host"))
@@ -1987,8 +2020,52 @@ class _Handler(BaseHTTPRequestHandler):
         if route == "/api/live-view" and live_view.handle(self, route):
             return
         try:
+            if route == "/api/browser-design" and browser_design_files():
+                return self._json(new_document(self.session.assembly, author="franklin-studio").as_dict())
             if route == "/classical":
                 return self._send((_STATIC_DIR / "classical" / "index.html").read_bytes())
+            if route == "/api/everything/latest":
+                from .everything_ai import latest
+
+                try:
+                    module = parse_qs(parsed.query).get("module", [None])[0]
+                    return self._json(latest(module))
+                except (LookupError, ValueError, OverflowError) as exc:
+                    return self._json({"seq": None, "error": str(exc)})
+            if route == "/api/everything/ask":
+                from .everything_ai import ask
+
+                goal = parse_qs(parsed.query).get("goal", [""])[0]
+                try:
+                    return self._json(ask(goal))
+                except LookupError as exc:
+                    return self._json({"error": str(exc)}, 404)
+                except (ValueError, OverflowError) as exc:
+                    return self._json({"error": str(exc)}, 400)
+            if route == "/api/everything":
+                from .everything import MODULES, model_view, models, normalize_module
+                from .everything_ai import workflows
+
+                query = parse_qs(parsed.query)
+                key = query.get("model", [None])[0]
+                if key is None:
+                    try:
+                        module = normalize_module(query.get("module", [None])[0])
+                    except ValueError as exc:
+                        return self._json({"error": str(exc)}, 400)
+                    return self._json({
+                        "module": module or "everything",
+                        "modules": ["everything", *MODULES],
+                        "models": models(module),
+                        "workflows": workflows(module),
+                    })
+                try:
+                    value = query.get("value", [None])[0]
+                    return self._json(model_view(key, None if value is None else float(value)))
+                except KeyError:
+                    return self._json({"error": "Unknown model."}, 404)
+                except (ValueError, OverflowError) as exc:
+                    return self._json({"error": str(exc)}, 400)
             # `/` is the chooser; the editor moved to `/studio`. Opening the
             # assembly editor on arrival answered a question the visitor had
             # not been asked, and made the other surfaces invisible.
@@ -2062,6 +2139,7 @@ class _Handler(BaseHTTPRequestHandler):
                         "documents": list_document_summaries(self.workspace),
                         "library": library_catalogue(),
                         "studio_profile": studio_profile(),
+                        "browser_design_files": browser_design_files(),
                     }
                 )
             if route == "/api/discover" or route.startswith("/api/discover/"):
@@ -2844,6 +2922,8 @@ class _Handler(BaseHTTPRequestHandler):
 
     @gated("physical_agent.hardware.app._Handler.do_POST")
     def do_POST(self) -> None:  # noqa: N802
+        if not self._allow_everything_demo_request():
+            return self._json({"error": "This endpoint is unavailable in the public demo."}, 403)
         if not self._public_transport():
             return
         if request_hostname(self.headers.get("Host")) == "drones.physide.org":
@@ -2896,6 +2976,23 @@ class _Handler(BaseHTTPRequestHandler):
                 or self.headers.get_content_type() != "application/json"
             ):
                 return self._json({"error": "Claude Code requires a local Studio request."}, 403)
+        if route == "/api/browser-design" and browser_design_files():
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 5 * 1024 * 1024:
+                    return self._json({"error": "Choose a Franklin JSON design under 5 MiB."}, 413)
+                payload = self._body()
+                if not isinstance(payload, dict):
+                    raise ValueError("Expected a Franklin JSON design.")
+                payload.pop("content_sha256", None)
+                document = AssemblyDocument.model_validate(payload)
+            except (ValueError, RecursionError):
+                return self._json({"error": "Choose a valid Franklin JSON design."}, 400)
+            # Do not follow file references supplied with a browser upload.
+            self.session.assembly = document.assembly
+            self.session.revision += 1
+            self.session._reset_history()
+            return self._json({"ok": True, "name": document.assembly.name})
         if route == "/api/live-view" and live_view.handle(self, route):
             return
         try:

@@ -2885,3 +2885,26 @@ runs locally. Treat the result as an outer approximation.
 ## Whole-system costs
 
 Keep commercial planning separate from the assembly trade matrix and physical gates. Compare complete cost roles and fixed requirements across supplied candidates, preserve shared inventory assumptions and missing evidence, and never equate a price/performance planning frontier with a validated design.
+
+## Photoreal rendering
+
+Studio and Franklin Everything draw with one local WebGL2 path tracer,
+`static/classical/franklin-light.js`, using part recipes from
+`hardware/photoreal.py`. The picture is illustrative: checks, measurements and
+exports use the design geometry, never the photo. Lighting follows the camera
+so any viewing angle reads as a product photograph. Copies of the renderer in
+other projects should be kept identical; version 1.5.0 landed here first.
+
+Print on a part (labels, etched designations, ratings) comes from that part's
+catalogue parameters or is a plain function word such as `SERVO` or `MCU`. No
+brand, approval mark or rating is made up. The small components, traces and
+reference names on circuit boards are an illustrative fill, the same every time.
+
+## Public Everything site
+
+`FRANKLIN_BROWSER_DESIGN_FILES=1` turns Studio into the public simulator site.
+One switch both keeps designs in the visitor's browser and closes every route
+that is not on the allow list in `hardware/app.py`, so the site cannot be
+deployed with browser files on and the lock off. Without the variable, Studio
+is unchanged. A new page or script the simulator needs must be added to the
+list. Public visitors get no hosted AI; the panel links to the local setup guide.
