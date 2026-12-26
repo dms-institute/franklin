@@ -35,7 +35,7 @@
   function show(made, { fresh = false } = {}) { data = made; if (fresh) { chosen = null; hunt = null; changed = false; layer = "all"; } if (chosen && !part(chosen)) chosen = null; draw(); }
   // Requests can overlap. Only the newest one may change the page.
   const change = guard(async (edit) => { const next = structuredClone(data.place); edit(next); const mine = ++turn, made = await ask("/api/view", next); if (mine !== turn) return; changed = true; show(made); });
-  const swap = guard(async (work) => { if (changed && !confirm("Leave without saving your changes to this place?")) { draw(); return; } const mine = ++turn, made = await work(); if (mine === turn && made) show(made, { fresh: true }); });
+  const swap = guard(async (work) => { if (changed && !confirm("Leave without saving your changes to this place?")) { draw(); return; } const mine = ++turn, made = await work(); if (mine !== turn || !made) return; show(made, { fresh: true }); if (made.unsaved) { changed = true; drawTop(); } });
   const setPart = (id, values) => change((place) => { const one = place.parts.find((other) => other.id === id); for (const [key, value] of Object.entries(values)) if (value == null) delete one[key]; else one[key] = value; });
 
   function give(blob, name) { const link = h("a", { href: URL.createObjectURL(blob), download: name }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000); }
@@ -65,20 +65,20 @@
       things: reading.things.map((one) => ({ ...pick(one, ["kind", "x", "z", "y", "w", "d", "h", "turn", "on", "hung", "back"]), room: ids[one.room], ...(one.tone ? { tone: one.tone.map(Math.round) } : {}) })) };
   }
   const openFile = (file) => file && swap(async () => {
-    const scanned = !/\.json$/i.test(file.name); let made = null;
+    const scanned = !/\.json$/i.test(file.name); let made = null, unsaved = false;
     if (!scanned) { try { made = JSON.parse(await file.text()); } catch { throw new Error("This file is not a place file."); } }
-    if (scanned || !String(made?.schema || "").startsWith("franklin.environments.")) made = placeFrom(await readScan(file), file.name);
-    return ask("/api/view", made);
+    if (scanned || !String(made?.schema || "").startsWith("franklin.environments.")) { made = placeFrom(await readScan(file), file.name); unsaved = true; }
+    return { ...(await ask("/api/view", made)), unsaved };
   });
 
   function drawTop() {
     const files = h("input", { type: "file", accept: ".json,.glb,.obj,.ply,.xyz,.las,.pts,.txt", onchange: (event) => { openFile(event.target.files[0]); event.target.value = ""; } });
-    byId("top").replaceChildren(h("b", {}, "Franklin Environments"),
+    byId("top").replaceChildren(...[h("b", {}, "Franklin Environments"),
       h("select", { "aria-label": "Example places", onchange: (event) => { const id = event.target.value; if (id) swap(() => ask(`/api/examples/${id}`)); } },
         h("option", { value: "" }, "Examples"), examples.map((one) => h("option", { value: one.id, selected: one.name === data.place.name }, one.name))),
       h("label", { class: "file", title: "A place file, or a 3D scan: GLB, OBJ, PLY, XYZ, LAS or a RoomPlan room file. It is read on this computer." }, "Open a place or scan", files),
       h("span", { class: "gap" }), changed && h("span", { class: "soft" }, "Changes not saved"),
-      h("button", { onclick: () => { savePlace(); drawTop(); } }, "Save place file"), h("button", { onclick: saveSim, title: "A MuJoCo scene with solid walls, doors and drawers that move, and typical weights" }, "Save for robot simulator"));
+      h("button", { onclick: () => { savePlace(); drawTop(); } }, "Save place file"), h("button", { onclick: saveSim, title: "A MuJoCo scene with solid walls, doors and drawers that move, and typical weights" }, "Save for robot simulator")].filter(Boolean));
   }
 
   const spot = (one, view) => { const { box } = data.drawing.rooms.find((other) => other.id === one.room); return view.at(box[0] + (box[2] * one.at[0]) / 100, box[1] + (box[3] * one.at[1]) / 100, one.kind === "light" ? 1.6 : .7); };
@@ -91,17 +91,21 @@
     if (!window.house) { stage.replaceChildren(tools, h("p", {}, "This browser cannot draw the place in 3D (it has no WebGL 2). The list beside this still works.")); return; }
     const view = window.house.above(rows, real), plan = h("div", { class: "plan", style: { "aspect-ratio": String(view.ratio), "--ratio": String(view.ratio) } }), wide = Math.min(innerWidth - (innerWidth > 900 ? 404 : 32), (innerHeight - 130) * view.ratio);
     plan.append(window.house.home(engine(), rows, Math.max(320, Math.round(innerWidth > 900 ? wide : innerWidth - 32))));
-    for (const one of drawing.rooms) { const [x, y, w, d] = one.box, [left, top] = view.at(x + w / 2, y + d - .25, one.use === "yard" ? 0 : 1); plan.append(h("span", { class: "name", style: { left: `${left}%`, top: `${top}%` } }, one.name)); }
+    const names = [];
+    for (const one of drawing.rooms) { const [x, y, w, d] = one.box, [left, top] = view.at(x + w / 2, y + d - .25, one.use === "yard" ? 0 : 1); names.push({ at: [left, top - (11 / (wide / view.ratio)) * 100], half: ((one.name.length * 3.4 + 26) / wide) * 100 }); plan.append(h("span", { class: "name", style: { left: `${left}%`, top: `${top}%` } }, one.name)); }
     const marks = parts().filter((one) => one.kind !== "breaker").map((one) => ({ one, at: spot(one, view) })), gap = [(30 / wide) * 100, (30 / (wide / view.ratio)) * 100];
     // Marks that would cover each other are pushed apart.
-    for (let n = 0; n < 60; n += 1) { let moved = false; for (let i = 0; i < marks.length; i += 1) for (let j = i + 1; j < marks.length; j += 1) { const a = marks[i].at, b = marks[j].at, dx = b[0] - a[0], dy = b[1] - a[1], ox = gap[0] - Math.abs(dx), oy = gap[1] - Math.abs(dy); if (ox <= .01 || oy <= .01) continue; moved = true; const k = ox / gap[0] < oy / gap[1] ? 0 : 1, push = ((k ? oy : ox) / 2) * ((k ? dy : dx) < 0 ? -1 : 1); a[k] -= push; b[k] += push; } if (!moved) break; }
+    for (let n = 0; n < 60; n += 1) { let moved = false; for (let i = 0; i < marks.length; i += 1) for (let j = i + 1; j < marks.length; j += 1) { const a = marks[i].at, b = marks[j].at, dx = b[0] - a[0], dy = b[1] - a[1], ox = gap[0] - Math.abs(dx), oy = gap[1] - Math.abs(dy); if (ox <= .01 || oy <= .01) continue; moved = true; const k = ox / gap[0] < oy / gap[1] ? 0 : 1, push = ((k ? oy : ox) / 2) * ((k ? dy : dx) < 0 ? -1 : 1); a[k] -= push; b[k] += push; } 
+      // Room names stay where they are, and marks step above them, which keeps them in their room.
+      for (const { at } of marks) for (const name of names) { const dy = at[1] - name.at[1], near = gap[1] * .92 - Math.abs(dy); if (near > .01 && Math.abs(at[0] - name.at[0]) < name.half) { at[1] = name.at[1] - gap[1] * .93; moved = true; } }
+      if (!moved) break; }
     for (const { at } of marks) { at[0] = Math.min(100 - gap[0] / 2, Math.max(gap[0] / 2, at[0])); at[1] = Math.min(100 - gap[1] / 2, Math.max(gap[1] / 2, at[1])); }
     const where = new Map(marks.map(({ one, at }) => [one.id, at])), links = document.createElementNS(svgNS, "svg"); links.setAttribute("class", "links"); links.setAttribute("viewBox", "0 0 100 100"); links.setAttribute("preserveAspectRatio", "none");
     const need = chosen ? new Set(report.needs[chosen]) : null, feed = chosen ? new Set(report.feeds[chosen]) : null, near = chosen && new Set([chosen, ...need, ...feed].map(shown));
     if (chosen) for (const group of ["to", "from"]) for (const id of group === "to" ? [chosen, ...feed] : [chosen, ...need]) for (const other of part(id).fed_by || []) {
       if (group === "to" ? other !== chosen && !feed.has(other) : false) continue;
-      const a = where.get(shown(other)), b = where.get(shown(id)); if (!a || !b || a === b) continue; const mid = (a[0] + b[0]) / 2;
-      for (const kind of ["under", group]) { const path = document.createElementNS(svgNS, "path"); path.setAttribute("class", kind); path.setAttribute("d", `M${a[0]} ${a[1]}H${mid}V${b[1]}H${b[0]}`); links.append(path); }
+      const a = where.get(shown(other)), b = where.get(shown(id)); if (!a || !b || a === b) continue;
+      for (const kind of ["under", group]) { const path = document.createElementNS(svgNS, "path"); path.setAttribute("class", kind); path.setAttribute("d", `M${a[0]} ${a[1]}H${b[0]}V${b[1]}`); links.append(path); }
     }
     plan.append(links);
     for (const { one, at } of marks) {
@@ -123,7 +127,7 @@
   const row = (id, note, bad) => { const one = part(id); return h("li", {}, h("button", { onclick: () => pick(id) }, h("span", { class: "dot", style: tone(one) }), h("span", {}, one.name), h("small", { class: bad ? "bad-text" : "" }, note ?? room(one.room).name))); };
   const list = (title, rows) => rows.length > 0 && [h("h3", {}, title), h("ul", {}, rows)];
   const gauge = (id, words, value, share, limit, bad) => h("button", { class: "gauge", onclick: () => pick(id) }, h("span", {}, words, h("em", { class: bad ? "bad-text" : "" }, value)), h("i", { style: { "--share": String(share ?? 0), "--limit": String(limit), ...(bad ? { "--shade": "var(--bad)" } : {}) } }));
-  const circuit = (one) => gauge(one.breaker, part(one.breaker).name.replace(/ breaker$/, ""), one.share == null ? "facts missing" : `${one.missing.length ? "at least " : ""}${one.amps.toFixed(1)} of ${part(one.breaker).rating_a} A`, one.share, .8, one.verdict === "over" || one.verdict === "high");
+  const circuit = (one) => gauge(one.breaker, part(one.breaker).name.replace(/ breaker$/, ""), one.share == null ? "facts missing" : one.missing.length && !one.amps ? "load not recorded" : `${one.missing.length ? "at least " : ""}${one.amps.toFixed(1)} of ${part(one.breaker).rating_a} A`, one.share, .8, one.verdict === "over" || one.verdict === "high");
   const flow = (v) => `${(v * 3600).toFixed(0)} m³/h`;
   function air(one) {
     if (one.verdict === "rules") return [h("p", {}, "Airflow is worked out by Franklin Classical, whose rules must be read first."), h("button", { onclick: rules }, "Read the rules")];
@@ -179,7 +183,7 @@
       onmove: (seat, here) => { if (!plan) return; const taken = []; for (const pin of pins) pin.at = pin.it.room === here ? seat(aim(pin.it)) : null;
         for (const { node, at } of [...pins].sort((a, b) => (a.at?.[2] ?? 99) - (b.at?.[2] ?? 99))) { node.hidden = !at || at[0] < 3 || at[0] > 97 || at[1] < 10 || at[1] > 86; if (node.hidden) continue; const w = node.offsetWidth, x = Math.max(6, Math.min(innerWidth - w - 6, (at[0] * innerWidth) / 100 - w / 2)); let y = (at[1] * innerHeight) / 100; for (let n = 0; n < 12; n += 1) { const hit = taken.find((t) => x < t.x + t.w + 4 && x + w + 4 > t.x && Math.abs(y - t.y) < 28); if (!hit) break; y = hit.y - 29; } taken.push({ x, y, w }); node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; } } });
     const out = (event) => { if (event.key === "Escape") { leave(); draw(); } }, leave = () => { if (!walking) return; walking = null; tour.stop(); box.remove(); removeEventListener("keydown", out); };
-    const box = h("div", { class: "walk", role: "dialog", "aria-modal": "true", "aria-label": "Walk around" }, tour.canvas, wait, pins.map((pin) => pin.node), h("div", { class: "over" }, name, h("button", { onclick: () => { leave(); draw(); } }, "Back to the plan"), h("span", { class: "soft" }, "W A S D to walk, drag to look, or select the floor")),
+    const box = h("div", { class: "walk", role: "dialog", "aria-modal": "true", "aria-label": "Walk around" }, tour.canvas, wait, pins.map((pin) => pin.node), h("div", { class: "over" }, name, h("button", { onclick: () => { leave(); draw(); } }, "Back to the plan"), h("span", { class: "help" }, "W A S D to walk, drag to look, or select the floor")),
       h("div", { class: "rooms" }, data.place.rooms.map((r) => h("button", { "data-room": r.id, "aria-pressed": "false", onclick: () => { tour.go(r.id); tour.canvas.focus(); } }, r.name))));
     walking = tour; document.body.append(box); addEventListener("keydown", out); tour.canvas.focus();
   }

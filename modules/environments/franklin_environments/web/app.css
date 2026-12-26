@@ -23,13 +23,13 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: 
 .links path { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: bevel; }
 .links .under { stroke: #0b0d10; stroke-width: 6; opacity: .75; }
 .links .from { stroke: var(--blue); } .links .to { stroke: #fff; stroke-dasharray: 7 5; }
-.name { position: absolute; transform: translate(-50%, -100%); background: rgb(13 15 18 / .82); padding: 2px 8px; font-size: 12px; white-space: nowrap; pointer-events: none; }
-.mark { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 4px; background: #15181d; border: 2px solid var(--of); color: #fff; border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.name { position: absolute; transform: translate(-50%, -100%); background: rgb(13 15 18 / .82); padding: 2px 8px; font-size: 12px; white-space: nowrap; pointer-events: none; z-index: 1; }
+.mark { position: absolute; z-index: 2; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 4px; background: #15181d; border: 2px solid var(--of); color: #fff; border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
 .mark.faint { opacity: .28; } .mark.chosen { background: var(--blue); border-color: #fff; z-index: 3; }
 .mark.bad { background: var(--bad); border-color: #fff; } .mark.dead { background: #5b2420; border-color: var(--bad); }
 .mark.fine { background: #1f6b3c; border-color: #fff; }
-#side { border-left: 1px solid var(--line); background: var(--body); min-height: calc(100vh - 55px); padding: 14px 16px 40px; }
+#side { border-left: 1px solid var(--line); background: var(--body); height: calc(100vh - 55px); position: sticky; top: 0; overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: #3a424d transparent; padding: 14px 16px 40px; }
 #side h2 { font-size: 16px; margin: 0 0 4px; } #side h3 { font-size: 13px; margin: 20px 0 6px; color: var(--soft); font-weight: 600; }
 #side p { margin: 4px 0 8px; } .soft { color: var(--soft); } .bad-text { color: #ff8d84; }
 ul { list-style: none; margin: 0; padding: 0; } li + li { border-top: 1px solid var(--line); }
@@ -42,6 +42,6 @@ li button { display: flex; gap: 8px; align-items: baseline; width: 100%; backgro
 details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; } summary { cursor: pointer; } pre { white-space: pre-wrap; max-height: 300px; overflow: auto; background: var(--back); padding: 10px; font-size: 12px; } code { font-size: 12px; }
 #say { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #262c35; border: 1px solid #4a5462; padding: 9px 16px; max-width: 90vw; z-index: 30; } #say:empty { display: none; }
 .walk { position: fixed; inset: 0; background: #0d0f12; z-index: 20; } .walk canvas { width: 100%; height: 100%; display: block; }
-.walk .over { position: absolute; left: 16px; right: 16px; top: 14px; display: flex; gap: 10px; align-items: center; } .walk .over strong { background: rgb(13 15 18 / .82); padding: 6px 12px; } .walk .rooms { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.walk .over { position: absolute; left: 16px; right: 16px; top: 14px; display: flex; gap: 10px; align-items: center; } .walk .over strong, .walk .help { background: rgb(13 15 18 / .82); padding: 6px 12px; } .walk .rooms { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
 .walk .pin { position: absolute; left: 0; top: 0; background: rgb(13 15 18 / .85); border: 1px solid var(--of); padding: 3px 9px; font-size: 12px; white-space: nowrap; } .walk .wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #side { border-left: 0; border-top: 1px solid var(--line); min-height: 0; } .plan { max-width: none; } .mark { width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 3px; } }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #side { border-left: 0; border-top: 1px solid var(--line); height: auto; position: static; } .plan { max-width: none; } .mark { width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 3px; } }

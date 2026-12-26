@@ -485,8 +485,8 @@
    "kind": "sink",
    "room": "kitchen",
    "at": [
-    40.0,
-    14.0
+    46.0,
+    61.0
    ],
    "fed_by": [
     "main"
@@ -498,8 +498,8 @@
    "kind": "tap",
    "room": "kitchen",
    "at": [
-    46.0,
-    20.0
+    49.0,
+    55.0
    ],
    "fed_by": [
     "heater"
