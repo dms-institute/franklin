@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import math
 import re
-import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
@@ -51,14 +50,13 @@ _ALIASES = {
 def _bio_size_cell(growth: float) -> dict | None:
     """Franklin Bio's growth-law cell, if the Bio module is importable."""
 
-    modules = Path(__file__).resolve().parents[3] / "modules" / "bio"
-    if modules.is_dir() and str(modules) not in sys.path:
-        sys.path.append(str(modules))
+    from .science_modules import import_science
+
     try:
-        from franklin_bio.geometry.cell import size_cell
+        geometry = import_science("bio", "geometry.cell")
     except Exception:  # noqa: BLE001 - optional module
         return None
-    cell = size_cell(growth).as_dict()
+    cell = geometry.size_cell(growth).as_dict()
     return {k: cell[k] for k in ("diameter_um", "length_um", "volume_um3") if k in cell}
 
 

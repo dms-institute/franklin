@@ -10,6 +10,10 @@ teaches a model to invent objects it cannot see.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+
 import pytest
 
 pytest.importorskip("mujoco")
@@ -304,3 +308,19 @@ def test_a_render_larger_than_the_default_buffer_works() -> None:
                look_at_m=(0.0, 0.0, 0.0)),
     )
     assert frame.rgb.shape == (675, 900, 3)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="EGL is the Linux path")
+def test_renders_with_no_display_and_no_backend_chosen() -> None:
+    """MuJoCo is imported before vision is, so it used to pick GLFW and abort."""
+
+    env = {k: v for k, v in os.environ.items()
+           if k not in {"MUJOCO_GL", "DISPLAY", "WAYLAND_DISPLAY"}}
+    code = (
+        "import mujoco\n"
+        "from physical_agent.hardware.samples import build_sample\n"
+        "from physical_agent.hardware.vision import render_frame\n"
+        "render_frame(build_sample('robot-arm'))\n"
+    )
+    run = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-800:]

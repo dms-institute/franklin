@@ -33,6 +33,7 @@ from ..harness_gate import gated
 import hashlib
 import math
 import os
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -42,9 +43,25 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .assembly import Assembly
 
-# MuJoCo needs a GL backend chosen before it is imported for rendering. EGL is
-# the headless one; without this a machine with no display raises at import.
-os.environ.setdefault("MUJOCO_GL", "egl")
+
+
+def _use_headless_gl() -> None:
+    """Render through EGL on Linux unless the user picked a backend.
+
+    MuJoCo reads ``MUJOCO_GL`` once, when it is first imported, and the rest of
+    this package has imported it long before a frame is asked for. Left alone
+    it settles on GLFW, which aborts the whole process on a machine with no
+    display. The renderer looks its context class up at call time, so choosing
+    it here works however MuJoCo came to be imported.
+    """
+
+    if not sys.platform.startswith("linux") or os.environ.get("MUJOCO_GL"):
+        return
+    from mujoco.egl import GLContext
+    from mujoco.rendering.classic import gl_context
+
+    gl_context.GLContext = GLContext
+
 
 #: Ranges the randomiser draws from. Deliberately wide: the point is coverage,
 #: not plausibility, and a policy that only ever sees plausible lighting is the
@@ -238,6 +255,7 @@ def render_frame(
         if appearance:
             apply_appearance(model, assembly)
 
+        _use_headless_gl()
         renderer = mujoco.Renderer(model, camera.height, camera.width)
         view = mujoco.MjvCamera()
         mujoco.mjv_defaultFreeCamera(model, view)
@@ -273,6 +291,8 @@ def render_frame(
         renderer.update_scene(data, view)
         segmentation = renderer.render().copy()
         renderer.disable_segmentation_rendering()
+        # Free the GL context now; left to interpreter exit it fails noisily.
+        renderer.close()
 
         objects = _annotate(assembly, model, data, camera, segmentation)
     finally:
