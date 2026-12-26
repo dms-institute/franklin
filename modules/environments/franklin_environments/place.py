@@ -74,6 +74,8 @@ class Room(Record):
     # the rectangle around them.
     outline: Annotated[tuple[tuple[Metres, Metres], ...], Field(max_length=40)] = ()
     level: Annotated[int, Field(ge=-5, le=20)] = 0
+    # Whether it is kept warm. A yard is not, unless this says so.
+    heated: bool | None = None
 
     @model_validator(mode="after")
     def check_outline(self) -> Room:
@@ -103,6 +105,16 @@ class Room(Record):
         return inside
 
 
+class Pipe(Record):
+    """The pipe that brings water to a part."""
+
+    length_m: Annotated[float, Field(gt=0, le=2000)]
+    bore_mm: Annotated[float, Field(gt=1, le=500)]  # Inside.
+    roughness_mm: Annotated[float, Field(ge=0, le=5)]
+    # The loss coefficients of its bends, tees and valves added up.
+    fittings_k: Annotated[float, Field(ge=0, le=1000)] = 0
+
+
 class Part(Record):
     """One working part. Every number is declared by whoever wrote the file."""
 
@@ -122,6 +134,12 @@ class Part(Record):
     # One way length of the cable that feeds this part, and its gauge.
     run_m: Positive | None = None
     awg: int | None = None
+    # Water. `pressure_kpa` is the pressure above the air's that a main or pump holds.
+    pipe: Pipe | None = None
+    height_m: Annotated[float, Field(ge=-50, le=50)] | None = None  # Above its room's floor.
+    pressure_kpa: Annotated[float, Field(ge=0, le=5000)] | None = None
+    flow_l_min: Annotated[float, Field(ge=0, le=10000)] | None = None  # When it is open.
+    needs_kpa: Positive | None = None
 
     @model_validator(mode="after")
     def check_kind(self) -> Part:
@@ -239,6 +257,42 @@ class Stairs(Record):
     steps: Annotated[int, Field(gt=0, le=100)] | None = None
 
 
+Coefficient = Annotated[float, Field(ge=0, le=20)]
+Celsius = Annotated[float, Field(ge=-90, le=60)]
+
+
+class Shell(Record):
+    """What keeps the heat in: watts lost through a square metre for each degree (U-values),
+    how often the air is replaced, and the temperatures to work it out for."""
+
+    wall_u: Coefficient | None = None
+    window_u: Coefficient | None = None
+    door_u: Coefficient | None = None
+    roof_u: Coefficient | None = None
+    floor_u: Coefficient | None = None
+    air_changes_h: Annotated[float, Field(ge=0, le=100)] | None = None
+    inside_c: Celsius | None = None
+    outside_c: Celsius | None = None
+    ground_c: Celsius | None = None
+
+
+class Sensor(Record):
+    """Something that sends readings. The readings themselves are never in this file."""
+
+    id: Id
+    name: Name
+    measures: Literal["temperature_c", "humidity_pct", "power_w", "flow_l_min", "pressure_kpa",
+                      "co2_ppm", "leak", "smoke", "motion", "door", "level_pct", "other"]
+    room: Id
+    at: tuple[Percent, Percent] | None = None
+    part: Id | None = None  # What it is on.
+    opening: Id | None = None  # The door or window it watches.
+    unit: Annotated[str, Field(max_length=20)] = ""
+    low: float | None = None
+    high: float | None = None
+    every_s: Positive | None = None  # How often it reports. Later than twice this is late.
+
+
 class Place(Record):
     schema_: Literal["franklin.environments.place.v1"] = Field(alias="schema")
     name: Name
@@ -252,6 +306,8 @@ class Place(Record):
     sheets: Annotated[tuple[Sheet, ...], Field(max_length=200)] = ()
     levels: Annotated[tuple[Level, ...], Field(max_length=26)] = ()
     stairs: Annotated[tuple[Stairs, ...], Field(max_length=60)] = ()
+    shell: Shell | None = None
+    sensors: Annotated[tuple[Sensor, ...], Field(max_length=500)] = ()
 
     def ground(self, level: int) -> float:
         """The height of a level's floor."""
@@ -273,6 +329,7 @@ class Place(Record):
                            ("opening", [o.id for o in self.openings if o.id]),
                            ("sheet", [str(s.id) for s in self.sheets]),
                            ("stairs", [s.id for s in self.stairs]),
+                           ("sensor", [s.id for s in self.sensors]),
                            ("level", [str(one.level) for one in self.levels])):
             twice = sorted({one for one in ids if ids.count(one) > 1})
             if twice:
@@ -299,6 +356,12 @@ class Place(Record):
         for thing in self.things:
             if thing.room not in rooms:
                 raise ValueError(f"a {thing.kind} is in an unknown room {thing.room!r}")
+        doors = {one.id for one in self.openings if one.id}
+        for sensor in self.sensors:
+            for what, name, known in (("room", sensor.room, rooms), ("part", sensor.part, parts),
+                                      ("opening", sensor.opening, doors)):
+                if name is not None and name not in known:
+                    raise ValueError(f"{sensor.id} is on an unknown {what} {name!r}")
         for system in self.air:
             for end in (system.fan, system.filter):
                 if end not in parts:

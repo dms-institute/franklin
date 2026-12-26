@@ -20,6 +20,7 @@ from physical_agent.harness_gate import acknowledge_harness, harness_instruction
 
 from .drawing import drawing
 from .place import KINDS, Place, load, parse, write_private
+from .readings import Readings
 from .report import report
 from .systems import find_cause
 
@@ -89,12 +90,13 @@ class Guests:
 class Access:
     """Who may ask. This computer's own page always may. Any other device needs the code."""
 
-    def __init__(self, keep: Path | None = None) -> None:
+    def __init__(self, place: Place, keep: Path | None = None) -> None:
         self.keep = keep  # the folder that holds the code, so that phones stay let in
         self.home: set[str] = set()  # this computer's own names, with the port
         self.open: set[str] = set()  # names that anyone may use, without a code
         self.guests = Guests()
         self.memory: Any = None  # the loose things of the place, when started with a folder
+        self.readings = Readings(place)  # what the sensors of this computer's own place say
         self.away: dict[str, str] = {}  # other names the app answers to: name and full address
         self.code = self._kept() or self._fresh()
         self.shared: ThreadingHTTPServer | None = None
@@ -306,6 +308,12 @@ class Handler(BaseHTTPRequestHandler):
             self.give([{"id": key, "name": load(path).name} for key, path in examples().items()])
         elif route.startswith("/api/examples/") and route[14:] in examples():
             self.give(view(load(examples()[route[14:]])))
+        elif route == "/api/readings":
+            if self.guest():
+                self.refuse("Only the owner of the computer can do this.", 403)
+                return
+            self.give({"place": self.first.name, "now": time.time(),
+                       "readings": self.access.readings.now()})
         elif route == "/api/rules":
             self.give(harness_instructions_payload())
         elif route == "/api/phone":
@@ -342,6 +350,9 @@ class Handler(BaseHTTPRequestHandler):
             type(self).first = place
             if self.access.memory:
                 self.access.memory.turn_to(place)
+                self.access.readings = self.access.memory.readings
+            else:
+                self.access.readings = Readings(place)
         self.give({"kept": True})
 
     def found(self) -> dict[str, Any]:
@@ -403,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
             self.give({"error": str(error) or "That could not be read."}, 400)
 
     def act(self, route: str, asked: dict[str, Any]) -> None:
-        if self.guest() and (route in ("/api/place", "/api/rules")
+        if self.guest() and (route in ("/api/place", "/api/rules", "/api/readings")
                              or route.startswith("/api/memory")):
             self.refuse("Only the owner of the computer can do this.", 403)
         elif route.startswith("/api/memory/"):
@@ -414,6 +425,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.give({"error": f"Ask for one of {', '.join(service.does)}."}, 404)
             else:
                 self.give(service.ask(what, asked))
+        elif route == "/api/readings":
+            rows = asked.get("readings")
+            if set(asked) != {"readings"} or not isinstance(rows, list):
+                raise ValueError('Send {"readings": [{"id": ..., "value": ...}]}.')
+            fresh = self.access.readings.put(rows)
+            if self.access.memory:
+                self.access.memory.doors_said(fresh)
+            self.give({"taken": len(rows), "new": len(fresh)})
         elif route == "/api/view":
             self.give(view(parse(asked)))
         elif route == "/api/place":
@@ -468,11 +487,12 @@ def _names(value: Any) -> list[str]:
 
 def make(place: Place, port: int, keep: Path | None = None,
          memory: Path | None = None) -> ThreadingHTTPServer:
-    access = Access(keep)
+    access = Access(place, keep)
     if memory:
         from .service import Service
 
         access.memory = Service(memory, place)
+        access.readings = access.memory.readings
     handler = type("PlaceHandler", (Handler,), {"first": place, "access": access, "scan": []})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     port = server.server_address[1]
@@ -515,4 +535,5 @@ def serve(place: Place, port: int, phone: bool = False, address: str | None = No
         pass
     finally:
         access.stop(renew=False)
+        access.readings.save()
         server.server_close()

@@ -234,7 +234,10 @@ class Memory:
                 raise ValueError(f"there is no thing {one.id!r}; leave id out for a new one")
         started = len(self.events)
         for door in now.doors:
-            old = self.doors.get(door.id, {}).get("state")
+            last = self.doors.get(door.id, {})
+            if last.get("time", now.time) > now.time:
+                continue  # Something newer is known, from another camera or a sensor.
+            old = last.get("state")
             self.doors[door.id] = {"state": door.state, "time": now.time, "source": now.source}
             if old != door.state:
                 self._event(now.time, door.id, "door", state=door.state)

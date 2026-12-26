@@ -19,6 +19,7 @@ from typing import Any
 
 from .memory import Memory
 from .place import Place
+from .readings import Readings
 
 AHEAD_S = 60  # A camera's clock may be this far ahead of this computer's.
 
@@ -46,6 +47,16 @@ class Service:
         with self.lock:
             self.memory = Memory(place, memory_file(self.folder, place))
             self.finder: Any = None
+            path = memory_file(self.folder, place)
+            self.readings = Readings(place, path.with_name(f"readings-{path.stem[7:]}.json"))
+
+    def doors_said(self, fresh: list[dict[str, Any]]) -> None:
+        """Let the memory know of doors that a sensor saw move, for the next route."""
+        for one in fresh:
+            sensor = self.readings.sensors[one["id"]]
+            if sensor.measures == "door" and sensor.opening:
+                self.memory.observe(time=one["time"], source=f"sensor {sensor.id}",
+                                    doors=[{"id": sensor.opening, "state": one["value"]}])
 
     def ask(self, what: str, asked: dict[str, Any]) -> dict[str, Any]:
         """Answer one question. Raises KeyError for a name that is not here."""
