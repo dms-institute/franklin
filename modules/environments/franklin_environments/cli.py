@@ -74,9 +74,13 @@ def main(argv: list[str] | None = None) -> int:
     sim = does.add_parser("export", help="save a MuJoCo scene for robots (needs Node)")
     sim.add_argument("place")
     sim.add_argument("output", type=Path, help="the zip to write")
-    serve = does.add_parser("serve", help="open the viewer on this computer")
+    serve = does.add_parser("serve", help="open the app on this computer")
     serve.add_argument("place", nargs="?", default="house")
     serve.add_argument("--port", type=int, default=8790)
+    serve.add_argument("--phone", action="store_true",
+                       help="also let phones on this network in, with a code")
+    serve.add_argument("--address", metavar="HTTPS",
+                       help="an https address that you pass on to this computer, for a phone")
     args = parser.parse_args(argv)
     try:
         return run(args)
@@ -111,7 +115,7 @@ def run(args: argparse.Namespace) -> int:
     elif args.command == "serve":
         from .server import serve
 
-        serve(place, args.port)
+        serve(place, args.port, args.phone, args.address)
     return 0
 
 

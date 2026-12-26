@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The viewer's server. It listens on this computer only and never writes a file."""
+"""The app's server. It listens on this computer only until its owner lets a phone in, and it never
+writes a file."""
 
 from __future__ import annotations
 
 import gzip
 import json
+import re
+import secrets
+import socket
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 from physical_agent.harness_gate import acknowledge_harness, harness_instructions_payload
 
@@ -22,17 +28,98 @@ FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/house.pack": ("house.pack", "application/octet-stream"),
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    **{f"/{name}.png": (f"{name}.png", "image/png") for name in (
+        "icon-180", "icon-192", "icon-512", "icon-mask")},
     **{f"/{name}.js": (f"{name}.js", JS) for name in (
-        "app", "house-plan", "house-things", "house-sim", "house",
+        "app", "capture", "sw", "house-plan", "house-things", "house-sim", "house",
         "scan-files", "scan-read", "scan-real", "scan-rooms")},
 }
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; worker-src 'self'; "
     "style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; "
+    "manifest-src 'self'; media-src 'self' blob:; "
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
     "Cross-Origin-Resource-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin",
 }
+
+
+CODE = "abcdefghjkmnpqrstuvwxyz23456789"  # Letters and digits that are hard to mix up.
+
+
+class Access:
+    """Who may ask. This computer's own page always may. Any other device needs the code."""
+
+    def __init__(self) -> None:
+        self.home: set[str] = set()  # this computer's own names, with the port
+        self.away: dict[str, str] = {}  # other names the app answers to: name and full address
+        self.code = "".join(secrets.choice(CODE) for _ in range(12))
+        self.shared: ThreadingHTTPServer | None = None
+        self.lock = threading.Lock()
+
+    def share(self, handler: type[Handler], port: int = 0) -> None:
+        """Also listen on the local network."""
+        with self.lock:
+            if self.shared:
+                return
+            self.shared = ThreadingHTTPServer(("0.0.0.0", port), handler)  # noqa: S104
+            port = self.shared.server_address[1]
+            self.away |= {f"{ip}:{port}": f"http://{ip}:{port}" for ip in addresses()}
+            threading.Thread(target=self.shared.serve_forever, daemon=True).start()
+
+    def stop(self) -> None:
+        with self.lock:
+            shared, self.shared = self.shared, None
+            self.away = {k: v for k, v in self.away.items() if v.startswith("https:")}
+            self.code = "".join(secrets.choice(CODE) for _ in range(12))
+        if shared:
+            shared.shutdown()
+            shared.server_close()
+
+    def name(self, address: str) -> None:
+        """Answer to an https address that is passed on to this computer."""
+        parts = urlsplit(address.strip().rstrip("/"))
+        if parts.scheme != "https" or not re.fullmatch(r"[A-Za-z0-9.-]+(:\d+)?", parts.netloc) \
+                or parts.path or parts.query:
+            raise ValueError("Give an address like https://my-computer.example.ts.net")
+        with self.lock:
+            self.away[parts.netloc.lower()] = f"https://{parts.netloc.lower()}"
+
+    def told(self) -> dict[str, Any]:
+        with self.lock:
+            links = sorted(self.away.values(), key=lambda one: not one.startswith("https:"))
+            return {"on": bool(self.shared), "code": self.code, "addresses": [
+                {"address": one, "secure": one.startswith("https:"),
+                 "square": _square(f"{one}/#code={self.code}")} for one in links]}
+
+
+def addresses() -> list[str]:
+    """This computer's addresses on its networks. Nothing is sent: the system is only asked which
+    address it would use."""
+    found = []
+    for toward in ("192.0.2.1", "192.168.0.1", "10.0.0.1", "172.16.0.1", "100.100.100.100"):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as link:
+            try:
+                link.connect((toward, 9))
+                ip = link.getsockname()[0]
+            except OSError:
+                continue
+        if ip not in found and not ip.startswith(("127.", "0.")):
+            found.append(ip)
+    return found
+
+
+def _square(text: str) -> str | None:
+    """A link as a QR code: an SVG path of dark cells, with its size first."""
+    try:
+        import cv2
+    except ImportError:
+        return None
+    cells = cv2.QRCodeEncoder.create().encode(text)
+    dark = "".join(f"M{x} {y}h1v1h-1z" for y, row in enumerate(cells)
+                   for x, cell in enumerate(row) if cell == 0)
+    return f"{len(cells)} {dark}"
 
 
 def view(place: Place) -> dict[str, Any]:
@@ -43,8 +130,10 @@ def view(place: Place) -> dict[str, Any]:
 
 class Handler(BaseHTTPRequestHandler):
     server_version, sys_version = "FranklinEnvironments", ""
+    timeout = 60
     first: Place
-    hosts: frozenset[str]
+    access: Access
+    scan: Any
 
     def log_message(self, *args: Any) -> None:
         return
@@ -67,22 +156,57 @@ class Handler(BaseHTTPRequestHandler):
     def give(self, data: Any, status: int = 200) -> None:
         self.answer(status, json.dumps(data).encode(), "application/json")
 
-    def local(self) -> bool:
-        """Refuse other sites, including one whose name was pointed at this computer."""
-        origin = self.headers.get("Origin")
-        if self.headers.get("Host") in self.hosts and (
-                origin is None or origin.removeprefix("http://") in self.hosts):
+    def at_home(self) -> bool:
+        """True for a page opened on this computer itself, and not passed on from another."""
+        return (self.headers.get("Host") in self.access.home
+                and self.client_address[0] == "127.0.0.1"
+                and not any(self.headers.get(name) for name in (
+                    "X-Forwarded-For", "Forwarded", "X-Forwarded-Host")))
+
+    def allowed(self, route: str) -> bool:
+        """Refuse other sites, including one whose name was pointed at this computer, and devices
+        that do not have the code."""
+        host, origin = self.headers.get("Host", ""), self.headers.get("Origin")
+        home, away = self.at_home(), self.access.away.get(host.lower())
+        if not home and not away or origin not in (None, f"http://{host}" if home else away):
+            self.refuse("Only this app's own page may ask.", 403)
+            return False
+        if home or not route.startswith("/api/"):
             return True
-        self.close_connection = True
-        self.give({"error": "Only this computer's own page may ask."}, 403)
+        given = self.headers.get("X-Franklin-Code", "")
+        if secrets.compare_digest(given.encode(), self.access.code.encode()):
+            return True
+        self.refuse("Enter the code that the computer shows.", 401)
         return False
 
+    def refuse(self, words: str, status: int) -> None:
+        self.close_connection = True
+        self.give({"error": words}, status)
+
+    def scanning(self) -> Any:
+        """The scan in progress. Loaded late, so that the viewer works without OpenCV."""
+        try:
+            from . import scan
+        except ImportError:
+            raise ValueError("Measuring from photos needs OpenCV on the computer: "
+                             'pip install "opencv-python-headless"') from None
+        with self.access.lock:
+            if not self.scan:
+                self.scan.append(scan.Scan())
+        return self.scan[0]
+
     def do_GET(self) -> None:  # noqa: N802
-        if not self.local():
+        route = self.path.partition("?")[0]
+        if not self.allowed(route):
             return
+        try:
+            self.look(route)
+        except ValueError as error:
+            self.give({"error": str(error)}, 400)
+
+    def look(self, route: str) -> None:
         from .cli import examples
 
-        route = self.path.partition("?")[0]
         if route in FILES:
             name, kind = FILES[route]
             self.answer(200, (WEB / name).read_bytes(), kind,
@@ -95,37 +219,120 @@ class Handler(BaseHTTPRequestHandler):
             self.give(view(load(examples()[route[14:]])))
         elif route == "/api/rules":
             self.give(harness_instructions_payload())
+        elif route == "/api/phone":
+            if self.at_home():
+                self.give(self.access.told())
+            else:
+                self.refuse("Open this on the computer itself.", 403)
+        elif route == "/api/scan":
+            self.give(self.scanning().state())
+        elif route == "/api/scan/answer":
+            self.give(self.found())
+        elif route == "/api/scan/sheets":
+            self.scanning()
+            self.give(self.sheets())
+        elif found := re.fullmatch(r"/api/scan/photo/(\d{1,9})", route):
+            photo = self.scanning().photos.get(int(found[1]))
+            if photo:
+                self.answer(200, photo.jpeg, "image/jpeg")
+            else:
+                self.give({"error": "This picture was removed."}, 404)
         else:
             self.give({"error": "There is nothing here."}, 404)
 
+    def found(self) -> dict[str, Any]:
+        answer = self.scanning().answer
+        if answer is None:
+            raise ValueError("Nothing has been worked out yet.")
+        if not answer["place"]:
+            return answer
+        try:
+            return answer | {"view": view(parse(answer["place"]))}
+        except ValueError as error:
+            return answer | {"place": None, "notes": [*answer["notes"], (
+                f"The rooms do not fit together yet: {error}. More pictures through the doorways, "
+                "with sheets of both rooms in them, usually settle this.")]}
+
+    def sheets(self) -> list[dict[str, Any]]:
+        from .scan import FLOOR, SHEETS, sheet_svg
+
+        asked = parse_qs(urlsplit(self.path).query)
+        try:
+            first, count = (int(asked.get(key, [default])[0])
+                            for key, default in (("first", 1), ("count", 8)))
+        except ValueError:
+            raise ValueError("Say which sheets as numbers.") from None
+        if not (1 <= first <= SHEETS and 1 <= count <= 60):
+            raise ValueError(f"Sheets run from 1 to {SHEETS}, up to 60 at a time.")
+        return [{"id": n, "floor": n >= FLOOR, "svg": sheet_svg(n)}
+                for n in range(first, min(first + count, SHEETS + 1))]
+
     def do_POST(self) -> None:  # noqa: N802
-        if not self.local():
+        route = self.path.partition("?")[0]
+        if not self.allowed(route):
             return
         try:
             size = int(self.headers.get("Content-Length", ""))
         except ValueError:
             size = -1
-        if not 0 < size <= LIMIT or self.headers.get_content_type() != "application/json":
-            self.close_connection = True
-            self.give({"error": "Send JSON of up to 8 MB."}, 400)
+        kind = "image/jpeg" if route == "/api/scan/photo" else "application/json"
+        if not 0 < size <= LIMIT or self.headers.get_content_type() != kind:
+            self.refuse("Send {} of up to 8 MB.".format(
+                "a JPEG picture" if kind == "image/jpeg" else "JSON"), 400)
             return
         try:
-            asked = json.loads(self.rfile.read(size))
+            body = self.rfile.read(size)
+            if route == "/api/scan/photo":
+                asked = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+                self.give(self.scanning().add(body, asked.get("room", ""),
+                                              asked.get("lens", "photo"), asked.get("live") == "1"))
+                return
+            asked = json.loads(body)
             if not isinstance(asked, dict):
                 raise ValueError("Send a JSON object.")
-            if self.path == "/api/view":
-                self.give(view(parse(asked)))
-            elif self.path == "/api/cause":
-                self.give(find_cause(parse(asked.get("place")), _names(asked.get("failed")),
-                                     _names(asked.get("working"))))
-            elif self.path == "/api/rules":
-                acknowledge_harness(version=asked.get("version"),
-                                    content_sha256=asked.get("content_sha256"))
-                self.give({"accepted": True})
-            else:
-                self.give({"error": "There is nothing here."}, 404)
+            self.act(route, asked)
         except (ValueError, RecursionError) as error:
             self.give({"error": str(error) or "That could not be read."}, 400)
+
+    def act(self, route: str, asked: dict[str, Any]) -> None:
+        if route == "/api/view":
+            self.give(view(parse(asked)))
+        elif route == "/api/cause":
+            self.give(find_cause(parse(asked.get("place")), _names(asked.get("failed")),
+                                 _names(asked.get("working"))))
+        elif route == "/api/rules":
+            acknowledge_harness(version=asked.get("version"),
+                                content_sha256=asked.get("content_sha256"))
+            self.give({"accepted": True})
+        elif route == "/api/phone":
+            if not self.at_home():
+                self.refuse("Open this on the computer itself.", 403)
+                return
+            if asked.get("address"):
+                self.access.name(str(asked["address"]))
+            elif asked.get("on"):
+                self.access.share(type(self))
+            else:
+                self.access.stop()
+            self.give(self.access.told())
+        elif route.startswith("/api/scan"):
+            scan, act = self.scanning(), route.removeprefix("/api/scan")
+            if act == "":
+                scan.set(asked)
+            elif act == "/remove" and isinstance(asked.get("photo"), int):
+                scan.remove(asked["photo"])
+            elif act == "/marks":
+                scan.mark(asked.get("marks"))
+            elif act == "/solve":
+                scan.start()
+            elif act == "/clear":
+                scan.clear()
+            else:
+                self.give({"error": "There is nothing here."}, 404)
+                return
+            self.give(scan.state())
+        else:
+            self.give({"error": "There is nothing here."}, 404)
 
 
 def _names(value: Any) -> list[str]:
@@ -135,19 +342,29 @@ def _names(value: Any) -> list[str]:
 
 
 def make(place: Place, port: int) -> ThreadingHTTPServer:
-    handler = type("PlaceHandler", (Handler,), {"first": place})
+    access = Access()
+    handler = type("PlaceHandler", (Handler,), {"first": place, "access": access, "scan": []})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     port = server.server_address[1]
-    handler.hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
+    access.home |= {f"127.0.0.1:{port}", f"localhost:{port}"}
     return server
 
 
-def serve(place: Place, port: int) -> None:
+def serve(place: Place, port: int, phone: bool = False, address: str | None = None) -> None:
     server = make(place, port)
+    handler = server.RequestHandlerClass
+    access: Access = handler.access
     print(f"{place.name}: http://127.0.0.1:{server.server_address[1]}  (Ctrl+C to stop)")
     try:
+        if address:
+            access.name(address)
+        if phone:
+            access.share(handler, port + 1 if port else 0)
+        for one in access.told()["addresses"]:
+            print(f"On a phone: {one['address']}/#code={access.code}")
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        access.stop()
         server.server_close()

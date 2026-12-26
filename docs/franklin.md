@@ -1178,7 +1178,7 @@ the machine is safe, certified, or physically validated.
 | Optional Nano | `modules/nano/` (`franklin_nano`) — physics-level planner; absent engines stay missing |
 | Optional Neuro | `modules/neuro/` (`franklin_neuro`) — **3D brain-field ladder** (predictive 1–8 + world-model 9–16; M1 identifiability / M2 timescales insert in scientific order) plus **MBFM** (multiscale operators through the whole-brain field; Experiment 0 is synthetic field discovery) plus **whole-brain** atlas plant; thought decoding and human stimulation refused |
 | Optional Interface | `modules/interface/` (`franklin_interface`) — transducer search over physical couplings; AE neural-passive discarded; optoelectronics is scalp transduction (OPM / Pockels / Faraday), not laser through skull; not a wearable layout, not a BCI claim |
-| Optional Environments | `modules/environments/` (`franklin_environments`): living digital twins of real places on Franklin Classical; circuit load, cable loss, filter airflow, fault tracing, local 3D viewer, MuJoCo export; values are declared, not measured |
+| Optional Environments | `modules/environments/` (`franklin_environments`): living digital twins of real places on Franklin Classical; circuit load, cable loss, filter airflow, fault tracing, room measuring from phone pictures, local 3D viewer, MuJoCo export; values are declared, not measured |
 | Brain-interface authoring | `hardware/brain_interface.py` + `brain_interface_build.py` — wearable layouts over declared couplings; not a decoder |
 | Agent rules | `AGENTS.md` |
 

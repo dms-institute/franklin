@@ -5,8 +5,10 @@
 - Optional module `modules/environments/` (`franklin_environments`): living digital twins of real places. A place file holds rooms, working parts and what feeds each part. Core does not import it.
 - Computes circuit load, cable loss and filter-limited airflow with Franklin Classical's `WireLoop`, `FanCurve` and `solve_airflow`, traces which parts stop with a fault, and finds the single parts that could explain several faults. Undeclared values are listed as missing.
 - `franklin-environments` CLI (`examples`, `rules`, `check`, `cause`, `export`, `serve`), a local 3D viewer that reads place files and 3D scans, and MuJoCo scene export.
+- Room measuring from phone pictures of printed AprilTag sheets (`scan.py`, OpenCV): room sizes, doors, windows and parts by tapping, and wall colors. The viewer is an installable web app; phones connect with a code, and the last view opens offline. Parts can be added, moved, changed and removed in the viewer.
+- Tested in a headless browser with rendered pictures of a made-up two-room flat: room sizes within 5 cm, door within 2 cm. Not tested in a real room or on a real phone.
 - Franklin Home is the first app that uses the engine. It stays a separate project and carries its own copy of the drawing files.
-- Still missing: sensors and live feeds, water pressure and heat models, editing of rooms in the viewer, and any comparison with a measured building. The two example places are synthetic. `physical_validation` stays false.
+- Still missing: sensors and live feeds, water pressure and heat models, rooms that are not rectangular, and any comparison with a measured building. The two example places are synthetic. `physical_validation` stays false.
 
 ## Photoreal renderer (2026-12-25)
 

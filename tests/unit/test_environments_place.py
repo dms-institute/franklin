@@ -195,3 +195,18 @@ def test_the_simulator_file_opens_in_mujoco(tmp_path):
     mujoco.mj_step(model, data, 200)
     assert model.njnt > 5
     assert not any(one.number for one in data.warning)
+
+
+def test_a_measured_room_shows_its_paint_and_a_lamp_when_it_has_no_window():
+    from franklin_environments.drawing import drawing
+
+    room = {"id": "kitchen", "name": "Kitchen", "use": "kitchen", "box": [0, 0, 4, 3],
+            "paint": "#aebaae", "scanned": True}
+    window = {"axis": "z", "c": 0, "a": 1, "b": 2, "y0": 0.9, "y1": 2, "kind": "window",
+              "state": "closed"}
+    base = {"schema": "franklin.environments.place.v1", "name": "Flat", "source": "Test",
+            "ceiling_m": 2.5, "rooms": [room], "parts": []}
+    (dark,) = drawing(parse(base))["rooms"]
+    (lit,) = drawing(parse(base | {"openings": [window]}))["rooms"]
+    assert dark["paint"] == "aebaae" and dark["lamp"] == "on"
+    assert lit["lamp"] == ""

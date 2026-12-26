@@ -6,10 +6,11 @@ Living digital twins of real places. One file describes a home, workshop or othe
 - shows what stops when a breaker, valve or filter stops, and finds the parts that could explain several faults,
 - works out circuit load, cable loss and airflow with Franklin Classical,
 - lists service that is due, and every fact the file does not declare,
+- measures rooms from ordinary phone pictures of printed sheets,
 - reads 3D scans (GLB, OBJ, PLY, XYZ, LAS and RoomPlan files), and
 - saves a MuJoCo scene with doors and drawers that move, for robot training.
 
-Everything runs on your computer. The viewer listens on `127.0.0.1` only, stores nothing, and loads nothing from the internet.
+Everything runs on your computer. Unless you let a phone in, the app listens on `127.0.0.1` only. It loads nothing from the internet. Pictures stay in the computer's memory until it stops or you clear them, so save the place file to keep a result.
 
 ## Start
 
@@ -33,6 +34,22 @@ franklin-environments export house house.zip    # needs Node 18 or later
 ```
 
 Airflow uses Franklin Classical's gated solver. Run `franklin-environments rules`, read the rules, and accept them for your shell, or accept them in the viewer. Until then airflow is reported as missing. Everything else works.
+
+## Measure rooms with a phone
+
+Plain walls give a camera nothing to hold on to, so the app prints sheets with codes on them. The black square on each sheet has a known size, which also gives the true scale. No depth sensor or graphics card is needed.
+
+1. Select **Measure rooms**, then print the sheets at 100%, not "fit to page". Measure one black square with a ruler and enter its size.
+2. Tape sheets flat: at least one on each wall, and one flat on the floor of at least one room, better every room. Put sheets where they can be seen through the doorway from the next room.
+3. Take pictures with two or more sheets in view, stepping sideways between them. The app says what is missing.
+4. Tap the corners of doors and windows in a picture. Tap working parts too. This step can be skipped.
+5. Select **Work it out**, check one wall with a tape measure, and open the place in 3D. Wall colors are taken from around the sheets.
+
+Rooms must have four straight walls. Furniture is not recognized from pictures.
+
+To use a phone as the camera, select **Use a phone** and scan the code it shows, or start with `franklin-environments serve --phone`. The phone must be on the same network. The connection needs the code but is not encrypted, so use a network you trust. Phones allow a live camera and installing as an app only over HTTPS. Without it, taking single pictures and choosing videos still work. If you have an HTTPS address that passes on to this computer, such as one from `tailscale serve`, give it with `--address https://…`.
+
+An installed app opens without the computer and shows the place as last seen on that device. Changes and measuring need the computer.
 
 ## The place file
 
@@ -77,11 +94,13 @@ print(report(load("my-place.json"))["circuits"])
 
 `physical_validation` is always false. No result has been compared with a measured building. This is not an electrical inspection. The 80% and 3% limits come from the US National Electrical Code (NFPA 70), and other countries have other rules.
 
+Room sizes from pictures come with a "give or take" estimate from the calculation itself. They have been tested only with drawn pictures of a made-up flat, where they were within 5 cm, and not in a real room.
+
 Rooms, doors and furniture read from a scan are recognized by software and need checking. The robot scene's shapes, weights and friction are typical values, not measurements of your things.
 
 ## Not there yet
 
-Live sensor readings, water pressure, heat loss, several floors, and editing rooms in the viewer.
+Live sensor readings, water pressure, heat loss, several floors, rooms that are not rectangular, furniture from pictures, and moving walls in the viewer.
 
 ## Built on it
 

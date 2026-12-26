@@ -5,13 +5,24 @@ from __future__ import annotations
 
 from typing import Any
 
-from .place import Place
+from .place import Place, Room
 from .systems import stopped
 
 ACROSS = 24  # The engine's plan is always this many squares wide. Their size is `unit`.
 FITTED = frozenset(
     {"ac", "furnace", "heater", "panel", "shower", "sink", "tap", "toilet", "washer"}
 )
+
+
+def _daylight(place: Place, room: Room) -> bool:
+    """True when a window or glass door is on one of the room's walls."""
+    x, y, w, d = room.box
+    for one in place.openings:
+        sides, start, end = ((x, x + w), y, y + d) if one.axis == "x" else ((y, y + d), x, x + w)
+        if one.kind in ("window", "patio") and min(abs(one.c - side) for side in sides) < 0.2 \
+                and one.a < end and one.b > start:
+            return True
+    return not room.scanned  # Windows are made up for a room that was not measured.
 
 
 def drawing(place: Place) -> dict[str, Any]:
@@ -32,7 +43,9 @@ def drawing(place: Place) -> dict[str, Any]:
             "id": room.id, "name": room.name, "use": room.use, "real": room.scanned,
             "box": [(x - left) / unit, (y - top) / unit, w / unit, d / unit],
             "floor": {"wood": "wood oak", "tile": "tile sage", "stone": "tile teal"}[room.floor],
-            "lamp": "" if not lights else
+            "paint": (room.paint or "")[1:],
+            # A room with no daylight and no light recorded would be black. Its lamp is drawn on.
+            "lamp": ("" if _daylight(place, room) else "on") if not lights else
                     "on" if any(part.id not in dead for part in lights) else "off",
             "gear": [[part.kind, *part.at, part.id] for part in parts if part.kind in FITTED],
             "units": [{"id": unit_.id, "name": unit_.name, "kind": unit_.kind,

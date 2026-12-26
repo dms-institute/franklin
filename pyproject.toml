@@ -32,8 +32,13 @@ neuro = ["numpy>=1.26", "scipy>=1.11"]
 interface = ["numpy>=1.26"]
 # Franklin Environments lives under modules/environments as franklin_environments:
 # living digital twins of real places, on Franklin Classical, whose package loads
-# MuJoCo. Core must not import it.
-environments = ["numpy>=1.26", "scipy>=1.11", "mujoco==3.10.0"]
+# MuJoCo. Core must not import it. OpenCV (Apache-2.0) finds printed sheets in photos.
+environments = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "mujoco==3.10.0",
+  "opencv-python-headless>=4.10",
+]
 dev = [
   "pytest>=8.3,<9",
   "pytest-cov>=6,<7",

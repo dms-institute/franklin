@@ -24,11 +24,16 @@ from franklin_environments.server import FILES, WEB, make  # noqa: E402
 
 
 @pytest.fixture(scope="module")
-def ask():
+def server():
     server = make(load(examples()["house"]), 0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    port = server.server_address[1]
+    yield server
+    server.RequestHandlerClass.access.stop()
+    server.shutdown()
+    server.server_close()
 
+
+def caller(port):
     def call(method, path, body=None, **headers):
         link = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
         given = {"Content-Type": "application/json"} if body is not None else {}
@@ -39,9 +44,12 @@ def ask():
         link.close()
         return answer, data
 
-    yield call
-    server.shutdown()
-    server.server_close()
+    return call
+
+
+@pytest.fixture(scope="module")
+def ask(server):
+    return caller(server.server_address[1])
 
 
 def test_every_file_the_page_asks_for_is_served(ask):
@@ -85,3 +93,94 @@ def test_bad_requests_get_a_plain_answer(ask):
     assert ask("POST", "/api/view", "a=1", Content_Type="text/plain")[0].status == 400
     assert ask("GET", "/../place.py")[0].status == 404
     assert ask("GET", "/api/examples/../../place")[0].status == 404
+
+
+def test_a_phone_needs_the_code(server, ask):
+    access = server.RequestHandlerClass.access
+    assert json.loads(ask("GET", "/api/phone")[1])["addresses"] == []
+    # An address in front of this computer passes requests on from this computer itself.
+    proxied = {"Host": "pc.example.ts.net", "X_Forwarded_For": "100.64.0.9"}
+    assert ask("GET", "/", **proxied)[0].status == 403
+    for bad in ("http://pc.example.ts.net", "https://pc/x", "https://a b", "pc"):
+        assert ask("POST", "/api/phone", json.dumps({"address": bad}))[0].status == 400
+    told = json.loads(ask("POST", "/api/phone", json.dumps(
+        {"address": "https://pc.example.ts.net/"}))[1])
+    assert told["addresses"][0]["secure"] is True
+    assert ask("GET", "/", **proxied)[0].status == 200
+    assert ask("GET", "/api/place", **proxied)[0].status == 401
+    assert ask("GET", "/api/place", X_Franklin_Code="wrong", **proxied)[0].status == 401
+    good = proxied | {"X_Franklin_Code": told["code"]}
+    assert ask("GET", "/api/place", **good)[0].status == 200
+    assert ask("GET", "/api/place", Origin="https://pc.example.ts.net", **good)[0].status == 200
+    assert ask("GET", "/api/place", Origin="https://evil.example", **good)[0].status == 403
+    # The phone cannot open the door to others, nor can a request passed on under a local name.
+    assert ask("GET", "/api/phone", **good)[0].status == 403
+    assert ask("POST", "/api/phone", '{"on": true}', **good)[0].status == 403
+    port = server.server_address[1]
+    assert ask("GET", "/api/phone", Host=f"localhost:{port}",
+               X_Forwarded_For="100.64.0.9")[0].status == 403
+    # A new code ends every earlier invitation.
+    access.stop()
+    assert ask("GET", "/api/place", **good)[0].status == 401
+    access.away.clear()
+
+
+def test_the_local_network_is_open_only_while_the_owner_wants(server, ask):
+    access = server.RequestHandlerClass.access
+    told = json.loads(ask("POST", "/api/phone", '{"on": true}')[1])
+    assert told["on"] is True
+    port = access.shared.server_address[1]
+    outside = caller(port)
+    access.away[f"192.168.7.7:{port}"] = f"http://192.168.7.7:{port}"
+    assert outside("GET", "/api/place", Host=f"192.168.7.7:{port}")[0].status == 401
+    assert outside("GET", "/api/place", Host=f"192.168.7.7:{port}",
+                   X_Franklin_Code=told["code"])[0].status == 200
+    assert outside("GET", "/api/place", Host="evil.example")[0].status == 403
+    assert json.loads(ask("POST", "/api/phone", '{"on": false}')[1])["on"] is False
+    with pytest.raises(OSError):
+        outside("GET", "/")
+
+
+def test_the_square_code_holds_the_link(server):
+    cv2, np = pytest.importorskip("cv2"), pytest.importorskip("numpy")
+    from franklin_environments.server import _square
+
+    link = "https://pc.example.ts.net/#code=abcdefghjkmn"
+    size, path = _square(link).split(" ", 1)
+    image = np.full((int(size) + 8,) * 2, 255, np.uint8)
+    for x, y in re.findall(r"M(\d+) (\d+)h1v1h-1z", path):
+        image[int(y) + 4, int(x) + 4] = 0
+    image = cv2.resize(image, None, fx=6, fy=6, interpolation=cv2.INTER_NEAREST)
+    assert cv2.QRCodeDetector().detectAndDecode(image)[0] == link
+
+
+def test_a_scan_goes_through_its_steps(ask):
+    cv2, np = pytest.importorskip("cv2"), pytest.importorskip("numpy")
+    from franklin_environments.scan import _CODES
+
+    def post(path, **body):
+        return json.loads(ask("POST", path, json.dumps(body))[1])
+
+    sheets = json.loads(ask("GET", "/api/scan/sheets?first=180&count=2")[1])
+    assert [one["floor"] for one in sheets] == [False, True]
+    assert ask("GET", "/api/scan/sheets?first=0")[0].status == 400
+    assert ask("GET", "/api/scan/sheets?first=x")[0].status == 400
+    assert post("/api/scan", rooms=[{"id": "a", "name": "A"}])["rooms"][0]["photos"] == 0
+    image = np.full((720, 960), 255, np.uint8)
+    image[200:500, 300:600] = cv2.aruco.generateImageMarker(_CODES, 9, 300)
+    jpeg = cv2.imencode(".jpg", image)[1].tobytes()
+    assert ask("POST", "/api/scan/photo?room=a", jpeg)[0].status == 400  # Not sent as a picture.
+    answer, data = ask("POST", "/api/scan/photo?room=a", jpeg, Content_Type="image/jpeg")
+    made = json.loads(data)
+    assert answer.status == 200 and made["sheets"][0]["id"] == 9
+    assert ask("GET", f"/api/scan/photo/{made['photo']}")[1] == jpeg
+    post("/api/scan/solve")
+    for _ in range(200):
+        if not (state := json.loads(ask("GET", "/api/scan")[1]))["working"]:
+            break
+        threading.Event().wait(0.1)
+    assert state["answered"]
+    found = json.loads(ask("GET", "/api/scan/answer")[1])
+    assert found["place"] is None and found["notes"]
+    assert post("/api/scan/clear")["photos"] == []
+    assert ask("GET", f"/api/scan/photo/{made['photo']}")[0].status == 404

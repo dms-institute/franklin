@@ -81,8 +81,8 @@
   };
 
   // A color seen in a scan, as a material: `own` is plain, `cloth` and `wood` have a surface under the color.
-  const SEEN = { own: { rough: .5 }, cloth: { surf: "fleece", rough: 1 }, wood: { surf: "oak", rough: .75, grain: true } };
-  const seen = (name, pack, gain) => { const [, kind, hex] = /^(own|cloth|wood)-([0-9a-f]{6})$/.exec(name) || []; if (!kind) return null; const look = SEEN[kind], surf = pack.surfaces[look.surf], mean = surf?.mean || pack.layers?.[surf?.layer]?.mean || [1, 1, 1]; return { ...look, tint: [0, 2, 4].map((i) => Math.min(.86, (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2 * gain) / Math.max(.05, mean[i / 2])) }; };
+  const SEEN = { wall: { surf: "plaster", rough: 1 }, own: { rough: .5 }, cloth: { surf: "fleece", rough: 1 }, wood: { surf: "oak", rough: .75, grain: true } };
+  const seen = (name, pack, gain) => { const [, kind, hex] = /^(own|cloth|wood|wall)-([0-9a-f]{6})$/.exec(name) || []; if (!kind) return null; const look = SEEN[kind], surf = pack.surfaces[look.surf], mean = surf?.mean || pack.layers?.[surf?.layer]?.mean || [1, 1, 1]; return { ...look, tint: [0, 2, 4].map((i) => Math.min(.86, (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2 * (kind === "wall" ? 1 : gain)) / Math.max(.05, mean[i / 2])) }; };
 
   // `rooms.real` is what a scan measured: { unit, high, openings, things }. Rooms marked `real` get their doors, windows and furniture
   // from it and nothing invented. The other rooms are filled by the rules below.
@@ -178,7 +178,7 @@
     }
 
     // Draw a wall in its own frame: u along it, w across it.
-    const facade = "stucco", faceOf = (r) => (r ? (r.sort === "bath" ? "subway" : r.sort === "garage" ? "paint" : "paint") : facade);
+    const facade = "stucco", faceOf = (r) => (r ? (r.room.paint ? `wall-${r.room.paint}` : r.sort === "bath" ? "subway" : r.sort === "garage" ? "paint" : "paint") : facade);
     const walled = (wall, m, u0, u1, y0, y1, w0, w1, name, options = {}) => (wall.axis === "x" ? m.box(wall.c + w0, y0, u0, wall.c + w1, y1, u1, name, options) : m.box(u0, y0, wall.c + w0, u1, y1, wall.c + w1, name, options));
     const endsOf = (wall) => { const reach = (at, dir) => { const others = walls.filter((o) => o.axis !== wall.axis && Math.abs(o.c - at) < .02 && o.a - .02 <= wall.c && o.b + .02 >= wall.c); return others.length ? Math.max(...others.map((o) => (dir < 0 ? (o.low ? HALF : OUT) : o.high ? HALF : OUT))) : 0; }; return [wall.a - reach(wall.a, -1), wall.b + reach(wall.b, 1)]; };
     for (const wall of walls) {

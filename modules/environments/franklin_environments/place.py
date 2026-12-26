@@ -65,6 +65,8 @@ class Room(Record):
     box: tuple[Metres, Metres, Size, Size]
     floor: Literal["wood", "tile", "stone"] = "wood"
     storage: tuple[Storage, ...] = ()
+    # The color of the walls, when somebody measured or chose it.
+    paint: Annotated[str, Field(pattern=r"^#[0-9a-f]{6}$")] | None = None
     # True when the openings and things in it were read from a scan. Nothing is then invented.
     scanned: bool = False
 
