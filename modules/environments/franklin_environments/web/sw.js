@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keeps the app's own files on the device, so that it opens when the computer cannot be reached. Places, photos and anything else under /api are never kept here.
 "use strict";
-const KEPT = "franklin-environments-1";
-const FILES = ["/", "/app.css", "/app.js", "/capture.js", "/house.js", "/house-plan.js", "/house-sim.js", "/house-things.js", "/manifest.webmanifest", "/icon-192.png"];
+const KEPT = "franklin-environments-2";
+const FILES = ["/", "/app.css", "/app.js", "/capture.js", "/record.js", "/house.js", "/house-plan.js", "/house-sim.js", "/house-things.js", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (event) => { event.waitUntil(caches.open(KEPT).then((kept) => kept.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (event) => { event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((name) => name !== KEPT).map((name) => caches.delete(name)))).then(() => self.clients.claim())); });

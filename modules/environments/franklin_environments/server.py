@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The app's server. It listens on this computer only until its owner lets a phone in, and it never
-writes a file."""
+"""The app's server. It listens on this computer only until its owner lets a phone in. It writes a
+file only when started with a folder to keep things in: the code for phones and measured places."""
 
 from __future__ import annotations
 
 import gzip
 import json
+import os
 import re
 import secrets
 import socket
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -32,7 +34,7 @@ FILES = {
     **{f"/{name}.png": (f"{name}.png", "image/png") for name in (
         "icon-180", "icon-192", "icon-512", "icon-mask")},
     **{f"/{name}.js": (f"{name}.js", JS) for name in (
-        "app", "capture", "sw", "house-plan", "house-things", "house-sim", "house",
+        "app", "capture", "record", "sw", "house-plan", "house-things", "house-sim", "house",
         "scan-files", "scan-read", "scan-real", "scan-rooms")},
 }
 HEADERS = {
@@ -51,12 +53,26 @@ CODE = "abcdefghjkmnpqrstuvwxyz23456789"  # Letters and digits that are hard to 
 class Access:
     """Who may ask. This computer's own page always may. Any other device needs the code."""
 
-    def __init__(self) -> None:
+    def __init__(self, keep: Path | None = None) -> None:
+        self.keep = keep  # the folder that holds the code, so that phones stay let in
         self.home: set[str] = set()  # this computer's own names, with the port
         self.away: dict[str, str] = {}  # other names the app answers to: name and full address
-        self.code = "".join(secrets.choice(CODE) for _ in range(12))
+        self.code = self._kept() or self._fresh()
         self.shared: ThreadingHTTPServer | None = None
         self.lock = threading.Lock()
+
+    def _kept(self) -> str | None:
+        try:
+            code = (self.keep / "code").read_text().strip() if self.keep else ""
+        except OSError:
+            return None
+        return code if re.fullmatch(f"[{CODE}]{{12}}", code) else None
+
+    def _fresh(self) -> str:
+        code = "".join(secrets.choice(CODE) for _ in range(12))
+        if self.keep:
+            _write(self.keep / "code", code + "\n")
+        return code
 
     def share(self, handler: type[Handler], port: int = 0) -> None:
         """Also listen on the local network."""
@@ -68,11 +84,13 @@ class Access:
             self.away |= {f"{ip}:{port}": f"http://{ip}:{port}" for ip in addresses()}
             threading.Thread(target=self.shared.serve_forever, daemon=True).start()
 
-    def stop(self) -> None:
+    def stop(self, renew: bool = True) -> None:
+        """Close the local network again. A new code also ends every earlier invitation."""
         with self.lock:
             shared, self.shared = self.shared, None
             self.away = {k: v for k, v in self.away.items() if v.startswith("https:")}
-            self.code = "".join(secrets.choice(CODE) for _ in range(12))
+            if renew:
+                self.code = self._fresh()
         if shared:
             shared.shutdown()
             shared.server_close()
@@ -92,6 +110,26 @@ class Access:
             return {"on": bool(self.shared), "code": self.code, "addresses": [
                 {"address": one, "secure": one.startswith("https:"),
                  "square": _square(f"{one}/#code={self.code}")} for one in links]}
+
+
+def _write(path: Path, text: str) -> None:
+    """Write a file whole, readable by its owner only."""
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    part = path.with_name(path.name + ".part")
+    part.unlink(missing_ok=True)
+    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+        file.write(text)
+    part.replace(path)
+
+
+def latest(keep: Path) -> Place | None:
+    """The newest kept place that can still be read."""
+    for path in sorted(keep.glob("place-*.json"), reverse=True):
+        try:
+            return load(path)
+        except (ValueError, OSError):
+            continue
+    return None
 
 
 def addresses() -> list[str]:
@@ -212,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(200, (WEB / name).read_bytes(), kind,
                         "max-age=86400" if name == "house.pack" else "no-cache")
         elif route == "/api/place":
-            self.give(view(self.first))
+            self.give(view(self.first) | {"keeps": bool(self.access.keep)})
         elif route == "/api/examples":
             self.give([{"id": key, "name": load(path).name} for key, path in examples().items()])
         elif route.startswith("/api/examples/") and route[14:] in examples():
@@ -239,6 +277,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.give({"error": "This picture was removed."}, 404)
         else:
             self.give({"error": "There is nothing here."}, 404)
+
+    def keep(self, place: Place) -> None:
+        """Keep a place in the folder this was started with. An earlier one is never replaced."""
+        if not self.access.keep:
+            raise ValueError("Save the place file instead: this was started without a folder to "
+                             "keep places in.")
+        with self.access.lock:
+            stamp = int(time.time() * 1000)
+            while (path := self.access.keep / f"place-{stamp}.json").exists():
+                stamp += 1
+            _write(path, json.dumps(place.as_dict(), indent=1) + "\n")
+            type(self).first = place
+        self.give({"kept": True})
 
     def found(self) -> dict[str, Any]:
         answer = self.scanning().answer
@@ -297,6 +348,8 @@ class Handler(BaseHTTPRequestHandler):
     def act(self, route: str, asked: dict[str, Any]) -> None:
         if route == "/api/view":
             self.give(view(parse(asked)))
+        elif route == "/api/place":
+            self.keep(parse(asked))
         elif route == "/api/cause":
             self.give(find_cause(parse(asked.get("place")), _names(asked.get("failed")),
                                  _names(asked.get("working"))))
@@ -341,8 +394,8 @@ def _names(value: Any) -> list[str]:
     return value
 
 
-def make(place: Place, port: int) -> ThreadingHTTPServer:
-    access = Access()
+def make(place: Place, port: int, keep: Path | None = None) -> ThreadingHTTPServer:
+    access = Access(keep)
     handler = type("PlaceHandler", (Handler,), {"first": place, "access": access, "scan": []})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     port = server.server_address[1]
@@ -350,8 +403,9 @@ def make(place: Place, port: int) -> ThreadingHTTPServer:
     return server
 
 
-def serve(place: Place, port: int, phone: bool = False, address: str | None = None) -> None:
-    server = make(place, port)
+def serve(place: Place, port: int, phone: bool = False, address: str | None = None,
+          keep: Path | None = None) -> None:
+    server = make(place, port, keep)
     handler = server.RequestHandlerClass
     access: Access = handler.access
     print(f"{place.name}: http://127.0.0.1:{server.server_address[1]}  (Ctrl+C to stop)")
@@ -361,10 +415,13 @@ def serve(place: Place, port: int, phone: bool = False, address: str | None = No
         if phone:
             access.share(handler, port + 1 if port else 0)
         for one in access.told()["addresses"]:
-            print(f"On a phone: {one['address']}/#code={access.code}")
+            # With a folder the code stays the same, so it does not belong in a log.
+            print(f"On a phone: {one['address']}" + ("" if keep else f"/#code={access.code}"))
+        if keep:
+            print(f"The code for phones is in {keep / 'code'} and under \"Use a phone\".")
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
-        access.stop()
+        access.stop(renew=False)
         server.server_close()

@@ -75,12 +75,14 @@ def main(argv: list[str] | None = None) -> int:
     sim.add_argument("place")
     sim.add_argument("output", type=Path, help="the zip to write")
     serve = does.add_parser("serve", help="open the app on this computer")
-    serve.add_argument("place", nargs="?", default="house")
+    serve.add_argument("place", nargs="?")
     serve.add_argument("--port", type=int, default=8790)
     serve.add_argument("--phone", action="store_true",
                        help="also let phones on this network in, with a code")
     serve.add_argument("--address", metavar="HTTPS",
                        help="an https address that you pass on to this computer, for a phone")
+    serve.add_argument("--keep", type=Path, metavar="FOLDER",
+                       help="keep the phones' code and measured places in this folder")
     args = parser.parse_args(argv)
     try:
         return run(args)
@@ -100,6 +102,13 @@ def run(args: argparse.Namespace) -> int:
         print("\nTo accept them for this shell:\n"
               f"  export FRANKLIN_HARNESS_ACK={rules['content_sha256'][:16]}")
         return 0
+    if args.command == "serve":
+        from .server import latest, serve
+
+        keep = args.keep.expanduser().resolve() if args.keep else None
+        place = opened(args.place) if args.place else (keep and latest(keep)) or opened("house")
+        serve(place, args.port, args.phone, args.address, keep)
+        return 0
     place = opened(args.place)
     if args.command == "check":
         made = report(place, args.on)
@@ -112,10 +121,6 @@ def run(args: argparse.Namespace) -> int:
         args.output.write_bytes(simulator(place))
         print(f"{args.output}: {args.output.stat().st_size / 1e6:.1f} MB. "
               "Unzip it and open home.xml in MuJoCo 3 or later.")
-    elif args.command == "serve":
-        from .server import serve
-
-        serve(place, args.port, args.phone, args.address)
     return 0
 
 

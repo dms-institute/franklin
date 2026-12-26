@@ -17,7 +17,9 @@ filter reading is an estimate, never a computed or measured value.
 Measure rooms from printed sheets instead of general photogrammetry. Plain walls
 have no detail to match, a printed square gives true scale, and the calculation
 runs on an ordinary processor. One web app serves the computer and the phone;
-the phone takes pictures and the computer does the work.
+the phone takes pictures and the computer does the work. Each room has its own
+sheet numbers, so a recording needs no choices. Write to disk only in a folder
+the user names, and never write pictures.
 
 ## Franklin Classical operating models
 

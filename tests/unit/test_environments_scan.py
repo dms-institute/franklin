@@ -234,3 +234,52 @@ def test_bad_pictures_and_marks_are_refused():
             made.mark(marks)
     with pytest.raises(ValueError):
         made.set({"square_mm": 3})
+
+
+def test_the_sheets_tell_the_rooms():
+    """Nothing is chosen by hand: the numbers printed for a room name it."""
+    assert [s.group(n) for n in (1, 6, 7, 12, 180, 181, 182, 200)] == [1, 1, 2, 2, 30, 1, 2, 20]
+    made, _ = scan_of(2)
+    rooms, made.rooms = [p.room for p in made.photos.values()], []
+    for photo in made.photos.values():
+        photo.room = made._told(photo.seen)
+        made._open(photo.seen)
+    same = sum(p.room == {"kitchen": "room-1", "bed": "room-2"}[was]
+               for p, was in zip(made.photos.values(), rooms, strict=True))
+    assert same > 0.8 * len(rooms)  # The rest look into the other room through the doorway.
+    assert [room["name"] for room in made.rooms] == ["Room 1", "Room 2"]
+    assert [room["sheets"] for room in made.state()["rooms"]] == [
+        [*range(1, 7), 181], [*range(7, 13), 182]]
+    answer = made.build()
+    assert answer["place"], answer["notes"]
+    for room, want in (("room-1", (4.2, 3.1)), ("room-2", (3.2, 3.1))):
+        assert sorted(answer["inside"][room]) == pytest.approx(sorted(want), abs=0.05)
+
+
+def _jpeg(*sheets):
+    image = np.full((720, 1280), 255, np.uint8)
+    for i, n in enumerate(sheets):
+        image[200:500, 100 + 400 * i:400 + 400 * i] = cv2.aruco.generateImageMarker(
+            s._CODES, n, 300)
+    return cv2.imencode(".jpg", image)[1].tobytes()
+
+
+def test_recording_needs_no_room():
+    made = s.Scan()
+    assert not made.add(_jpeg(), s.AUTO, "live", live=True)["kept"]
+    assert made.state()["rooms"] == []
+    assert made.add(_jpeg(8, 9, 3), s.AUTO, "live", live=True)["kept"]
+    assert not made.add(_jpeg(8, 9, 3), s.AUTO, "live", live=True)["kept"]
+    state = made.state()
+    assert state["photos"][0]["room"] == "room-2"
+    assert [(room["name"], room["sheets"]) for room in state["rooms"]] == [
+        ("Room 1", [3]), ("Room 2", [8, 9])]
+    # A name given meanwhile stays, and a scan with rooms chosen by hand is left alone.
+    made.set({"rooms": [{"id": "room-1", "name": "Hall"}, {"id": "room-2", "name": "Den"}]})
+    made.add(_jpeg(13, 14), s.AUTO, "live", live=True)
+    assert [room["name"] for room in made.state()["rooms"]] == ["Hall", "Den", "Room 3"]
+    made.clear()
+    made.set({"rooms": [{"id": "a", "name": "A"}]})
+    made.add(_jpeg(1, 2), "a", "photo")
+    with pytest.raises(ValueError, match="by hand"):
+        made.add(_jpeg(1, 2), s.AUTO, "live", live=True)

@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "modules" / "environments"))
 
 from franklin_environments import load  # noqa: E402
 from franklin_environments.cli import examples  # noqa: E402
-from franklin_environments.server import FILES, WEB, make  # noqa: E402
+from franklin_environments.server import FILES, WEB, latest, make  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -184,3 +184,35 @@ def test_a_scan_goes_through_its_steps(ask):
     assert found["place"] is None and found["notes"]
     assert post("/api/scan/clear")["photos"] == []
     assert ask("GET", f"/api/scan/photo/{made['photo']}")[0].status == 404
+
+
+def test_a_folder_keeps_the_code_and_places(tmp_path, ask):
+    place = load(examples()["workshop"]).as_dict()
+    assert ask("POST", "/api/place", json.dumps(place))[0].status == 400  # No folder was given.
+    assert json.loads(ask("GET", "/api/place")[1])["keeps"] is False
+    folder = tmp_path / "kept"
+    server = make(load(examples()["house"]), 0, folder)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        access, call = server.RequestHandlerClass.access, caller(server.server_address[1])
+        assert (folder / "code").stat().st_mode & 0o777 == 0o600
+        assert folder.stat().st_mode & 0o777 == 0o700
+        assert call("POST", "/api/place", "{}")[0].status == 400
+        for name in ("First", "Second"):
+            assert call("POST", "/api/place", json.dumps(place | {"name": name}))[0].status == 200
+        told = json.loads(call("GET", "/api/place")[1])
+        assert told["keeps"] is True and told["place"]["name"] == "Second"
+        files = sorted(folder.glob("place-*.json"))
+        assert [load(path).name for path in files] == ["First", "Second"]
+        # Another start has the same code and opens the newest place that can be read.
+        access.stop(renew=False)
+        assert make(load(examples()["house"]), 0, folder).RequestHandlerClass.access.code \
+            == access.code
+        files[1].write_text("{")
+        assert latest(folder).name == "First"
+        old = access.code
+        access.stop()
+        assert (folder / "code").read_text().strip() == access.code != old
+    finally:
+        server.shutdown()
+        server.server_close()

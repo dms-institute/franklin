@@ -525,6 +525,19 @@ SIDES = {(0, 1): "x0", (0, -1): "x1", (2, 1): "z0", (2, -1): "z1"}
 ACROSS = {"x0": "x1", "x1": "x0", "z0": "z1", "z1": "z0"}
 
 
+AUTO = "auto"  # Given as the room of a picture when its sheets shall tell the room.
+SET = 6  # Wall sheets that are printed for one room. Each room also has one floor sheet.
+
+
+def group(sheet: int) -> int:
+    """The number of the room a sheet was printed for, from 1."""
+    return sheet - FLOOR + 1 if sheet >= FLOOR else (sheet - 1) // SET + 1
+
+
+def _share(at: np.ndarray) -> float:
+    return cv2.contourArea(at.astype(np.float32))
+
+
 class Scan:
     """One scan in progress. It is held in memory only."""
 
@@ -537,6 +550,7 @@ class Scan:
             self.name, self.rooms, self.square_m = "Scanned place", [], SQUARE_M
             self.ceiling_m: float | None = None
             self.photos: dict[int, Photo] = {}
+            self.auto = False
             self.marks: list[dict[str, Any]] = []
             self.next = 1
             self.solved: Solved | None = None
@@ -572,7 +586,8 @@ class Scan:
             self._changed()
 
     def add(self, jpeg: bytes, room: str, lens: str, live: bool = False) -> dict[str, Any]:
-        if room not in {r["id"] for r in self.rooms}:
+        auto = room == AUTO
+        if not auto and room not in {r["id"] for r in self.rooms}:
             raise ValueError("Choose a room first.")
         # The size is read before the picture is opened, so that a small file cannot fill memory.
         if not jpeg.startswith(b"\xff\xd8") or not _fits(jpeg):
@@ -587,16 +602,42 @@ class Scan:
         answer = {"size": size, "kept": False, "twice": twice,
                   "sheets": [{"id": k, "corners": (v / size).tolist()} for k, v in seen.items()]}
         with self.lock:
+            if auto:
+                if self.photos and not self.auto:
+                    raise ValueError("The rooms of this scan were chosen by hand. Go on there, or "
+                                     "clear it to record a new one.")
+                if not seen:
+                    return answer | {"state": self.state()}
+                room = self._told(seen)
             if live and (not seen or self._stale(seen, room, lens, max(size))):
                 return answer | {"state": self.state()}
             if len(self.photos) >= PHOTOS:
                 raise ValueError(f"A scan holds {PHOTOS} pictures. Remove some first.")
+            if auto:
+                self._open(seen)
             tones = {k: tone for k, v in seen.items() if (tone := wall_tone(image, v))}
             photo = Photo(self.next, room, lens, size, seen, jpeg, tones)
             self.photos[photo.id] = photo
             self.next += 1
             self._changed()
             return answer | {"kept": True, "photo": photo.id, "state": self.state()}
+
+    def _told(self, seen: dict[int, np.ndarray]) -> str:
+        """The room whose sheets fill most of a picture."""
+        size: dict[int, float] = {}
+        for sheet, at in seen.items():
+            size[group(sheet)] = size.get(group(sheet), 0) + _share(at)
+        return f"room-{max(size, key=lambda n: size[n])}"
+
+    def _open(self, seen: dict[int, np.ndarray]) -> None:
+        """Add the rooms whose sheets are seen for the first time."""
+        if not self.auto:
+            self.auto, self.rooms = True, []
+        have = {room["id"] for room in self.rooms}
+        for n in sorted({group(sheet) for sheet in seen}):
+            if f"room-{n}" not in have:
+                self.rooms.append({"id": f"room-{n}", "name": f"Room {n}", "use": "plain"})
+        self.rooms.sort(key=lambda room: int(room["id"][5:]) if room["id"][5:].isdigit() else 999)
 
     def _stale(self, seen: dict[int, np.ndarray], room: str, lens: str, long: int) -> bool:
         """True when a kept picture already shows these sheets from nearly the same place."""
@@ -646,18 +687,24 @@ class Scan:
                       for room in self.rooms],
             "photos": [{"id": p.id, "room": p.room, "size": p.size, "sheets": sorted(p.seen)}
                        for p in self.photos.values()],
-            "marks": self.marks, "working": self.working, "answered": self.answer is not None,
+            "marks": self.marks, "auto": self.auto, "working": self.working,
+            "answered": self.answer is not None,
         }
 
     def _owners(self) -> dict[int, str]:
-        """The room of each sheet: the one whose pictures show it largest."""
+        """The room of each sheet: the one it was printed for when the sheets tell the rooms, and
+        otherwise the one whose pictures show it largest."""
         size: dict[int, dict[str, float]] = {}
         for photo in self.photos.values():
             for sheet, at in photo.seen.items():
-                share = cv2.contourArea(at.astype(np.float32)) / max(photo.size) ** 2
+                share = _share(at) / max(photo.size) ** 2
                 rooms = size.setdefault(sheet, {})
                 rooms[photo.room] = max(rooms.get(photo.room, 0), share)
-        return {sheet: max(rooms, key=lambda r: rooms[r]) for sheet, rooms in size.items()}
+        owner = {sheet: max(rooms, key=lambda r: rooms[r]) for sheet, rooms in size.items()}
+        if self.auto:
+            have = {room["id"] for room in self.rooms}
+            owner |= {s: f"room-{group(s)}" for s in owner if f"room-{group(s)}" in have}
+        return owner
 
     def _changed(self) -> None:
         self.version += 1

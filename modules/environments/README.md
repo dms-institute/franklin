@@ -10,7 +10,7 @@ Living digital twins of real places. One file describes a home, workshop or othe
 - reads 3D scans (GLB, OBJ, PLY, XYZ, LAS and RoomPlan files), and
 - saves a MuJoCo scene with doors and drawers that move, for robot training.
 
-Everything runs on your computer. Unless you let a phone in, the app listens on `127.0.0.1` only. It loads nothing from the internet. Pictures stay in the computer's memory until it stops or you clear them, so save the place file to keep a result.
+Everything runs on your computer. Unless you let a phone in, the app listens on `127.0.0.1` only. It loads nothing from the internet. Pictures stay in the computer's memory until it stops or you clear them, so save the place file to keep a result, or start with `--keep FOLDER`.
 
 ## Start
 
@@ -39,15 +39,19 @@ Airflow uses Franklin Classical's gated solver. Run `franklin-environments rules
 
 Plain walls give a camera nothing to hold on to, so the app prints sheets with codes on them. The black square on each sheet has a known size, which also gives the true scale. No depth sensor or graphics card is needed.
 
-1. Select **Measure rooms**, then print the sheets at 100%, not "fit to page". Measure one black square with a ruler and enter its size.
+1. Select **Step by step**, then print the sheets at 100%, not "fit to page". Each room has its own set, marked with the room. Do not mix sets. Measure one black square with a ruler and enter its size.
 2. Tape sheets flat: at least one on each wall, and one flat on the floor of at least one room, better every room. Put sheets where they can be seen through the doorway from the next room.
-3. Take pictures with two or more sheets in view, stepping sideways between them. The app says what is missing.
-4. Tap the corners of doors and windows in a picture. Tap working parts too. This step can be skipped.
-5. Select **Work it out**, check one wall with a tape measure, and open the place in 3D. Wall colors are taken from around the sheets.
+3. Open the app on the phone and tap **Record**. Walk along the walls and point across each room. The sheets tell the app which room it sees, and a square lights up for each sheet seen.
+4. Tap **Stop**. The app works out the rooms and shows their sizes, or says what is still missing. **Record more** adds to what is there.
+5. Check one wall with a tape measure. Wall colors are taken from around the sheets.
+
+**Mark doors, windows and parts** adds those by tapping them in a picture. **Step by step** does the same work with single pictures and rooms that you choose.
 
 Rooms must have four straight walls. Furniture is not recognized from pictures.
 
-To use a phone as the camera, select **Use a phone** and scan the code it shows, or start with `franklin-environments serve --phone`. The phone must be on the same network. The connection needs the code but is not encrypted, so use a network you trust. Phones allow a live camera and installing as an app only over HTTPS. Without it, taking single pictures and choosing videos still work. If you have an HTTPS address that passes on to this computer, such as one from `tailscale serve`, give it with `--address https://…`.
+To use a phone as the camera, select **Use a phone** and scan the code it shows, or start with `franklin-environments serve --phone`. The phone must be on the same network. The connection needs the code but is not encrypted, so use a network you trust. Phones allow a live camera and installing as an app only over HTTPS. Without it, **Record** opens the phone's own camera app, and the video is read when you come back. If you have an HTTPS address that passes on to this computer, such as one from `tailscale serve`, give it with `--address https://…`.
+
+With `--keep FOLDER` the code stays the same after a restart, so a phone stays let in. Measured places are written to that folder and the newest one opens at the next start. Pictures are never written.
 
 An installed app opens without the computer and shows the place as last seen on that device. Changes and measuring need the computer.
 

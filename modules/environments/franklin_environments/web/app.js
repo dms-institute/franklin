@@ -19,7 +19,7 @@
     main: "M4 14h16v5H4zM12 14V7M7 7h10", pump: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 12l4-4M19 19h3", heater: "M7 3h10v18H7zM12 9c2 3 2 5 0 6-2-1-2-3 0-6z", sink: "M4 12h16l-2 7H6zM12 12V5h4", toilet: "M7 3h10v7H7zM6 10h12l-3 7v4H9v-4z", shower: "M5 21V5h9v4M10 9h8M11 13v2M14 13v2M17 13v2", washer: "M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", tap: "M4 9h12v5h-3v-2H4zM9 9V5M6 5h6", waterfilter: "M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM8 14h8", sprinkler: "M12 3v8M7 11h10M6 15v2M12 15v3M18 15v2",
     furnace: "M5 3h14v18H5zM12 8c4 5 3 8 0 9-3-1-4-4 0-9z", airhandler: "M3 6h18v12H3zM12 8a4 4 0 1 0 0 8M12 8v8", ac: "M3 5h18v14H3zM7 9h10M7 12h10M7 15h10", filter: "M4 4h16v16H4zM8 4v16M12 4v16M16 4v16", vent: "M4 6h16M4 10h16M4 14h16M4 18h16", thermostat: "M12 4v10M12 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M16 6h3M16 10h3", fan: "M12 12 6 5M12 12l8-3M12 12l-2 9", compressor: "M4 10h16v8H4zM8 10V5h6v5M6 18v3M18 18v3", gas: "M12 3c5 6 6 8 6 11a6 6 0 0 1-12 0c0-3 3-4 6-11z",
   };
-  let data = null, layer = "all", chosen = null, hunt = null, changed = false, walking = null, turn = 0, examples = [], placing = null;
+  let data = null, layer = "all", chosen = null, hunt = null, changed = false, walking = null, turn = 0, examples = [], placing = null, keeps = false, offline = false;
 
   const say = (text) => { const box = byId("say"); box.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { box.textContent = ""; }, 6000); };
   // Other devices send the code that this computer shows. It is kept on the device.
@@ -85,8 +85,8 @@
       h("select", { "aria-label": "Example places", onchange: (event) => { const id = event.target.value; if (id) swap(() => ask(`/api/examples/${id}`)); } },
         h("option", { value: "" }, "Examples"), examples.map((one) => h("option", { value: one.id, selected: one.name === data.place.name }, one.name))),
       h("label", { class: "file", title: "A place file, or a 3D scan: GLB, OBJ, PLY, XYZ, LAS or a RoomPlan room file. It is read on this computer." }, "Open a place or scan", files),
-      h("button", { onclick: () => capture.open() }, "Measure rooms"), home && h("button", { onclick: capture.phone }, "Use a phone"),
-      h("span", { class: "gap" }), changed && h("span", { class: "soft" }, "Changes not saved"),
+      h("button", { class: "main", onclick: recorder.open }, "Record rooms"), h("button", { onclick: () => capture.open() }, "Step by step"), home && h("button", { onclick: capture.phone }, "Use a phone"),
+      h("span", { class: "gap" }), changed && h("span", { class: "soft" }, "Changes not saved"), changed && keeps && h("button", { onclick: guard(async () => { await ask("/api/place", data.place); changed = false; drawTop(); say("Saved on the computer."); }) }, "Save"),
       h("button", { onclick: () => { savePlace(); drawTop(); } }, "Save place file"), h("button", { onclick: saveSim, title: "A MuJoCo scene with solid walls, doors and drawers that move, and typical weights" }, "Save for robot simulator")].filter(Boolean));
   }
 
@@ -220,7 +220,7 @@
       onmove: (seat, here) => { if (!plan) return; const taken = []; for (const pin of pins) pin.at = pin.it.room === here ? seat(aim(pin.it)) : null;
         for (const { node, at } of [...pins].sort((a, b) => (a.at?.[2] ?? 99) - (b.at?.[2] ?? 99))) { node.hidden = !at || at[0] < 3 || at[0] > 97 || at[1] < 10 || at[1] > 86; if (node.hidden) continue; const w = node.offsetWidth, x = Math.max(6, Math.min(innerWidth - w - 6, (at[0] * innerWidth) / 100 - w / 2)); let y = (at[1] * innerHeight) / 100; for (let n = 0; n < 12; n += 1) { const hit = taken.find((t) => x < t.x + t.w + 4 && x + w + 4 > t.x && Math.abs(y - t.y) < 28); if (!hit) break; y = hit.y - 29; } taken.push({ x, y, w }); node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; } } });
     const out = (event) => { if (event.key === "Escape") { leave(); draw(); } }, leave = () => { if (!walking) return; walking = null; tour.stop(); box.remove(); removeEventListener("keydown", out); };
-    const box = h("div", { class: "walk", role: "dialog", "aria-modal": "true", "aria-label": "Walk around" }, tour.canvas, wait, pins.map((pin) => pin.node), h("div", { class: "over" }, name, h("button", { onclick: () => { leave(); draw(); } }, "Back to the plan"), h("span", { class: "help" }, "W A S D to walk, drag to look, or select the floor")),
+    const box = h("div", { class: "walk", role: "dialog", "aria-modal": "true", "aria-label": "Walk around" }, tour.canvas, wait, pins.map((pin) => pin.node), h("div", { class: "over" }, name, h("button", { onclick: () => { leave(); draw(); } }, "Back to the plan"), h("span", { class: "help" }, matchMedia("(pointer: coarse)").matches ? "Drag to look, tap the floor to walk" : "W A S D to walk, drag to look, or select the floor")),
       h("div", { class: "rooms" }, data.place.rooms.map((r) => h("button", { "data-room": r.id, "aria-pressed": "false", onclick: () => { tour.go(r.id); tour.canvas.focus(); } }, r.name))));
     walking = tour; document.body.append(box); addEventListener("keydown", out); tour.canvas.focus();
   }
@@ -229,13 +229,14 @@
   addEventListener("beforeunload", (event) => { if (changed) event.preventDefault(); });
   let sized = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - sized) < 40 || !data || walking) return; sized = innerWidth; draw(); });
   const capture = window.franklinCapture({ h, ask, raw, say, guard, kinds, show: (made) => swap(async () => ({ ...made, unsaved: true })) });
+  const recorder = window.franklinRecord({ h, ask, say, guard, walk, keeps: () => keeps, name: () => data.place.name, show: (made, saved) => swap(async () => ({ ...made, unsaved: !saved })) }, capture);
   (async () => {
-    try { [data, examples] = await Promise.all([ask("/api/place"), ask("/api/examples")]); } catch (error) {
+    try { [data, examples] = await Promise.all([ask("/api/place"), ask("/api/examples")]); keeps = Boolean(data.keeps); } catch (error) {
       const last = keep.get("franklin-last"); if (!error.away || !last) { say(error.message); if (error.away) byId("stage").append(h("p", {}, "The computer that runs Franklin Environments cannot be reached. Check that it is on and that the app is running there.")); return; }
-      data = JSON.parse(last); byId("top").before(h("p", { class: "away", role: "status" }, "The computer cannot be reached. This is the place as last seen on this device, and changes will not work.", h("button", { onclick: () => location.reload() }, "Try again")));
+      data = JSON.parse(last); offline = true; byId("top").before(h("p", { class: "away", role: "status" }, "The computer cannot be reached. This is the place as last seen on this device, and changes will not work.", h("button", { onclick: () => location.reload() }, "Try again")));
     }
-    draw(); if (invited) capture.open("pictures");
-    window.environments = { get data() { return data; }, get tour() { return walking; }, pick, placeFrom, openFile, capture };
+    draw(); if (!home && !offline) recorder.open(); // A phone opens ready to record.
+    window.environments = { get data() { return data; }, get tour() { return walking; }, pick, placeFrom, openFile, capture, recorder };
   })();
   if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();

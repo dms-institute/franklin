@@ -23,16 +23,16 @@ window.franklinCapture = (kit) => {
   const update = async (values) => { scan = await ask("/api/scan", { rooms: scan.rooms.map(({ id, name: called, use }) => ({ id, name: called, use })), ...values }); answer = null; draw(); };
 
   // Step 1
-  async function print(first, rooms) {
-    const [walls, floors] = await Promise.all([ask(`/api/scan/sheets?first=${first}&count=${Math.min(60, rooms * 6)}`), ask(`/api/scan/sheets?first=${Math.min(181 + Math.floor((first - 1) / 6), 201 - rooms)}&count=${rooms}`)]);
-    const pages = [...walls.filter((one) => !one.floor), ...floors].map((one) => { const code = h("div", { class: "code" }); code.innerHTML = one.svg; return h("section", {}, h("p", {}, one.floor ? "Lay flat on the floor" : "This edge up ↑"), code, h("p", {}, h("b", {}, `Sheet ${one.id}`), one.floor ? " for the floor" : " for a wall"), h("small", {}, "The black square should be 150 mm wide. Measure it, and enter what you measured in the app.")); });
+  async function print(first, rooms) { // Each room has its own numbers, so that the sheets tell which room a picture shows.
+    const [walls, floors] = await Promise.all([ask(`/api/scan/sheets?first=${first * 6 - 5}&count=${rooms * 6}`), ask(`/api/scan/sheets?first=${180 + first}&count=${rooms}`)]);
+    const set = (one) => (one.floor ? one.id - 180 : Math.ceil(one.id / 6)), pages = [...walls, ...floors].sort((a, b) => set(a) - set(b)).map((one) => { const code = h("div", { class: "code" }); code.innerHTML = one.svg; return h("section", {}, h("p", {}, one.floor ? "Lay flat on the floor" : "This edge up ↑"), code, h("p", {}, h("b", {}, `Room ${set(one)} · Sheet ${one.id}`), one.floor ? " for the floor" : " for a wall"), h("small", {}, "The black square should be 150 mm wide. Measure it, and enter what you measured in the app.")); });
     const paper = h("div", { class: "paper", style: { "--cell": "18.75mm" } }, pages); document.body.append(paper); const done = () => { paper.remove(); removeEventListener("afterprint", done); }; addEventListener("afterprint", done); window.print();
   }
   function sheets() {
-    const rooms = h("input", { type: "number", min: 1, max: 10, value: Math.max(1, Math.min(10, scan.rooms.length || 1)) }), first = h("input", { type: "number", min: 1, max: 175, value: 1 }), square = h("input", { type: "number", min: 40, max: 1000, step: .5, value: scan.square_mm, onchange: guard(() => update({ square_mm: Number(square.value) })) });
+    const rooms = h("input", { type: "number", min: 1, max: 10, value: Math.max(1, Math.min(10, scan.rooms.length || 1)) }), first = h("input", { type: "number", min: 1, max: 20, value: 1 }), square = h("input", { type: "number", min: 40, max: 1000, step: .5, value: scan.square_mm, onchange: guard(() => update({ square_mm: Number(square.value) })) });
     return [h("h2", {}, "Print and hang the sheets"), h("p", {}, "Plain walls give a camera nothing to hold on to. Each printed sheet has its own pattern of a known size, so pictures of them give true measurements."),
-      h("ol", {}, h("li", {}, "Print on A4 or Letter at 100%, not “fit to page”."), h("li", {}, "In every room, tape at least one sheet to each of the four walls, flat, with the arrow up. Two on each long wall is better."), h("li", {}, "Lay one floor sheet flat on the floor of at least one room. One in each room is better.")),
-      h("div", { class: "row fields" }, h("label", {}, "Rooms to measure", rooms), h("label", {}, "First sheet number", first), h("button", { class: "main", onclick: guard(() => print(Number(first.value), Number(rooms.value))) }, "Print sheets")),
+      h("ol", {}, h("li", {}, "Print on A4 or Letter at 100%, not “fit to page”."), h("li", {}, "Each room gets its own set, marked with the room: six for the walls and one for the floor. Do not mix sets, because the sheets tell the app which room it sees."), h("li", {}, "Tape at least one sheet to each of the four walls, flat, with the arrow up. Put the other two on the long walls."), h("li", {}, "Lay one floor sheet flat on the floor of at least one room. One in each room is better.")),
+      h("div", { class: "row fields" }, h("label", {}, "Rooms to measure", rooms), h("label", {}, "First room number", first), h("button", { class: "main", onclick: guard(() => print(Math.min(20, Math.max(1, Math.round(first.value))), Math.min(10, 21 - first.value, Math.max(1, Math.round(rooms.value))))) }, "Print sheets")),
       h("div", { class: "row fields" }, h("label", {}, "Black square, as measured on paper (mm)", square)), h("p", { class: "soft" }, "Measure one printed square with a ruler. Every size in the result depends on this number."),
       h("div", { class: "row" }, h("button", { onclick: () => go("pictures") }, "The sheets are up"))];
   }
@@ -56,8 +56,8 @@ window.franklinCapture = (kit) => {
   }
   const outline = (sheets) => svg(sheets.flatMap(({ id, corners }) => { const at = corners.map(([x, y]) => [x * 1000, y * 1000]), mid = at.reduce((sum, p) => [sum[0] + p[0] / 4, sum[1] + p[1] / 4], [0, 0]); return [["polygon", { points: at.map((p) => p.join(",")).join(" ") }], ["circle", { cx: mid[0], cy: mid[1], r: 0, "data-id": id }]]; }), "0 0 1000 1000", { preserveAspectRatio: "none" });
   async function jpeg(source, w, h_) { const k = Math.min(1, LONG / Math.max(w, h_)), canvas = document.createElement("canvas"); canvas.width = Math.round(w * k); canvas.height = Math.round(h_ * k); const pen = canvas.getContext("2d"); pen.imageSmoothingQuality = "high"; pen.drawImage(source, 0, 0, canvas.width, canvas.height); return new Promise((done) => canvas.toBlob(done, "image/jpeg", .9)); }
-  async function send(blob, lens, moving) {
-    const answered = await kit.raw(`/api/scan/photo?room=${encodeURIComponent(here)}&lens=${lens}&live=${moving ? 1 : 0}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob }), made = await answered.json();
+  async function send(blob, lens, moving, room = here) {
+    const answered = await kit.raw(`/api/scan/photo?room=${encodeURIComponent(room)}&lens=${lens}&live=${moving ? 1 : 0}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob }), made = await answered.json();
     scan = made.state; looked = made; if (made.kept) answer = null; return made;
   }
   const files = guard(async (list) => {
@@ -71,18 +71,19 @@ window.franklinCapture = (kit) => {
     }
     draw(); say(`${plural(used, "picture")} added${empty ? `, ${empty} without a sheet in ${empty === 1 ? "it" : "them"}` : ""}.`);
   });
-  async function film(file) {
+  async function film(file, room = here, told = note) {
     const video = h("video", { muted: true, playsinline: true, preload: "auto" }), url = URL.createObjectURL(file); video.muted = true; let kept = 0;
     try {
       await new Promise((done, fail) => { video.onloadeddata = done; video.onerror = () => fail(new Error("This browser cannot read this video. Take pictures instead.")); video.src = url; });
       const step = Math.max(.4, video.duration / 300);
-      for (let at = 0; at < video.duration; at += step) { await new Promise((done) => { video.onseeked = done; video.currentTime = at; }); const made = await send(await jpeg(video, video.videoWidth, video.videoHeight), "video", true); kept += made.kept ? 1 : 0; note(`Reading the video: ${Math.round((at / video.duration) * 100)}%, ${plural(kept, "picture")} kept`); }
+      for (let at = 0; at < video.duration; at += step) { await new Promise((done) => { video.onseeked = done; video.currentTime = at; }); const made = await send(await jpeg(video, video.videoWidth, video.videoHeight), "video", true, room); kept += made.kept ? 1 : 0; told(`Reading the video: ${Math.round((at / video.duration) * 100)}%, ${plural(kept, "picture")} kept`); }
     } finally { URL.revokeObjectURL(url); }
     return kept;
   }
   const note = (text) => { const line = box?.querySelector("[data-coach]"); if (line) line.textContent = text; };
+  async function camera() { try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } } }); } catch { throw new Error("The camera did not start. Allow it for this page, or take pictures instead."); } }
   const start = guard(async () => {
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } } }); } catch { throw new Error("The camera did not start. Allow it for this page, or take pictures instead."); }
+    stream = await camera();
     if (!box) { stop(); return; }
     looked = null; draw(); const mine = (live += 1), video = box.querySelector("video"); video.srcObject = stream; await video.play();
     // One picture is sent at a time, so a slow network only makes this slower.
@@ -154,5 +155,5 @@ window.franklinCapture = (kit) => {
     }
     paint();
   });
-  return { open, close, phone, get state() { return { scan, answer, tab }; } };
+  return { open, close, phone, camera, film, send, jpeg, outline, coach, svg, forget: () => { urls.clear(); answer = null; }, get state() { return { scan, answer, tab }; } };
 };
