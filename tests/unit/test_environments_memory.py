@@ -321,6 +321,36 @@ def test_http_finds_the_camera(served):
         {"kind": "cup", "from_camera": [0, 0.3, 1.2]}]})[0] == 200
 
 
+def test_one_look_elsewhere_does_not_make_a_new_spot_sure():
+    memory = Memory(flat(), now=T)
+    looks = {"kind": "cup", "size": [0.09, 0.1, 0.09], "tone": [200, 40, 40]}
+    for step in range(3):
+        memory.observe(time=T + step, seen=[{"position": [1, 0.8, 1], **looks}])
+    told = memory.observe(time=T + 9 * HOUR, seen=[
+        {"position": [6, 0.05, 2], "sure": 0.4, **looks}])
+    assert told["seen"][0]["how"] == "moved"
+    answer = memory.where("cup", now=T + 9 * HOUR)
+    assert answer["status"] == "not seen lately" and answer["answers"][0]["certainty"] < 0.4
+
+
+def test_a_thing_named_wrongly_once_is_told_apart_from_the_one_it_was_taken_for():
+    memory = Memory(flat(), now=T)
+    looks = {"size": [0.17, 0.07, 0.17], "tone": [220, 215, 190]}
+    bowl = memory.observe(time=T, seen=[{"kind": "bowl", "position": [1, 0.8, 1], **looks}]
+                          )["seen"][0]["id"]
+    small = {"position": [6, 0.05, 2], "size": [0.13, 0.09, 0.13], "tone": [215, 210, 200]}
+    first = memory.observe(time=T + 9 * HOUR, seen=[{"kind": "bowl", **small}])["seen"][0]
+    assert (first["id"], first["how"]) == (bowl, "moved")
+    for step in range(1, 5):
+        told = memory.observe(time=T + 9 * HOUR + step, seen=[{"kind": "cup", **small}])
+    cup = told["seen"][0]["id"]
+    assert cup != bowl and memory.where("cup", now=T + 10 * HOUR)["answers"][0]["id"] == cup
+    old = memory.where(bowl, now=T + 10 * HOUR)["answers"][0]
+    assert old["position"] == [1, 0.8, 1] and old["moves"] == [] and old["age_s"] == 10 * HOUR
+    assert [c["what"] for c in memory.changes(T + HOUR)["changes"]] == [
+        "moved", "new", "corrected"]
+
+
 def test_http_refuses_what_it_cannot_read(served):
     _, post = served
     assert post("observe", {"time": time.time() + 3600})[0] == 400

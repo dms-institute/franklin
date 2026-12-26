@@ -257,6 +257,8 @@ class Memory:
                 if doubts.get(index):
                     answers[-1]["may_be"] = doubts[index]
         found = {one["id"] for one in answers}
+        for key in found:
+            self._misnamed(key, now.time)
         self._missed(now, eye, share, found)
         self._settle(now.time)
         for one in answers:
@@ -409,7 +411,7 @@ class Memory:
         thing = self.things[key]
         if now.time < (thing["last_seen"] or 0):
             return "older than what is known"
-        was, how = thing["position"], "same"
+        was, how, sd_was = thing["position"], "same", thing["sd_m"]
         if was:
             off = float(np.linalg.norm(at - np.array(was)))
             # Rests on something else, or is farther off than the errors explain.
@@ -427,6 +429,13 @@ class Memory:
         else:
             thing["sd_m"] = max(0.005, sd)
         rested = (thing["on"], thing["inside"])
+        if how != "same":
+            thing["called"] = {}
+            thing["before"] = {name: thing[name] for name in (
+                "size", "tone", "look", "rotation", "real", "eye", "gone", "missed", "looks")} | {
+                    "sd_m": sd_was}
+        word = group(one.kind)
+        thing["called"][word] = thing["called"].get(word, 0) + 1
         thing["position"] = [round(float(v), 4) for v in at]
         if one.rotation or one.turn is not None:
             thing["rotation"] = _quaternion(one)
@@ -447,7 +456,9 @@ class Memory:
         if how != "same":
             self._event(now.time, key, how, **({"from": was} if was else {}),
                         to=thing["position"], room=self._room(thing))
-        doubt = 1 - thing["real"]
+        # That it was real where it stood says nothing about the new spot, which one look may have
+        # got wrong.
+        doubt = 1 - thing["real"] if how == "same" else 1.0
         if not (thing["eye"] and eye and self._from_there(thing, eye, 15)):
             doubt *= 1 - 0.95 * one.sure
         thing |= {"last_seen": now.time, "source": now.source, "gone": None, "missed": 1.0,
@@ -458,6 +469,39 @@ class Memory:
         self._separate(key)
         return how
 
+    def _misnamed(self, key: str, now: float) -> None:
+        """A detector gave a thing a wrong word once, so it was taken for another thing that had
+        moved. Later looks tell. Then the two are taken apart, and
+        the other is known as it was before."""
+        thing = self.things[key]
+        called, own = thing["called"], group(thing["kind"])
+        if thing["piece"] is not None or thing["name"]:
+            return  # A person or a scan said what it is.
+        word = max(called, key=called.get, default=own)
+        if word == own or called[word] < 3 or called[word] < 3 * called.get(own, 0):
+            return
+        if not thing["before"] or not thing["moves"]:
+            thing["kind"] = word  # It was wrongly named from the start.
+            return
+        new = self._blank(word)
+        last = thing["moves"][-1]
+        self.things[new["id"]] = new
+        new |= {name: thing[name] for name in (
+            "position", "rotation", "size", "sd_m", "on", "inside", "tone", "look", "last_seen",
+            "source", "sources", "real", "eye", "called")} | {"first_seen": last["time"]}
+        thing |= thing["before"] | {
+            "position": last["from"], "on": last["off"], "inside": last["out_of"],
+            "last_seen": last["last_seen_there"], "moves": thing["moves"][:-1],
+            "moved": thing["moved"] - 1, "called": {}, "before": None}
+        self._event(now, new["id"], "new", to=new["position"], room=self._room(new),
+                    was_taken_for=key)
+        self._event(now, key, "corrected", to=thing["position"], room=self._room(thing),
+                    was_really=new["id"])
+        for other in self.things.values():
+            if other is not thing and group(other["kind"]) == own and not other["name"] and (
+                    other["first_seen"] or 0) > (thing["last_seen"] or 0):
+                other["may_be"] = sorted({*other["may_be"], key})
+
     def _new(self, one: Seen, at: np.ndarray, sd: float, now: Observation, eye: Eye | None,
              doubts: list[str]) -> str:
         thing = self._blank(group(one.kind) if group(one.kind) in MOVES_H else one.kind)
@@ -467,7 +511,8 @@ class Memory:
                   "size": [round(v, 4) for v in one.size] if one.size else None,
                   "source": now.source, "sources": [now.source], "real": 0.95 * one.sure,
                   "eye": [round(float(v), 3) for v in eye.at] if eye else None,
-                  "may_be": doubts, "known_spot": self._unknown(at, now.time) < 1}
+                  "may_be": doubts, "known_spot": self._unknown(at, now.time) < 1,
+                  "called": {group(one.kind): 1}}
         self.things[key] = thing
         self._describe(thing, one, now)
         thing["on"], thing["inside"] = self._rests(thing, one)
@@ -486,7 +531,8 @@ class Memory:
                 "size": None, "sd_m": 0.05, "on": None, "inside": None, "open": False,
                 "tone": None, "look": None, "first_seen": None, "last_seen": None,
                 "source": None, "sources": [], "real": 0.99, "eye": None, "gone": None,
-                "missed": 1.0, "looks": [], "moves": [], "moved": 0, "facts": {},
+                "missed": 1.0, "looks": [], "moves": [], "moved": 0, "called": {},
+                "before": None, "facts": {},
                 "may_be": [], "known_spot": False, "moves_every_h": None,
                 "piece": None}
 
@@ -594,7 +640,7 @@ class Memory:
         thing["moved"] += 1 + other["moved"]
         keep = {name: other[name] for name in (
             "position", "rotation", "size", "sd_m", "on", "inside", "tone", "look", "last_seen",
-            "source", "real", "eye", "missed", "looks") if other[name] is not None
+            "source", "real", "eye", "missed", "looks", "called") if other[name] is not None
             or name in ("on", "inside")}
         thing |= keep | {"gone": None, "may_be": [], "name": thing["name"] or other["name"],
                          "facts": other["facts"] | thing["facts"],

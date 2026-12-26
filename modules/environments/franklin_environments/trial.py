@@ -365,7 +365,7 @@ class Walker:
         self.flat, self.memory, self.finder, self.depth = flat, memory, finder, depth
         self.rng = np.random.default_rng(seed)
         self.owner: dict[str, list[int | None]] = {}
-        self.wrong = self.right = self.false_gone = self.gone = 0
+        self.wrong = self.twins = self.right = self.false_gone = self.gone = 0
         self.errors: dict[str, list[tuple[float, float, float]]] = {}
         self.lost = self.frames = 0
 
@@ -409,11 +409,18 @@ class Walker:
                     self.right += 1
                 else:
                     self.wrong += 1
+                    self.twins += _twins(self.flat.bodies[body], self.flat.bodies[
+                        max(set(past), key=past.count)])
             self.owner.setdefault(one["id"], []).append(body)
         for event in made["events"]:
             if event["what"] == "moved" and event.get("was_called"):
                 self.owner.setdefault(event["id"], []).extend(
                     self.owner.pop(event["was_called"], []))
+            if event["what"] == "new" and event.get("was_taken_for"):
+                past = self.owner.get(event["was_taken_for"], [])
+                last = next((b for b in reversed(past) if b is not None), None)
+                self.owner[event["id"]] = [last] * 3
+                self.owner[event["was_taken_for"]] = [b for b in past if b != last]
         for key in made["gone"]:
             self.gone += 1
             body = self.body(key)
@@ -425,6 +432,12 @@ class Walker:
     def body(self, key: str) -> Body | None:
         past = [b for b in self.owner.get(key, []) if b is not None]
         return self.flat.bodies[max(set(past), key=past.count)] if past else None
+
+
+def _twins(one: Body, two: Body) -> bool:
+    """Whether nothing but their place tells two things apart."""
+    return one is not two and one.kind == two.kind and max(
+        abs(a - b) for a, b in zip(one.tone, two.tone, strict=True)) < 10
 
 
 def _figures(rows: list[tuple[float, float, float]]) -> dict[str, float]:
@@ -454,13 +467,27 @@ def run(seed: int, depth: bool = True, hours: float = 3.0) -> dict[str, Any]:
     walker.finder.lose()
     end = walker.walk(end + hours * 3600)
     after = _placed(walker, end)
-    noticed, confident, hidden_ok = 0, 0, 0
+    noticed, confident, hidden_ok, twins, wrong = 0, 0, 0, 0, []
     for i in chosen:
         body = flat.bodies[i]
         mine = [t for t in memory.all(end) if walker.body(t["id"]) is body]
         stale = [t for t in mine if t["position"] and t["certainty"] >= 0.5
                  and (body.hidden or math.dist(t["position"], body.at) > 0.3)]
+        # Two chairs that look the same cannot be told apart. The record is then of the other one.
+        other = [t for t in stale if any(
+            _twins(body, b) and not b.hidden and math.dist(t["position"], b.at) < 0.3
+            for b in flat.bodies)]
+        twins += bool(other)
+        stale = [t for t in stale if t not in other]
         confident += bool(stale)
+        wrong += [{"kind": body.kind, "hidden": body.hidden, "on": t["on"], "is_on": body.on,
+                   "off_m": round(math.dist(t["position"], body.at), 2), "id": t["id"],
+                   "certainty": t["certainty"], "age_s": t["age_s"],
+                   "looks": t.get("looked_and_missed", 0), "at": t["position"],
+                   "size": t["size"],
+                   "is_at": [round(float(v), 2) for v in body.at],
+                   "others": [(o["id"], o["status"]) for o in mine if o is not t]}
+                  for t in stale]
         if body.hidden:
             hidden_ok += not stale
         else:
@@ -472,8 +499,10 @@ def run(seed: int, depth: bool = True, hours: float = 3.0) -> dict[str, Any]:
             "first": first, "after": after, "moved": len(chosen),
             "moved_and_known_and_in_sight": len(seen_moved), "noticed": noticed,
             "taken_out_of_sight": HIDDEN, "of_these_not_confidently_wrong": hidden_ok,
-            "confidently_wrong_after": confident, "matches": walker.right + walker.wrong,
-            "wrong_matches": walker.wrong, "gone": walker.gone, "gone_wrong": walker.false_gone,
+            "confidently_wrong_after": confident, "a_twin_taken_for_it": twins, "wrong": wrong,
+            "matches": walker.right + walker.wrong, "wrong_matches": walker.wrong,
+            "of_these_between_twins": walker.twins, "gone": walker.gone,
+            "gone_wrong": walker.false_gone,
             "certainty_when_moved": sorted(round(sure_before[i], 2) for i in chosen
                                            if i in sure_before),
             "pictures": walker.frames, "lost": walker.lost, "camera": walker.errors}
@@ -560,7 +589,8 @@ def total(rows: list[dict[str, Any]], bare: list[dict[str, Any]]) -> dict[str, A
         **{key: add(key) for key in (
             "known_after_first_walk", "moved", "moved_and_known_and_in_sight", "noticed",
             "taken_out_of_sight", "of_these_not_confidently_wrong", "confidently_wrong_after",
-            "matches", "wrong_matches", "gone", "gone_wrong", "pictures", "lost")},
+            "a_twin_taken_for_it", "matches", "wrong_matches", "of_these_between_twins", "gone",
+            "gone_wrong", "pictures", "lost")},
         "duplicates_after": sum(row["after"]["duplicates"] for row in rows),
         "not_real_after": sum(row["after"]["not_real"] for row in rows),
         "sure_but_over_30_cm_off": sum(row["after"]["sure_but_over_30_cm_off"] for row in rows),
