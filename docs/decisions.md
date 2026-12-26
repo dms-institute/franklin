@@ -2913,8 +2913,8 @@ list. Public visitors get no hosted AI; the panel links to the local setup guide
 
 David approved publishing the Nano surrogate, neural-field, medium and optical
 files on 2026-12-26, in support of open source mind uploading. Public code
-already imported them. The acoustoelectric check and the two Nano examples were
-not part of that decision and stay out until separately approved.
+already imported them. He then approved the acoustoelectric check and the two Nano
+examples as well, so no Nano module file is held back.
 
 The Bio viewer page and the tissue sheet arithmetic are written for this
 repository from what the public callers need.
