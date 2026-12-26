@@ -7064,7 +7064,7 @@
       "exports": {
         "head": {
           "instance_id": "head",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7075,7 +7075,7 @@
         },
         "l_ankle_br": {
           "instance_id": "l_ankle_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7086,7 +7086,7 @@
         },
         "l_foot": {
           "instance_id": "l_foot",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7097,7 +7097,7 @@
         },
         "l_forearm": {
           "instance_id": "l_forearm",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7108,7 +7108,7 @@
         },
         "l_hand": {
           "instance_id": "l_hand",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7119,7 +7119,7 @@
         },
         "l_hip_roll_br": {
           "instance_id": "l_hip_roll_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7130,7 +7130,7 @@
         },
         "l_hip_yaw_br": {
           "instance_id": "l_hip_yaw_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7141,7 +7141,7 @@
         },
         "l_sh_pitch_br": {
           "instance_id": "l_sh_pitch_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7152,7 +7152,7 @@
         },
         "l_sh_roll_br": {
           "instance_id": "l_sh_roll_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7163,7 +7163,7 @@
         },
         "l_shank": {
           "instance_id": "l_shank",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7174,7 +7174,7 @@
         },
         "l_thigh": {
           "instance_id": "l_thigh",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7185,7 +7185,7 @@
         },
         "l_upper_arm": {
           "instance_id": "l_upper_arm",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7196,7 +7196,7 @@
         },
         "l_wrist_br": {
           "instance_id": "l_wrist_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7207,7 +7207,7 @@
         },
         "neck": {
           "instance_id": "neck",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7218,7 +7218,7 @@
         },
         "pelvis": {
           "instance_id": "pelvis",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7229,7 +7229,7 @@
         },
         "r_ankle_br": {
           "instance_id": "r_ankle_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7240,7 +7240,7 @@
         },
         "r_foot": {
           "instance_id": "r_foot",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7251,7 +7251,7 @@
         },
         "r_forearm": {
           "instance_id": "r_forearm",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7262,7 +7262,7 @@
         },
         "r_hand": {
           "instance_id": "r_hand",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7273,7 +7273,7 @@
         },
         "r_hip_roll_br": {
           "instance_id": "r_hip_roll_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7284,7 +7284,7 @@
         },
         "r_hip_yaw_br": {
           "instance_id": "r_hip_yaw_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7295,7 +7295,7 @@
         },
         "r_sh_pitch_br": {
           "instance_id": "r_sh_pitch_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7306,7 +7306,7 @@
         },
         "r_sh_roll_br": {
           "instance_id": "r_sh_roll_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7317,7 +7317,7 @@
         },
         "r_shank": {
           "instance_id": "r_shank",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7328,7 +7328,7 @@
         },
         "r_thigh": {
           "instance_id": "r_thigh",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7339,7 +7339,7 @@
         },
         "r_upper_arm": {
           "instance_id": "r_upper_arm",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7350,7 +7350,7 @@
         },
         "r_wrist_br": {
           "instance_id": "r_wrist_br",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7361,7 +7361,7 @@
         },
         "torso": {
           "instance_id": "torso",
-          "path": "/home/david/Projects/Franklin/artifacts/fh1_humanoid.step",
+          "path": "artifacts/fh1_humanoid.step",
           "process": {
             "kind": "compound_step",
             "status": "estimated"
@@ -7827,7 +7827,7 @@
     "requirement_records": []
   },
   "author": "mcp",
-  "content_sha256": "e0600f75122ebf513b8ec9f17e3cf25c4bbd965a362f6797f7ef0fa7fdb59541",
+  "content_sha256": "7683076c92c66c4f7889f8f7a0e3819a2b20fda9f0ddf51d27c9a65582f01361",
   "created_utc": "2026-07-29T15:25:28+00:00",
   "document_id": "fh1_humanoid",
   "notes": "",
