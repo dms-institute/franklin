@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .drawing import drawing
+from .drawing import drawings, main_level
 from .place import Place
 
 if TYPE_CHECKING:
@@ -24,8 +24,8 @@ SCRIPT = """
 globalThis.window = globalThis;
 for (const name of ["house-plan.js", "house-things.js", "house-sim.js"]) require("./" + name);
 let text = ""; process.stdin.on("data", (part) => { text += part; }).on("end", async () => {
-  const { rooms, rows, real } = JSON.parse(text); rooms.real = real;
-  const made = await houseSim.save(rooms, rows, { unit: real.unit, high: real.high });
+  const levels = JSON.parse(text); for (const one of levels) one.rooms.real = one.real;
+  const made = await houseSim.tall(levels);
   process.stdout.write(Buffer.from(await made.blob.arrayBuffer()));
 });
 """
@@ -92,12 +92,20 @@ def _with_things(packed: bytes, memory: Memory, now: float | None) -> bytes:
     return out.getvalue()
 
 
+def stack(place: Place) -> list[dict[str, Any]]:
+    """The levels as the drawing code takes them, the one with the entrance first."""
+    main = main_level(place)
+    return [one["drawing"] | {"name": one["name"], "y": one["y"],
+                              "first": f"level{one['level']}".replace("-", "b")}
+            for one in sorted(drawings(place), key=lambda one: one["level"] != main)]
+
+
 def _scene(place: Place) -> bytes:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("Node 18 or later is needed to write a simulator file. "
                            "The viewer can also save one, without Node.")
-    made = subprocess.run([node, "-e", SCRIPT], cwd=WEB, input=json.dumps(drawing(place)).encode(),
+    made = subprocess.run([node, "-e", SCRIPT], cwd=WEB, input=json.dumps(stack(place)).encode(),
                           capture_output=True, timeout=600, check=False)
     if made.returncode or not made.stdout.startswith(b"PK"):
         last = made.stderr.decode(errors="replace").strip().splitlines()[-1:] or ["no output"]

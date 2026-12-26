@@ -16,6 +16,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: 
 #stage { padding: 14px 16px; min-width: 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
 .bar h1 { font-size: 19px; margin: 0 12px 0 0; } .bar .gap { flex: 1; }
+.levels { display: inline-flex; margin-right: 10px; } .levels button + button { border-left: 0; } .levels button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--blue); }
+.wall { position: absolute; z-index: 2; padding: 0; background: none; border: 0; touch-action: none; } .wall::before { content: ""; position: absolute; background: var(--blue); opacity: .75; } .wall.up { width: 22px; margin-left: -11px; cursor: ew-resize; } .wall.up::before { left: 9px; width: 4px; top: 8px; bottom: 8px; } .wall.flat { height: 22px; margin-top: -11px; cursor: ns-resize; } .wall.flat::before { top: 9px; height: 4px; left: 8px; right: 8px; } .wall:hover::before, .wall.chosen::before { background: #fff; opacity: 1; } .wall[data-by]:not([data-by=""])::after { content: attr(data-by); position: absolute; left: 50%; top: 50%; background: #15181d; padding: 2px 7px; white-space: nowrap; }
 .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; background: var(--of, var(--soft)); }
 .plan { position: relative; width: 100%; max-width: calc((100vh - 130px) * var(--ratio)); margin: 0 auto; background: #12161d; overflow: hidden; }
 .plan > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -36,9 +38,9 @@ ul { list-style: none; margin: 0; padding: 0; } li + li { border-top: 1px solid 
 li button { display: flex; gap: 8px; align-items: baseline; width: 100%; background: none; border: 0; padding: 7px 2px; text-align: left; } li button:hover { background: var(--rise); } li small { margin-left: auto; color: var(--soft); text-align: right; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .gauge { width: 100%; background: none; border: 0; padding: 5px 0; display: block; text-align: left; }
-.gauge span { display: flex; justify-content: space-between; gap: 10px; } .gauge em { font-style: normal; color: var(--soft); white-space: nowrap; }
+div.gauge { cursor: default; } .gauge span { display: flex; justify-content: space-between; gap: 10px; } .gauge em { font-style: normal; color: var(--soft); white-space: nowrap; }
 .gauge i { display: block; position: relative; height: 7px; margin-top: 4px; background: #2a3038; } .gauge i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(min(var(--share), 1) * 100%); background: var(--shade, #8d99a8); }
-.gauge i::after { content: ""; position: absolute; left: calc(var(--limit) * 100%); top: -3px; bottom: -3px; width: 2px; background: #fff; }
+.gauge i:not(.free)::after { content: ""; position: absolute; left: calc(var(--limit) * 100%); top: -3px; bottom: -3px; width: 2px; background: #fff; }
 details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; } summary { cursor: pointer; } pre { white-space: pre-wrap; max-height: 300px; overflow: auto; background: var(--back); padding: 10px; font-size: 12px; } code { font-size: 12px; }
 #say { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #262c35; border: 1px solid #4a5462; padding: 9px 16px; max-width: 90vw; z-index: 30; } #say:empty { display: none; }
 .walk { position: fixed; inset: 0; background: #0d0f12; z-index: 20; } .walk canvas { width: 100%; height: 100%; display: block; }

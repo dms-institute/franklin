@@ -49,8 +49,15 @@ def words(place: Place, made: dict) -> str:
         elif row["verdict"] == "low":
             lines.append(f"  AIR      {row['name']}: about {row['now']['flow_m3_s']:.3f} m3/s now, "
                          f"needs {row['needs_m3_s']:.3f}")
+    lines += [f"  WATER    {names[row['outlet']]}: {max(0, row['kpa']):.0f} kPa while it runs, "
+              f"needs {row['needs_kpa']:.0f}" if row["verdict"] == "low" else
+              f"  WATER    {names[row['outlet']]}: the pressure does not reach it"
+              for row in made["water"] if row["verdict"] in {"low", "short"}]
     if len(lines) == 1:
         lines.append("  Nothing needs attention.")
+    if made["heat"] and made["heat"]["watts"] is not None:
+        lines.append(f"  Heat loss: {'at least ' if made['heat']['at_least'] else ''}"
+                     f"{made['heat']['watts']:.0f} W")
     count = len(made["missing"])
     lines.append(f"  {count or 'No'} {'fact is' if count == 1 else 'facts are'} "
                  "missing from the file")

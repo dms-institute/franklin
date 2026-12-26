@@ -18,11 +18,12 @@ from urllib.parse import parse_qs, urlsplit
 
 from physical_agent.harness_gate import acknowledge_harness, harness_instructions_payload
 
-from .drawing import drawing
+from .drawing import drawings, main_level
 from .place import KINDS, Place, load, parse, write_private
 from .readings import Readings
 from .report import report
 from .systems import find_cause
+from .walls import lines, move
 
 WEB = Path(__file__).resolve().parent / "web"
 JS, LIMIT = "text/javascript; charset=utf-8", 8_000_000
@@ -203,10 +204,25 @@ def _square(text: str) -> str | None:
     return f"{len(cells)} {dark}"
 
 
+def _wall(asked: dict[str, Any]) -> dict[str, Any]:
+    if set(asked) - {"level"} != {"place", "axis", "c", "at", "to"} or asked["axis"] not in (
+            "x", "z"):
+        raise ValueError("Send the place, and the wall's axis, c and at, and where it moves to.")
+    given = {key: asked.get(key, 0) for key in ("c", "at", "to", "level")}
+    if any(isinstance(v, bool) or not isinstance(v, int | float) for v in given.values()):
+        raise ValueError("c, at, to and level are numbers.")
+    return given | {"axis": asked["axis"]}
+
+
 def view(place: Place) -> dict[str, Any]:
     layers = {kind: layer for kind, layer in KINDS.items()}
-    return {"place": place.as_dict(), "drawing": drawing(place), "report": report(place),
-            "layers": layers}
+    levels = drawings(place)
+    first = main_level(place)
+    made = {"place": place.as_dict(), "report": report(place), "layers": layers, "level": first,
+            "drawing": next(one["drawing"] for one in levels if one["level"] == first),
+            "walls": [{key: line[key] for key in ("level", "axis", "c", "a", "b", "rooms")}
+                      for one in levels for line in lines(place, one["level"])]}
+    return made | ({"levels": levels} if len(levels) > 1 else {})
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -435,6 +451,8 @@ class Handler(BaseHTTPRequestHandler):
             self.give({"taken": len(rows), "new": len(fresh)})
         elif route == "/api/view":
             self.give(view(parse(asked)))
+        elif route == "/api/wall":
+            self.give(view(move(parse(asked.get("place")), **_wall(asked))))
         elif route == "/api/place":
             self.keep(parse(asked))
         elif route == "/api/cause":

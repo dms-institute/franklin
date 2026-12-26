@@ -1,0 +1,1278 @@
+{
+ "schema": "franklin.environments.place.v1",
+ "name": "Example townhouse",
+ "source": "Made up for this example. No real home was measured, and every size, load, pipe, heat loss value and sensor is synthetic.",
+ "ceiling_m": 2.5,
+ "rooms": [
+  {
+   "id": "living",
+   "name": "Living room",
+   "use": "living",
+   "box": [
+    0.0,
+    0.0,
+    6.0,
+    8.0
+   ],
+   "scanned": true,
+   "outline": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.0,
+     0.0
+    ],
+    [
+     6.0,
+     4.2
+    ],
+    [
+     3.6,
+     4.2
+    ],
+    [
+     3.6,
+     8.0
+    ],
+    [
+     0.0,
+     8.0
+    ]
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "use": "kitchen",
+   "box": [
+    6.0,
+    0.0,
+    4.0,
+    4.2
+   ],
+   "floor": "tile",
+   "scanned": true,
+   "outline": [
+    [
+     6.0,
+     0.0
+    ],
+    [
+     8.6,
+     0.0
+    ],
+    [
+     10.0,
+     1.4
+    ],
+    [
+     10.0,
+     4.2
+    ],
+    [
+     6.0,
+     4.2
+    ]
+   ]
+  },
+  {
+   "id": "hall",
+   "name": "Hall",
+   "use": "hall",
+   "box": [
+    3.6,
+    4.2,
+    3.4,
+    3.8
+   ],
+   "scanned": true
+  },
+  {
+   "id": "shower-room",
+   "name": "Shower room",
+   "use": "bath",
+   "box": [
+    7.0,
+    4.2,
+    3.0,
+    3.8
+   ],
+   "floor": "tile",
+   "scanned": true
+  },
+  {
+   "id": "bedroom",
+   "name": "Bedroom",
+   "use": "bed",
+   "box": [
+    0.0,
+    0.0,
+    6.0,
+    4.2
+   ],
+   "scanned": true,
+   "level": 1
+  },
+  {
+   "id": "study",
+   "name": "Study",
+   "use": "office",
+   "box": [
+    6.0,
+    0.0,
+    4.0,
+    4.2
+   ],
+   "scanned": true,
+   "outline": [
+    [
+     6.0,
+     0.0
+    ],
+    [
+     8.6,
+     0.0
+    ],
+    [
+     10.0,
+     1.4
+    ],
+    [
+     10.0,
+     4.2
+    ],
+    [
+     6.0,
+     4.2
+    ]
+   ],
+   "level": 1
+  },
+  {
+   "id": "landing",
+   "name": "Landing",
+   "use": "hall",
+   "box": [
+    3.6,
+    4.2,
+    3.4,
+    3.8
+   ],
+   "scanned": true,
+   "level": 1
+  },
+  {
+   "id": "nursery",
+   "name": "Small bedroom",
+   "use": "bed",
+   "box": [
+    0.0,
+    4.2,
+    3.6,
+    3.8
+   ],
+   "scanned": true,
+   "level": 1
+  },
+  {
+   "id": "bathroom",
+   "name": "Bathroom",
+   "use": "bath",
+   "box": [
+    7.0,
+    4.2,
+    3.0,
+    3.8
+   ],
+   "floor": "tile",
+   "scanned": true,
+   "level": 1
+  }
+ ],
+ "parts": [
+  {
+   "id": "service",
+   "name": "Electric service",
+   "kind": "supply",
+   "room": "hall",
+   "at": [
+    12.0,
+    96.0
+   ],
+   "volts": 230.0
+  },
+  {
+   "id": "panel",
+   "name": "Breaker panel",
+   "kind": "panel",
+   "room": "hall",
+   "at": [
+    8.0,
+    40.0
+   ],
+   "fed_by": [
+    "service"
+   ]
+  },
+  {
+   "id": "b-kitchen",
+   "name": "Kitchen breaker",
+   "kind": "breaker",
+   "room": "hall",
+   "at": [
+    8.0,
+    40.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-lights",
+   "name": "Lights breaker",
+   "kind": "breaker",
+   "room": "hall",
+   "at": [
+    8.0,
+    40.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 10.0
+  },
+  {
+   "id": "b-up",
+   "name": "Upstairs breaker",
+   "kind": "breaker",
+   "room": "hall",
+   "at": [
+    8.0,
+    40.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "fridge-m",
+   "name": "Fridge",
+   "kind": "appliance",
+   "room": "kitchen",
+   "at": [
+    90.0,
+    90.0
+   ],
+   "fed_by": [
+    "b-kitchen"
+   ],
+   "watts": 150.0
+  },
+  {
+   "id": "oven",
+   "name": "Oven",
+   "kind": "appliance",
+   "room": "kitchen",
+   "at": [
+    18.0,
+    90.0
+   ],
+   "fed_by": [
+    "b-kitchen"
+   ],
+   "watts": 2400.0
+  },
+  {
+   "id": "living-light",
+   "name": "Living room light",
+   "kind": "light",
+   "room": "living",
+   "at": [
+    45.0,
+    26.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 18.0
+  },
+  {
+   "id": "dining-light",
+   "name": "Table light",
+   "kind": "light",
+   "room": "living",
+   "at": [
+    32.0,
+    81.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 12.0
+  },
+  {
+   "id": "kitchen-light",
+   "name": "Kitchen light",
+   "kind": "light",
+   "room": "kitchen",
+   "at": [
+    45.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 18.0
+  },
+  {
+   "id": "hall-light",
+   "name": "Hall light",
+   "kind": "light",
+   "room": "hall",
+   "at": [
+    35.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 9.0
+  },
+  {
+   "id": "bedroom-light",
+   "name": "Bedroom light",
+   "kind": "light",
+   "room": "bedroom",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-up"
+   ],
+   "watts": 12.0
+  },
+  {
+   "id": "study-light",
+   "name": "Study light",
+   "kind": "light",
+   "room": "study",
+   "at": [
+    45.0,
+    55.0
+   ],
+   "fed_by": [
+    "b-up"
+   ],
+   "watts": 12.0
+  },
+  {
+   "id": "landing-light",
+   "name": "Landing light",
+   "kind": "light",
+   "room": "landing",
+   "at": [
+    35.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-up"
+   ],
+   "watts": 9.0
+  },
+  {
+   "id": "study-outlet",
+   "name": "Study outlet",
+   "kind": "outlet",
+   "room": "study",
+   "at": [
+    60.0,
+    6.0
+   ],
+   "fed_by": [
+    "b-up"
+   ],
+   "watts": 120.0
+  },
+  {
+   "id": "smoke",
+   "name": "Smoke alarm",
+   "kind": "alarm",
+   "room": "landing",
+   "at": [
+    45.0,
+    20.0
+   ],
+   "fed_by": [
+    "b-up"
+   ],
+   "every_days": 365,
+   "serviced": "2026-03-02",
+   "watts": 1.0
+  },
+  {
+   "id": "water-main",
+   "name": "Water main",
+   "kind": "main",
+   "room": "shower-room",
+   "at": [
+    8.0,
+    92.0
+   ],
+   "height_m": 0.3,
+   "pressure_kpa": 300.0
+  },
+  {
+   "id": "heater",
+   "name": "Water heater",
+   "kind": "heater",
+   "room": "shower-room",
+   "at": [
+    8.0,
+    70.0
+   ],
+   "fed_by": [
+    "water-main"
+   ],
+   "watts": 2000.0,
+   "pipe": {
+    "length_m": 3.0,
+    "bore_mm": 20.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 4.0
+   },
+   "height_m": 1.2
+  },
+  {
+   "id": "k-tap",
+   "name": "Kitchen tap",
+   "kind": "tap",
+   "room": "kitchen",
+   "at": [
+    40.0,
+    8.0
+   ],
+   "fed_by": [
+    "water-main"
+   ],
+   "pipe": {
+    "length_m": 11.0,
+    "bore_mm": 13.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 9.0
+   },
+   "height_m": 1.1,
+   "flow_l_min": 9.0,
+   "needs_kpa": 50.0
+  },
+  {
+   "id": "d-shower",
+   "name": "Downstairs shower",
+   "kind": "shower",
+   "room": "shower-room",
+   "at": [
+    82.0,
+    14.0
+   ],
+   "fed_by": [
+    "water-main",
+    "heater"
+   ],
+   "pipe": {
+    "length_m": 5.0,
+    "bore_mm": 13.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 7.0
+   },
+   "height_m": 2.1,
+   "flow_l_min": 10.0,
+   "needs_kpa": 100.0
+  },
+  {
+   "id": "wc-down",
+   "name": "Downstairs toilet",
+   "kind": "toilet",
+   "room": "shower-room",
+   "at": [
+    85.0,
+    79.0
+   ],
+   "fed_by": [
+    "water-main"
+   ],
+   "pipe": {
+    "length_m": 4.0,
+    "bore_mm": 10.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 6.0
+   },
+   "height_m": 0.7,
+   "flow_l_min": 6.0,
+   "needs_kpa": 50.0
+  },
+  {
+   "id": "bath-tap",
+   "name": "Bath",
+   "kind": "tap",
+   "room": "bathroom",
+   "at": [
+    85.0,
+    30.0
+   ],
+   "fed_by": [
+    "water-main"
+   ],
+   "pipe": {
+    "length_m": 9.5,
+    "bore_mm": 13.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 13.0
+   },
+   "height_m": 0.8,
+   "flow_l_min": 16.0,
+   "needs_kpa": 100.0
+  },
+  {
+   "id": "wc-up",
+   "name": "Upstairs toilet",
+   "kind": "toilet",
+   "room": "bathroom",
+   "at": [
+    53.0,
+    10.0
+   ],
+   "fed_by": [
+    "water-main"
+   ],
+   "pipe": {
+    "length_m": 7.5,
+    "bore_mm": 10.0,
+    "roughness_mm": 0.0015,
+    "fittings_k": 11.0
+   },
+   "height_m": 0.7,
+   "flow_l_min": 6.0,
+   "needs_kpa": 50.0
+  }
+ ],
+ "openings": [
+  {
+   "axis": "z",
+   "c": 8.0,
+   "a": 4.1,
+   "b": 5.0,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "back",
+   "state": "closed",
+   "hinge": "a",
+   "into": -1,
+   "swing": 0.0,
+   "id": "front-door"
+  },
+  {
+   "axis": "x",
+   "c": 3.6,
+   "a": 4.9,
+   "b": 5.75,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "a",
+   "into": -1,
+   "swing": 1.5,
+   "id": "living-hall"
+  },
+  {
+   "axis": "x",
+   "c": 6.0,
+   "a": 1.3,
+   "b": 3.1,
+   "y0": 0.0,
+   "y1": 2.2,
+   "kind": "wide",
+   "state": "open",
+   "id": "living-kitchen"
+  },
+  {
+   "axis": "x",
+   "c": 7.0,
+   "a": 6.4,
+   "b": 7.2,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "b",
+   "into": 1,
+   "swing": 1.4,
+   "id": "shower-door"
+  },
+  {
+   "axis": "z",
+   "c": 0.0,
+   "a": 1.0,
+   "b": 2.6,
+   "y0": 0.7,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "living-window"
+  },
+  {
+   "axis": "z",
+   "c": 0.0,
+   "a": 3.6,
+   "b": 5.2,
+   "y0": 0.7,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "living-window-2"
+  },
+  {
+   "axis": "x",
+   "c": 0.0,
+   "a": 5.0,
+   "b": 6.7,
+   "y0": 0.0,
+   "y1": 2.1,
+   "kind": "patio",
+   "state": "closed",
+   "id": "terrace-door"
+  },
+  {
+   "axis": "x",
+   "c": 10.0,
+   "a": 2.0,
+   "b": 3.6,
+   "y0": 1.05,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "kitchen-window"
+  },
+  {
+   "axis": "x",
+   "c": 10.0,
+   "a": 5.4,
+   "b": 6.2,
+   "y0": 1.4,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "shower-window"
+  },
+  {
+   "axis": "z",
+   "c": 4.2,
+   "a": 4.0,
+   "b": 4.85,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "a",
+   "into": -1,
+   "swing": 1.4,
+   "id": "bedroom-door",
+   "level": 1
+  },
+  {
+   "axis": "z",
+   "c": 4.2,
+   "a": 6.05,
+   "b": 6.85,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "b",
+   "into": -1,
+   "swing": 1.5,
+   "id": "study-door",
+   "level": 1
+  },
+  {
+   "axis": "x",
+   "c": 3.6,
+   "a": 6.6,
+   "b": 7.4,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "b",
+   "into": -1,
+   "swing": 1.4,
+   "id": "nursery-door",
+   "level": 1
+  },
+  {
+   "axis": "x",
+   "c": 7.0,
+   "a": 6.4,
+   "b": 7.2,
+   "y0": 0.0,
+   "y1": 2.04,
+   "kind": "need",
+   "state": "open",
+   "hinge": "b",
+   "into": 1,
+   "swing": 1.4,
+   "id": "bathroom-door",
+   "level": 1
+  },
+  {
+   "axis": "z",
+   "c": 0.0,
+   "a": 2.0,
+   "b": 4.0,
+   "y0": 0.85,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "bedroom-window",
+   "level": 1
+  },
+  {
+   "axis": "x",
+   "c": 10.0,
+   "a": 2.0,
+   "b": 3.6,
+   "y0": 0.85,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "study-window",
+   "level": 1
+  },
+  {
+   "axis": "x",
+   "c": 0.0,
+   "a": 5.2,
+   "b": 6.6,
+   "y0": 0.85,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "nursery-window",
+   "level": 1
+  },
+  {
+   "axis": "x",
+   "c": 10.0,
+   "a": 5.4,
+   "b": 6.2,
+   "y0": 1.4,
+   "y1": 2.2,
+   "kind": "window",
+   "state": "closed",
+   "id": "bathroom-window",
+   "level": 1
+  }
+ ],
+ "things": [
+  {
+   "kind": "sofa",
+   "room": "living",
+   "x": 0.62,
+   "z": 2.1,
+   "y": 0.0,
+   "w": 2.1,
+   "d": 0.9,
+   "h": 0.82,
+   "turn": 1.5708,
+   "tone": [
+    62,
+    84,
+    120
+   ]
+  },
+  {
+   "kind": "coffee table",
+   "room": "living",
+   "x": 1.75,
+   "z": 2.1,
+   "y": 0.0,
+   "w": 1.0,
+   "d": 0.6,
+   "h": 0.42,
+   "turn": 1.5708
+  },
+  {
+   "kind": "rug",
+   "room": "living",
+   "x": 1.8,
+   "z": 2.1,
+   "y": 0.0,
+   "w": 2.8,
+   "d": 2.0,
+   "h": 0.01,
+   "tone": [
+    176,
+    170,
+    160
+   ]
+  },
+  {
+   "kind": "tv stand",
+   "room": "living",
+   "x": 4.6,
+   "z": 3.88,
+   "y": 0.0,
+   "w": 1.6,
+   "d": 0.42,
+   "h": 0.5,
+   "turn": 3.1416,
+   "tone": [
+    52,
+    54,
+    58
+   ]
+  },
+  {
+   "kind": "television",
+   "room": "living",
+   "x": 4.6,
+   "z": 3.9,
+   "y": 0.5,
+   "w": 1.2,
+   "d": 0.08,
+   "h": 0.7,
+   "turn": 3.1416,
+   "on": true
+  },
+  {
+   "kind": "dining table",
+   "room": "living",
+   "x": 1.9,
+   "z": 6.5,
+   "y": 0.0,
+   "w": 1.5,
+   "d": 0.85,
+   "h": 0.75
+  },
+  {
+   "kind": "chair",
+   "room": "living",
+   "x": 1.55,
+   "z": 5.85,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.5,
+   "h": 0.88
+  },
+  {
+   "kind": "chair",
+   "room": "living",
+   "x": 2.25,
+   "z": 5.85,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.5,
+   "h": 0.88
+  },
+  {
+   "kind": "chair",
+   "room": "living",
+   "x": 1.55,
+   "z": 7.15,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.5,
+   "h": 0.88,
+   "turn": 3.1416
+  },
+  {
+   "kind": "chair",
+   "room": "living",
+   "x": 2.25,
+   "z": 7.15,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.5,
+   "h": 0.88,
+   "turn": 3.1416
+  },
+  {
+   "kind": "plant",
+   "room": "living",
+   "x": 5.6,
+   "z": 0.45,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.45,
+   "h": 1.2
+  },
+  {
+   "kind": "bookcase",
+   "room": "living",
+   "x": 3.38,
+   "z": 7.2,
+   "y": 0.0,
+   "w": 1.0,
+   "d": 0.32,
+   "h": 1.9,
+   "turn": -1.5708
+  },
+  {
+   "kind": "counter",
+   "room": "kitchen",
+   "x": 7.2,
+   "z": 0.38,
+   "y": 0.0,
+   "w": 2.3,
+   "d": 0.62,
+   "h": 0.9
+  },
+  {
+   "kind": "sink",
+   "room": "kitchen",
+   "x": 7.6,
+   "z": 0.38,
+   "y": 0.84,
+   "w": 0.6,
+   "d": 0.45,
+   "h": 0.12,
+   "on": true
+  },
+  {
+   "kind": "fridge",
+   "room": "kitchen",
+   "x": 9.6,
+   "z": 3.85,
+   "y": 0.0,
+   "w": 0.62,
+   "d": 0.62,
+   "h": 1.85,
+   "turn": -1.5708,
+   "tone": [
+    190,
+    194,
+    198
+   ]
+  },
+  {
+   "kind": "stove",
+   "room": "kitchen",
+   "x": 6.75,
+   "z": 3.82,
+   "y": 0.0,
+   "w": 0.6,
+   "d": 0.62,
+   "h": 0.9,
+   "turn": 3.1416
+  },
+  {
+   "kind": "counter",
+   "room": "kitchen",
+   "x": 7.95,
+   "z": 3.82,
+   "y": 0.0,
+   "w": 1.7,
+   "d": 0.62,
+   "h": 0.9,
+   "turn": 3.1416
+  },
+  {
+   "kind": "cabinet",
+   "room": "hall",
+   "x": 3.9,
+   "z": 7.0,
+   "y": 0.0,
+   "w": 1.1,
+   "d": 0.36,
+   "h": 0.9,
+   "turn": 1.5708
+  },
+  {
+   "kind": "toilet",
+   "room": "shower-room",
+   "x": 9.55,
+   "z": 7.2,
+   "y": 0.0,
+   "w": 0.4,
+   "d": 0.68,
+   "h": 0.78,
+   "turn": -1.5708
+  },
+  {
+   "kind": "shower",
+   "room": "shower-room",
+   "x": 9.45,
+   "z": 4.75,
+   "y": 0.0,
+   "w": 0.95,
+   "d": 0.95,
+   "h": 2.0
+  },
+  {
+   "kind": "sink",
+   "room": "shower-room",
+   "x": 8.2,
+   "z": 4.55,
+   "y": 0.0,
+   "w": 0.6,
+   "d": 0.46,
+   "h": 0.86
+  },
+  {
+   "kind": "bed",
+   "room": "bedroom",
+   "x": 1.2,
+   "z": 2.1,
+   "y": 0.0,
+   "w": 1.6,
+   "d": 2.05,
+   "h": 1.0,
+   "turn": 1.5708,
+   "tone": [
+    70,
+    96,
+    140
+   ]
+  },
+  {
+   "kind": "nightstand",
+   "room": "bedroom",
+   "x": 0.35,
+   "z": 3.3,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.42,
+   "h": 0.5,
+   "turn": 1.5708
+  },
+  {
+   "kind": "nightstand",
+   "room": "bedroom",
+   "x": 0.35,
+   "z": 0.9,
+   "y": 0.0,
+   "w": 0.45,
+   "d": 0.42,
+   "h": 0.5,
+   "turn": 1.5708
+  },
+  {
+   "kind": "wardrobe",
+   "room": "bedroom",
+   "x": 5.66,
+   "z": 2.0,
+   "y": 0.0,
+   "w": 1.8,
+   "d": 0.6,
+   "h": 2.1,
+   "turn": -1.5708
+  },
+  {
+   "kind": "desk",
+   "room": "study",
+   "x": 8.0,
+   "z": 0.5,
+   "y": 0.0,
+   "w": 1.4,
+   "d": 0.7,
+   "h": 0.74
+  },
+  {
+   "kind": "office chair",
+   "room": "study",
+   "x": 8.0,
+   "z": 1.25,
+   "y": 0.0,
+   "w": 0.6,
+   "d": 0.6,
+   "h": 1.0,
+   "turn": 3.1416
+  },
+  {
+   "kind": "monitor",
+   "room": "study",
+   "x": 8.0,
+   "z": 0.35,
+   "y": 0.74,
+   "w": 0.6,
+   "d": 0.2,
+   "h": 0.45,
+   "on": true
+  },
+  {
+   "kind": "bookcase",
+   "room": "study",
+   "x": 9.75,
+   "z": 3.8,
+   "y": 0.0,
+   "w": 0.75,
+   "d": 0.32,
+   "h": 1.9,
+   "turn": -1.5708
+  },
+  {
+   "kind": "bed",
+   "room": "nursery",
+   "x": 0.65,
+   "z": 7.0,
+   "y": 0.0,
+   "w": 0.95,
+   "d": 2.0,
+   "h": 0.9,
+   "tone": [
+    196,
+    190,
+    176
+   ]
+  },
+  {
+   "kind": "dresser",
+   "room": "nursery",
+   "x": 3.3,
+   "z": 5.2,
+   "y": 0.0,
+   "w": 1.0,
+   "d": 0.46,
+   "h": 0.85,
+   "turn": -1.5708
+  },
+  {
+   "kind": "bath",
+   "room": "bathroom",
+   "x": 9.55,
+   "z": 6.0,
+   "y": 0.0,
+   "w": 1.7,
+   "d": 0.75,
+   "h": 0.56,
+   "turn": -1.5708
+  },
+  {
+   "kind": "toilet",
+   "room": "bathroom",
+   "x": 8.6,
+   "z": 4.6,
+   "y": 0.0,
+   "w": 0.4,
+   "d": 0.68,
+   "h": 0.78
+  },
+  {
+   "kind": "sink",
+   "room": "bathroom",
+   "x": 7.6,
+   "z": 4.52,
+   "y": 0.0,
+   "w": 0.6,
+   "d": 0.46,
+   "h": 0.86
+  }
+ ],
+ "levels": [
+  {
+   "level": 0,
+   "name": "Ground floor",
+   "y": 0.0
+  },
+  {
+   "level": 1,
+   "name": "Upstairs",
+   "y": 2.8
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stairs",
+   "name": "Stairs",
+   "rooms": [
+    "hall",
+    "landing"
+   ],
+   "feet": [
+    [
+     6.4,
+     7.65
+    ],
+    [
+     6.4,
+     4.6
+    ]
+   ],
+   "width_m": 0.9,
+   "steps": 15
+  }
+ ],
+ "shell": {
+  "wall_u": 0.35,
+  "window_u": 1.4,
+  "door_u": 1.4,
+  "roof_u": 0.2,
+  "floor_u": 0.25,
+  "air_changes_h": 0.5,
+  "inside_c": 20.0,
+  "outside_c": -5.0,
+  "ground_c": 9.0
+ },
+ "sensors": [
+  {
+   "id": "living-temp",
+   "name": "Living room temperature",
+   "measures": "temperature_c",
+   "room": "living",
+   "at": [
+    90.0,
+    10.0
+   ],
+   "low": 17.0,
+   "high": 26.0,
+   "every_s": 300.0
+  },
+  {
+   "id": "study-co2",
+   "name": "Study air",
+   "measures": "co2_ppm",
+   "room": "study",
+   "at": [
+    40.0,
+    90.0
+   ],
+   "high": 1200.0,
+   "every_s": 300.0
+  },
+  {
+   "id": "bath-leak",
+   "name": "Leak under the bath",
+   "measures": "leak",
+   "room": "bathroom",
+   "at": [
+    85.0,
+    50.0
+   ],
+   "part": "bath-tap",
+   "every_s": 3600.0
+  },
+  {
+   "id": "front",
+   "name": "Front door contact",
+   "measures": "door",
+   "room": "hall",
+   "opening": "front-door"
+  },
+  {
+   "id": "kitchen-power",
+   "name": "Kitchen circuit",
+   "measures": "power_w",
+   "room": "hall",
+   "part": "b-kitchen",
+   "high": 2900.0,
+   "every_s": 60.0
+  }
+ ]
+}
