@@ -28,7 +28,7 @@ from typing import Any
 
 import numpy as np
 
-from .finding import Finding
+from .optical import Finding
 
 #: Above this ratio of diameter to wavelength the Rayleigh form understates
 #: scattering and a Mie treatment is required. Reported rather than silently

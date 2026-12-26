@@ -19,14 +19,11 @@ sys.path.insert(0, str(ROOT / "modules" / "nano"))
 
 from franklin_nano.computational_matter import metrics as cm  # noqa: E402
 from franklin_nano.simulation.reduced.fit import fit_reduced_model  # noqa: E402
-
-
-@pytest.fixture
-def surrogate():
-    return pytest.importorskip(
-        "franklin_nano.simulation.surrogate.model",
-        reason="the learned surrogate is not included in this checkout",
-    )
+from franklin_nano.simulation.surrogate.model import (  # noqa: E402
+    MIN_TRAINING_POINTS,
+    Surrogate,
+    SurrogateStore,
+)
 
 
 def _leaky_integrator(n=600, leak=0.85, seed=0):
@@ -116,18 +113,18 @@ def test_effective_dimensionality_counts_independent_directions():
     assert cm.effective_dimensionality(independent) > 3.0
 
 
-def test_surrogate_refuses_to_fit_below_its_minimum(surrogate):
-    store = surrogate.SurrogateStore()
-    for index in range(surrogate.MIN_TRAINING_POINTS - 1):
+def test_surrogate_refuses_to_fit_below_its_minimum():
+    store = SurrogateStore()
+    for index in range(MIN_TRAINING_POINTS - 1):
         store.observe({"a": float(index)}, {"y": float(index)})
     ready, why = store.ready_for("y")
     assert not ready and "untrained" in why
     with pytest.raises(ValueError, match="below the"):
-        surrogate.Surrogate(["a"], "y").fit(store.data)
+        Surrogate(["a"], "y").fit(store.data)
 
 
-def test_surrogate_predicts_a_smooth_function_and_reports_spread(surrogate):
-    store = surrogate.SurrogateStore()
+def test_surrogate_predicts_a_smooth_function_and_reports_spread():
+    store = SurrogateStore()
     rng = np.random.default_rng(5)
     for _ in range(40):
         a = float(rng.uniform(0, 1))

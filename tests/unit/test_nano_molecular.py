@@ -16,6 +16,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "modules" / "nano"))
 
+from franklin_nano.compatibility.medium import (  # noqa: E402
+    check_oh_quenching,
+    check_water_path,
+    water_penetration_depth_m,
+)
 from franklin_nano.compatibility.scattering import (  # noqa: E402
     check_turbidity,
     loading_ceiling,
@@ -27,14 +32,6 @@ from franklin_nano.materials.dna import (  # noqa: E402
     survival_half_life_h,
 )
 from franklin_nano.simulation.molecular import crn, hybridization  # noqa: E402
-
-
-@pytest.fixture
-def medium():
-    return pytest.importorskip(
-        "franklin_nano.compatibility.medium",
-        reason="franklin_nano.compatibility.medium is not included in this checkout",
-    )
 
 
 # -- hybridisation --------------------------------------------------------- #
@@ -180,18 +177,18 @@ def test_loading_ceiling_is_higher_in_the_red():
 # -- medium ---------------------------------------------------------------- #
 
 
-def test_water_is_clearest_in_the_blue_and_tissue_is_not(medium):
+def test_water_is_clearest_in_the_blue_and_tissue_is_not():
     """The anti-correlation that decides which emitter to use where."""
 
-    assert medium.water_penetration_depth_m(450.0) > 50.0
-    assert medium.water_penetration_depth_m(1300.0) < 0.05
-    assert medium.check_water_path(wavelength_nm=450.0, path_length_mm=10.0).passed
+    assert water_penetration_depth_m(450.0) > 50.0
+    assert water_penetration_depth_m(1300.0) < 0.05
+    assert check_water_path(wavelength_nm=450.0, path_length_mm=10.0).passed
 
 
-def test_oh_quenching_only_bites_in_the_infrared_and_shells_suppress_it(medium):
-    assert medium.check_oh_quenching(wavelength_nm=450.0).measured == 0.0
-    plain = medium.check_oh_quenching(wavelength_nm=1100.0).measured
-    shelled = medium.check_oh_quenching(wavelength_nm=1100.0, encapsulated=True).measured
+def test_oh_quenching_only_bites_in_the_infrared_and_shells_suppress_it():
+    assert check_oh_quenching(wavelength_nm=450.0).measured == 0.0
+    plain = check_oh_quenching(wavelength_nm=1100.0).measured
+    shelled = check_oh_quenching(wavelength_nm=1100.0, encapsulated=True).measured
     assert plain > shelled * 4
 
 

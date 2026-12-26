@@ -444,14 +444,7 @@ def default_ladder() -> Ladder:
     from .particle.brownian import ParticleBackend
     from .photophysics.backend import PhotophysicsBackend
     from .reduced.fit import ReducedModelBackend
-    from .surrogate import absent
-
-    try:
-        from .surrogate.model import SurrogateBackend
-    except ModuleNotFoundError as exc:
-        if not absent.is_missing(exc):
-            raise
-        SurrogateBackend = absent.AbsentSurrogate
+    from .surrogate.model import SurrogateBackend
 
     return Ladder(
         [
