@@ -238,7 +238,7 @@ def test_visitors_to_an_open_address_are_kept_apart(tmp_path):
         assert call("GET", "/api/phone", **one)[0].status == 403
         assert call("GET", "/api/place", Origin="https://evil.example", **one)[0].status == 403
         assert call("GET", "/api/scan", **came)[0].status == 400  # No visitor was named.
-        assert call("POST", "/api/view", "[" * 1_000_001, **one)[0].status == 400
+        assert call("POST", "/api/view", "{}", Content_Length="1000001", **one)[0].status == 400
         image = np.full((720, 960), 255, np.uint8)
         image[200:500, 300:600] = cv2.aruco.generateImageMarker(_CODES, 9, 300)
         jpeg = cv2.imencode(".jpg", image)[1].tobytes()
