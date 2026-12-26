@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: Apache-2.0
+// The viewer. The place file lives in this page: every change is sent to the local server to be worked out again, and nothing is stored there.
+(() => {
+  "use strict";
+  const h = (tag, attrs = {}, ...kids) => {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === false || value == null) continue;
+      if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
+      else if (name === "style") for (const [key, v] of Object.entries(value)) node.style.setProperty(key, v);
+      else node.setAttribute(name, value === true ? "" : value);
+    }
+    node.append(...kids.flat(3).filter((kid) => kid !== false && kid != null)); return node;
+  };
+  const byId = (id) => document.getElementById(id), stage = byId("stage"), side = byId("side"), svgNS = "http://www.w3.org/2000/svg";
+  const ICONS = {
+    supply: "M12 3v18M5 7h14M7 12h10", panel: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h6", light: "M8 14a6 6 0 1 1 8 0v3H8zM9 21h6", outlet: "M5 5h14v14H5zM10 10v3M14 10v3", appliance: "M6 3h12v18H6zM6 10h12M9 6v1",
+    machine: "M4 20h16M6 20V9h7V4h4v16M13 13h4", server: "M4 5h16v5H4zM4 14h16v5H4zM8 7.5h0M8 16.5h0", charger: "M13 3 6 13h6l-1 8 7-11h-6z", battery: "M4 8h14v9H4zM21 11v3M8 11v3M12 11v3", alarm: "M12 4l9 16H3zM12 10v4M12 17v0", door: "M6 21V3h12v18M4 21h16M14 12v1", camera: "M3 7h12v10H3zM15 11l6-3v8l-6-3",
+    main: "M4 14h16v5H4zM12 14V7M7 7h10", pump: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 12l4-4M19 19h3", heater: "M7 3h10v18H7zM12 9c2 3 2 5 0 6-2-1-2-3 0-6z", sink: "M4 12h16l-2 7H6zM12 12V5h4", toilet: "M7 3h10v7H7zM6 10h12l-3 7v4H9v-4z", shower: "M5 21V5h9v4M10 9h8M11 13v2M14 13v2M17 13v2", washer: "M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", tap: "M4 9h12v5h-3v-2H4zM9 9V5M6 5h6", waterfilter: "M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM8 14h8", sprinkler: "M12 3v8M7 11h10M6 15v2M12 15v3M18 15v2",
+    furnace: "M5 3h14v18H5zM12 8c4 5 3 8 0 9-3-1-4-4 0-9z", airhandler: "M3 6h18v12H3zM12 8a4 4 0 1 0 0 8M12 8v8", ac: "M3 5h18v14H3zM7 9h10M7 12h10M7 15h10", filter: "M4 4h16v16H4zM8 4v16M12 4v16M16 4v16", vent: "M4 6h16M4 10h16M4 14h16M4 18h16", thermostat: "M12 4v10M12 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6M16 6h3M16 10h3", fan: "M12 12 6 5M12 12l8-3M12 12l-2 9", compressor: "M4 10h16v8H4zM8 10V5h6v5M6 18v3M18 18v3", gas: "M12 3c5 6 6 8 6 11a6 6 0 0 1-12 0c0-3 3-4 6-11z",
+  };
+  let data = null, layer = "all", chosen = null, hunt = null, changed = false, walking = null, turn = 0, examples = [];
+
+  const say = (text) => { const box = byId("say"); box.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { box.textContent = ""; }, 6000); };
+  async function ask(path, body) {
+    const answer = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const made = await answer.json().catch(() => ({ error: "The viewer's server did not answer." }));
+    if (!answer.ok) throw new Error(made.error || "That did not work."); return made;
+  }
+  const guard = (act) => async (...all) => { try { await act(...all); } catch (error) { say(error.message); } };
+  const parts = () => data.place.parts || [], part = (id) => parts().find((one) => one.id === id), room = (id) => data.place.rooms.find((one) => one.id === id);
+  const layerOf = (one) => data.layers[one.kind], tone = (one) => ({ "--of": `var(--${layerOf(one)})` }), plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const day = (text) => new Date(`${text}T12:00`).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+
+  function show(made, { fresh = false } = {}) { data = made; if (fresh) { chosen = null; hunt = null; changed = false; layer = "all"; } if (chosen && !part(chosen)) chosen = null; draw(); }
+  // Requests can overlap. Only the newest one may change the page.
+  const change = guard(async (edit) => { const next = structuredClone(data.place); edit(next); const mine = ++turn, made = await ask("/api/view", next); if (mine !== turn) return; changed = true; show(made); });
+  const swap = guard(async (work) => { if (changed && !confirm("Leave without saving your changes to this place?")) { draw(); return; } const mine = ++turn, made = await work(); if (mine === turn && made) show(made, { fresh: true }); });
+  const setPart = (id, values) => change((place) => { const one = place.parts.find((other) => other.id === id); for (const [key, value] of Object.entries(values)) if (value == null) delete one[key]; else one[key] = value; });
+
+  function give(blob, name) { const link = h("a", { href: URL.createObjectURL(blob), download: name }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000); }
+  const slug = (text) => text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "place";
+  const engine = () => { const { rooms, real } = structuredClone(data.drawing); rooms.real = real; return rooms; };
+  const savePlace = () => { give(new Blob([`${JSON.stringify(data.place, null, 1)}\n`], { type: "application/json" }), `${slug(data.place.name)}.json`); changed = false; };
+  const saveSim = guard(async () => {
+    say("Making the simulator file. This can take a minute."); await new Promise((done) => setTimeout(done, 60));
+    const { rows, real } = data.drawing, made = await window.houseSim.save(engine(), rows, { unit: real.unit, high: real.high });
+    give(made.blob, `${slug(data.place.name)}-simulator.zip`); say(`Saved: ${plural(made.doors, "door")}, ${plural(made.drawers, "drawer")}, ${plural(made.loose, "loose thing")}, ${(made.blob.size / 1e6).toFixed(1)} MB`);
+  });
+
+  // A scan is read in this page by the same code Franklin Home uses, and becomes a place file.
+  const readScan = (file) => new Promise((done, fail) => {
+    const worker = new Worker("/scan-read.js"), end = (act) => { worker.terminate(); act(); };
+    worker.onerror = () => end(() => fail(new Error("This scan could not be read.")));
+    worker.onmessage = ({ data: note }) => { if (note.failed) end(() => fail(new Error(note.failed))); else if (note.done) end(() => done(note.done.reading)); else if (note.words) say(`${note.words}…`); };
+    file.arrayBuffer().then((bytes) => worker.postMessage({ name: file.name, bytes, options: {} }, [bytes]), fail);
+  });
+  function placeFrom(reading, name) {
+    const pick = (item, keys) => Object.fromEntries(keys.filter((key) => item[key] != null).map((key) => [key, item[key]])), ids = [];
+    for (const one of reading.rooms) { const base = slug(one.name); let id = base; for (let n = 2; ids.includes(id); n += 1) id = `${base}-${n}`; ids.push(id); }
+    return { schema: "franklin.environments.place.v1", name: name.replace(/\.[^.]+$/, "").slice(0, 80) || "Scanned place", ceiling_m: reading.height,
+      source: `Read from the scan ${name}`.slice(0, 200) + ". Room names, doors and furniture were recognized by software and are estimates until someone checks them.",
+      rooms: reading.rooms.map((one, i) => ({ id: ids[i], name: one.name, use: window.housePlan.sort(one.name), box: [one.x0, one.z0, one.x1 - one.x0, one.z1 - one.z0], scanned: true })),
+      openings: reading.openings.map((one) => ({ ...pick(one, ["axis", "c", "a", "b", "y0", "y1", "kind", "state", "hinge", "swing"]), ...(one.into ? { into: one.into > 0 ? 1 : -1 } : {}) })),
+      things: reading.things.map((one) => ({ ...pick(one, ["kind", "x", "z", "y", "w", "d", "h", "turn", "on", "hung", "back"]), room: ids[one.room], ...(one.tone ? { tone: one.tone.map(Math.round) } : {}) })) };
+  }
+  const openFile = (file) => file && swap(async () => {
+    const scanned = !/\.json$/i.test(file.name); let made = null;
+    if (!scanned) { try { made = JSON.parse(await file.text()); } catch { throw new Error("This file is not a place file."); } }
+    if (scanned || !String(made?.schema || "").startsWith("franklin.environments.")) made = placeFrom(await readScan(file), file.name);
+    return ask("/api/view", made);
+  });
+
+  function drawTop() {
+    const files = h("input", { type: "file", accept: ".json,.glb,.obj,.ply,.xyz,.las,.pts,.txt", onchange: (event) => { openFile(event.target.files[0]); event.target.value = ""; } });
+    byId("top").replaceChildren(h("b", {}, "Franklin Environments"),
+      h("select", { "aria-label": "Example places", onchange: (event) => { const id = event.target.value; if (id) swap(() => ask(`/api/examples/${id}`)); } },
+        h("option", { value: "" }, "Examples"), examples.map((one) => h("option", { value: one.id, selected: one.name === data.place.name }, one.name))),
+      h("label", { class: "file", title: "A place file, or a 3D scan: GLB, OBJ, PLY, XYZ, LAS or a RoomPlan room file. It is read on this computer." }, "Open a place or scan", files),
+      h("span", { class: "gap" }), changed && h("span", { class: "soft" }, "Changes not saved"),
+      h("button", { onclick: () => { savePlace(); drawTop(); } }, "Save place file"), h("button", { onclick: saveSim, title: "A MuJoCo scene with solid walls, doors and drawers that move, and typical weights" }, "Save for robot simulator"));
+  }
+
+  const spot = (one, view) => { const { box } = data.drawing.rooms.find((other) => other.id === one.room); return view.at(box[0] + (box[2] * one.at[0]) / 100, box[1] + (box[3] * one.at[1]) / 100, one.kind === "light" ? 1.6 : .7); };
+  // Breakers sit inside their panel, so the plan shows the panel.
+  const shown = (id) => { const one = part(id); return one.kind !== "breaker" ? id : (one.fed_by || []).map(shown).find(Boolean) ?? null; };
+  function drawStage() {
+    const { drawing, report } = data, { rows, real } = drawing, tools = h("div", { class: "bar" }, h("h1", {}, data.place.name),
+      [["all", "Everything"], ["power", "Power"], ["water", "Water"], ["air", "Air"]].map(([id, words]) => h("button", { "aria-pressed": String(layer === id), onclick: () => { layer = id; draw(); } }, id !== "all" && h("span", { class: "dot", style: { "--of": `var(--${id})` } }), words)),
+      h("span", { class: "gap" }), h("button", { "aria-pressed": String(Boolean(hunt)), onclick: () => { hunt = hunt ? null : { failed: [], working: [], answer: null }; chosen = null; draw(); } }, "Find a fault"), window.house && h("button", { class: "main", onclick: walk }, "Walk around"));
+    if (!window.house) { stage.replaceChildren(tools, h("p", {}, "This browser cannot draw the place in 3D (it has no WebGL 2). The list beside this still works.")); return; }
+    const view = window.house.above(rows, real), plan = h("div", { class: "plan", style: { "aspect-ratio": String(view.ratio), "--ratio": String(view.ratio) } }), wide = Math.min(innerWidth - (innerWidth > 900 ? 404 : 32), (innerHeight - 130) * view.ratio);
+    plan.append(window.house.home(engine(), rows, Math.max(320, Math.round(innerWidth > 900 ? wide : innerWidth - 32))));
+    for (const one of drawing.rooms) { const [x, y, w, d] = one.box, [left, top] = view.at(x + w / 2, y + d - .25, one.use === "yard" ? 0 : 1); plan.append(h("span", { class: "name", style: { left: `${left}%`, top: `${top}%` } }, one.name)); }
+    const marks = parts().filter((one) => one.kind !== "breaker").map((one) => ({ one, at: spot(one, view) })), gap = [(30 / wide) * 100, (30 / (wide / view.ratio)) * 100];
+    // Marks that would cover each other are pushed apart.
+    for (let n = 0; n < 60; n += 1) { let moved = false; for (let i = 0; i < marks.length; i += 1) for (let j = i + 1; j < marks.length; j += 1) { const a = marks[i].at, b = marks[j].at, dx = b[0] - a[0], dy = b[1] - a[1], ox = gap[0] - Math.abs(dx), oy = gap[1] - Math.abs(dy); if (ox <= .01 || oy <= .01) continue; moved = true; const k = ox / gap[0] < oy / gap[1] ? 0 : 1, push = ((k ? oy : ox) / 2) * ((k ? dy : dx) < 0 ? -1 : 1); a[k] -= push; b[k] += push; } if (!moved) break; }
+    for (const { at } of marks) { at[0] = Math.min(100 - gap[0] / 2, Math.max(gap[0] / 2, at[0])); at[1] = Math.min(100 - gap[1] / 2, Math.max(gap[1] / 2, at[1])); }
+    const where = new Map(marks.map(({ one, at }) => [one.id, at])), links = document.createElementNS(svgNS, "svg"); links.setAttribute("class", "links"); links.setAttribute("viewBox", "0 0 100 100"); links.setAttribute("preserveAspectRatio", "none");
+    const need = chosen ? new Set(report.needs[chosen]) : null, feed = chosen ? new Set(report.feeds[chosen]) : null, near = chosen && new Set([chosen, ...need, ...feed].map(shown));
+    if (chosen) for (const group of ["to", "from"]) for (const id of group === "to" ? [chosen, ...feed] : [chosen, ...need]) for (const other of part(id).fed_by || []) {
+      if (group === "to" ? other !== chosen && !feed.has(other) : false) continue;
+      const a = where.get(shown(other)), b = where.get(shown(id)); if (!a || !b || a === b) continue; const mid = (a[0] + b[0]) / 2;
+      for (const kind of ["under", group]) { const path = document.createElementNS(svgNS, "path"); path.setAttribute("class", kind); path.setAttribute("d", `M${a[0]} ${a[1]}H${mid}V${b[1]}H${b[0]}`); links.append(path); }
+    }
+    plan.append(links);
+    for (const { one, at } of marks) {
+      const cause = report.stopped[one.id], icon = document.createElementNS(svgNS, "svg"), path = document.createElementNS(svgNS, "path"); icon.setAttribute("viewBox", "0 0 24 24"); path.setAttribute("d", ICONS[one.kind]); icon.append(path);
+      const look = hunt ? (hunt.failed.includes(one.id) ? " bad" : hunt.working.includes(one.id) ? " fine" : "") : `${cause === one.id ? " bad" : cause ? " dead" : ""}${shown(chosen ?? one.id) === one.id && chosen ? " chosen" : ""}`;
+      const faint = (layer !== "all" && layerOf(one) !== layer) || (near && !near.has(one.id));
+      plan.append(h("button", { class: `mark${look}${faint ? " faint" : ""}`, style: { left: `${at[0]}%`, top: `${at[1]}%`, ...tone(one) }, title: one.name, "aria-label": `${one.name}${cause ? ", stopped" : ""}`, onclick: () => pick(one.id) }, icon));
+    }
+    plan.addEventListener("click", (event) => { if (!event.target.closest(".mark") && chosen) { chosen = null; draw(); } });
+    stage.replaceChildren(tools, plan);
+  }
+  function pick(id) {
+    if (!hunt) { chosen = chosen === id ? null : id; draw(); return; }
+    const { failed, working } = hunt, drop = (list) => { const i = list.indexOf(id); if (i >= 0) list.splice(i, 1); return i >= 0; };
+    if (drop(failed)) working.push(id); else if (!drop(working)) failed.push(id); seek();
+  }
+  const seek = guard(async () => { const mine = hunt; mine.answer = null; const count = (mine.count = (mine.count || 0) + 1); draw(); if (!mine.failed.length) return; const answer = await ask("/api/cause", { place: data.place, failed: mine.failed, working: mine.working }); if (hunt === mine && mine.count === count) { mine.answer = answer; draw(); } });
+
+  const row = (id, note, bad) => { const one = part(id); return h("li", {}, h("button", { onclick: () => pick(id) }, h("span", { class: "dot", style: tone(one) }), h("span", {}, one.name), h("small", { class: bad ? "bad-text" : "" }, note ?? room(one.room).name))); };
+  const list = (title, rows) => rows.length > 0 && [h("h3", {}, title), h("ul", {}, rows)];
+  const gauge = (id, words, value, share, limit, bad) => h("button", { class: "gauge", onclick: () => pick(id) }, h("span", {}, words, h("em", { class: bad ? "bad-text" : "" }, value)), h("i", { style: { "--share": String(share ?? 0), "--limit": String(limit), ...(bad ? { "--shade": "var(--bad)" } : {}) } }));
+  const circuit = (one) => gauge(one.breaker, part(one.breaker).name.replace(/ breaker$/, ""), one.share == null ? "facts missing" : `${one.missing.length ? "at least " : ""}${one.amps.toFixed(1)} of ${part(one.breaker).rating_a} A`, one.share, .8, one.verdict === "over" || one.verdict === "high");
+  const flow = (v) => `${(v * 3600).toFixed(0)} m³/h`;
+  function air(one) {
+    if (one.verdict === "rules") return [h("p", {}, "Airflow is worked out by Franklin Classical, whose rules must be read first."), h("button", { onclick: rules }, "Read the rules")];
+    const most = one.clean.flow_m3_s, bar = (words, v, guess) => gauge(one.filter, words, `${guess ? "about " : ""}${flow(v)}`, v / most, (one.needs_m3_s || 0) / most, one.needs_m3_s && v < one.needs_m3_s);
+    return [h("p", { class: "soft" }, one.name, one.needs_m3_s && `, needs ${flow(one.needs_m3_s)}`), bar("New filter", most), one.now && bar("Today, estimated", one.now.flow_m3_s, true), bar("Filter due for change", one.due.flow_m3_s)];
+  }
+  const rules = guard(async () => { const text = await ask("/api/rules"); side.replaceChildren(h("h2", {}, "Franklin's operating rules"), h("pre", {}, text.instructions), h("div", { class: "row" }, h("button", { class: "main", onclick: guard(async () => { await ask("/api/rules", { version: text.version, content_sha256: text.content_sha256 }); show(await ask("/api/view", data.place)); }) }, "I have read them"), h("button", { onclick: draw }, "Not now"))); });
+
+  function overview() {
+    const { report } = data, stopped = Object.entries(report.stopped), soon = report.due.filter((one) => one.days == null || one.days <= 14);
+    const late = (n) => (n == null ? "no date recorded" : n < 0 ? `${plural(-n, "day")} late` : n === 0 ? "due today" : `in ${plural(n, "day")}`);
+    const needs = [...stopped.filter(([id, cause]) => id === cause).map(([id]) => row(id, part(id).state === "off" ? "turned off" : "not working", true)), ...soon.map((one) => row(one.part, late(one.days), one.days < 0)),
+      ...report.circuits.filter((one) => one.verdict === "over").map((one) => row(one.breaker, "overloaded", true)), ...report.circuits.flatMap((one) => one.runs).filter((run) => run.verdict === "high").map((run) => row(run.part, `cable loses ${(run.drop_share * 100).toFixed(1)}%`))];
+    const knock = stopped.filter(([id, cause]) => id !== cause);
+    return [h("h2", {}, needs.length ? "Needs attention" : "Nothing needs attention"), h("ul", {}, needs), list("Stopped because of these", knock.map(([id, cause]) => row(id, part(cause).name))),
+      report.circuits.length > 0 && layer !== "water" && layer !== "air" && [h("h3", {}, "Circuits, with the line at 80% of the breaker"), report.circuits.map(circuit)],
+      report.air.length > 0 && layer !== "water" && layer !== "power" && [h("h3", {}, "Air"), report.air.map(air)],
+      list(layer === "all" ? "All parts" : `All ${layer} parts`, parts().filter((one) => one.kind !== "breaker" && (layer === "all" || layerOf(one) === layer)).map((one) => row(one.id))),
+      !parts().length && h("p", { class: "soft" }, "This place has no working parts recorded yet. Add them to the place file under \"parts\"."),
+      h("details", {}, h("summary", {}, `Where this comes from${report.missing.length ? `, and ${plural(report.missing.length, "missing fact")}` : ""}`), h("p", {}, data.place.source), report.missing.length > 0 && h("p", {}, "Missing from the file: ", h("code", {}, report.missing.join(", "))), report.limits.map((one) => h("p", { class: "soft" }, one)))];
+  }
+  function one(id) {
+    const it = part(id), { report } = data, cause = report.stopped[id], when = report.due.find((other) => other.part === id), load = report.circuits.find((other) => other.breaker === id), run = report.circuits.flatMap((other) => other.runs).find((other) => other.part === id), flowing = report.air.filter((other) => other.filter === id || data.place.air.find((s) => s.id === other.system).fan === id), today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const inside = it.kind === "panel" ? parts().filter((other) => other.kind === "breaker" && (other.fed_by || []).includes(id)) : [];
+    return [h("div", { class: "row" }, h("button", { onclick: () => { chosen = null; draw(); } }, "Back")), h("h2", {}, it.name), h("p", { class: "soft" }, room(it.room).name, it.detail && `. ${it.detail}`),
+      cause && h("p", { class: "bad-text" }, cause === id ? (it.state === "off" ? "Turned off" : "Not working") : `Stopped, because of ${part(cause).name}`),
+      h("div", { class: "row" }, [["ok", "Works"], ["broken", "Not working"], ["off", "Turned off"]].map(([state, words]) => h("button", { "aria-pressed": String((it.state || "ok") === state), onclick: () => setPart(id, { state: state === "ok" ? null : state }) }, words))),
+      when && h("p", {}, when.due ? `${when.days < 0 ? "Was due" : "Next due"} ${day(when.due)}. Last done ${day(it.serviced)}.` : "No service date is recorded."), when && h("button", { onclick: () => setPart(id, { serviced: iso }) }, "Done today"),
+      (it.watts != null || run) && h("p", {}, it.watts != null && `Draws ${it.watts} W. `, run?.evidence === "computed" && `Its ${it.run_m} m cable (AWG ${it.awg}) loses ${run.drop_v.toFixed(2)} V, ${(run.drop_share * 100).toFixed(1)}%${run.verdict === "high" ? ", more than the 3% usually advised" : ""}.`),
+      load && [h("h3", {}, "Load, with the line at 80%"), circuit(load)], load?.missing.length > 0 && h("p", { class: "soft" }, "Missing: ", h("code", {}, load.missing.join(", "))),
+      flowing.map(air),
+      list("Breakers", inside.map((other) => { const c = report.circuits.find((x) => x.breaker === other.id); return row(other.id, c.share == null ? "facts missing" : `${Math.round(c.share * 100)}%`, c.verdict === "over" || c.verdict === "high"); })),
+      list("Needs, nearest first", report.needs[id].map((other) => row(other, undefined, other in report.stopped))), list(`Stops with it (${report.feeds[id].length})`, inside.length ? [] : report.feeds[id].map((other) => row(other)))];
+  }
+  function hunting() {
+    const { failed, working, answer } = hunt, name = (id) => part(id).name;
+    return [h("h2", {}, "Find a fault"), h("p", {}, "Select everything that is not working. Select it again if it does work, which rules out what feeds it."),
+      list("Not working", failed.map((id) => row(id, "select to change", true))), list("Working", working.map((id) => row(id, "select to clear"))),
+      answer && [h("h3", {}, "What could explain it"), answer.suspects.length ? h("ul", {}, answer.suspects.map((id, i) => h("li", {}, h("button", { onclick: () => { hunt = null; chosen = id; draw(); } }, h("span", { class: "dot", style: tone(part(id)) }), name(id), h("small", {}, i ? "" : "look here first"))))) : h("p", {}, answer.note),
+        answer.check_next.length > 0 && answer.suspects.length > 1 && [h("h3", {}, "Check next to narrow it down"), h("ul", {}, [...new Set(answer.check_next.map((one) => one.part))].map((id) => row(id, "does it work?")))]],
+      h("h3", {}, "Parts"), h("ul", {}, parts().filter((other) => !failed.includes(other.id) && !working.includes(other.id) && other.kind !== "breaker").map((other) => row(other.id)))];
+  }
+  function drawSide() { const top = side.scrollTop; side.replaceChildren(...(hunt ? hunting() : chosen ? one(chosen) : overview()).flat(4).filter((kid) => kid !== false && kid != null)); side.scrollTop = top; }
+  function draw() { drawTop(); drawStage(); drawSide(); }
+
+  function walk() {
+    if (walking) return;
+    const { report } = data, name = h("strong", {}, ""), wait = h("p", { class: "wait" }, "Opening the place…"), pins = parts().filter((it) => it.kind !== "breaker").map((it) => ({ it, node: h("button", { class: "pin", hidden: true, style: { ...tone(it), ...(report.stopped[it.id] ? { background: "#7a2a24" } : {}) }, onclick: () => { leave(); hunt = null; chosen = it.id; draw(); } }, it.name) })); let plan = null;
+    const aim = (it) => { const r = plan.rooms.find((other) => other.id === it.room), stood = plan.fitted.find((other) => other.room === it.room && other.kind === it.kind), lamp = it.kind === "light" && plan.lamps.find((other) => other.main && other.r.id === it.room); return lamp ? [lamp.x, lamp.y - .1, lamp.z] : stood ? [stood.x, Math.min(stood.high * .75, 1.5), stood.z] : [r.x0 + ((r.x1 - r.x0) * it.at[0]) / 100, it.kind === "light" && !r.out ? plan.HIGH - .15 : 1.1, r.z0 + ((r.z1 - r.z0) * it.at[1]) / 100]; };
+    const tour = window.house.walk(engine(), data.drawing.rows, { from: part(chosen)?.room, toward: chosen ? (made) => { plan = made; return aim(part(chosen)); } : undefined,
+      onready: (error, made) => { if (error) wait.textContent = "This computer could not draw the place."; else { plan = made; wait.remove(); } },
+      onroom: (r) => { name.textContent = r?.name || "Outside"; for (const node of box.querySelectorAll("[data-room]")) node.setAttribute("aria-pressed", String(node.dataset.room === r?.id)); },
+      onmove: (seat, here) => { if (!plan) return; const taken = []; for (const pin of pins) pin.at = pin.it.room === here ? seat(aim(pin.it)) : null;
+        for (const { node, at } of [...pins].sort((a, b) => (a.at?.[2] ?? 99) - (b.at?.[2] ?? 99))) { node.hidden = !at || at[0] < 3 || at[0] > 97 || at[1] < 10 || at[1] > 86; if (node.hidden) continue; const w = node.offsetWidth, x = Math.max(6, Math.min(innerWidth - w - 6, (at[0] * innerWidth) / 100 - w / 2)); let y = (at[1] * innerHeight) / 100; for (let n = 0; n < 12; n += 1) { const hit = taken.find((t) => x < t.x + t.w + 4 && x + w + 4 > t.x && Math.abs(y - t.y) < 28); if (!hit) break; y = hit.y - 29; } taken.push({ x, y, w }); node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; } } });
+    const out = (event) => { if (event.key === "Escape") { leave(); draw(); } }, leave = () => { if (!walking) return; walking = null; tour.stop(); box.remove(); removeEventListener("keydown", out); };
+    const box = h("div", { class: "walk", role: "dialog", "aria-modal": "true", "aria-label": "Walk around" }, tour.canvas, wait, pins.map((pin) => pin.node), h("div", { class: "over" }, name, h("button", { onclick: () => { leave(); draw(); } }, "Back to the plan"), h("span", { class: "soft" }, "W A S D to walk, drag to look, or select the floor")),
+      h("div", { class: "rooms" }, data.place.rooms.map((r) => h("button", { "data-room": r.id, "aria-pressed": "false", onclick: () => { tour.go(r.id); tour.canvas.focus(); } }, r.name))));
+    walking = tour; document.body.append(box); addEventListener("keydown", out); tour.canvas.focus();
+  }
+
+  addEventListener("house-lost", () => data && draw());
+  addEventListener("beforeunload", (event) => { if (changed) event.preventDefault(); });
+  let sized = innerWidth; addEventListener("resize", () => { if (Math.abs(innerWidth - sized) < 40 || !data || walking) return; sized = innerWidth; draw(); });
+  guard(async () => { [data, examples] = await Promise.all([ask("/api/place"), ask("/api/examples")]); draw(); window.environments = { get data() { return data; }, get tour() { return walking; }, pick, placeFrom, openFile }; })();
+})();

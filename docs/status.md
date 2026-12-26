@@ -1,5 +1,13 @@
 # Implementation status
 
+## Franklin Environments 0.1 (2026-12-25)
+
+- Optional module `modules/environments/` (`franklin_environments`): living digital twins of real places. A place file holds rooms, working parts and what feeds each part. Core does not import it.
+- Computes circuit load, cable loss and filter-limited airflow with Franklin Classical's `WireLoop`, `FanCurve` and `solve_airflow`, traces which parts stop with a fault, and finds the single parts that could explain several faults. Undeclared values are listed as missing.
+- `franklin-environments` CLI (`examples`, `rules`, `check`, `cause`, `export`, `serve`), a local 3D viewer that reads place files and 3D scans, and MuJoCo scene export.
+- Franklin Home is the first app that uses the engine. It stays a separate project and carries its own copy of the drawing files.
+- Still missing: sensors and live feeds, water pressure and heat models, editing of rooms in the viewer, and any comparison with a measured building. The two example places are synthetic. `physical_validation` stays false.
+
 ## Photoreal renderer (2026-12-25)
 
 - Studio's main view and Franklin Everything render as path-traced photos by default. All catalogue parts have a recipe; unknown parts fall back to their design shape. Labels and etched marks print catalogue values.

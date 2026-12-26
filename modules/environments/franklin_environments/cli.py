@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0
+"""franklin-environments: check a place, find a fault, look at it, and save it for a simulator."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+from physical_agent.harness_gate import harness_instructions_payload
+
+from .place import Place, load
+from .report import report
+from .systems import find_cause
+
+EXAMPLES = Path(__file__).resolve().parent / "examples"
+
+
+def examples() -> dict[str, Path]:
+    return {path.stem: path for path in sorted(EXAMPLES.glob("*.json"))}
+
+
+def opened(name: str) -> Place:
+    known = examples()
+    return load(known[name] if name in known and not Path(name).exists() else name)
+
+
+def words(place: Place, made: dict) -> str:
+    names = {part.id: part.name for part in place.parts}
+    lines = [f"{place.name}: {len(place.rooms)} rooms, {len(place.parts)} parts"]
+    for part, cause in made["stopped"].items():
+        lines.append(f"  STOPPED  {names[part]}" + (
+            f", because of {names[cause]}" if cause != part else ""))
+    for row in made["due"]:
+        if row["days"] is not None and row["days"] <= 14:
+            late = f"{-row['days']} days late" if row["days"] < 0 else f"in {row['days']} days"
+            lines.append(f"  DUE      {names[row['part']]}, {late}")
+    for row in made["circuits"]:
+        if row["verdict"] in {"over", "high"}:
+            lines.append(f"  LOAD     {names[row['breaker']]}: {row['amps']:.1f} A, "
+                         f"{row['share']:.0%} of its rating")
+        lines += [f"  CABLE    {names[run['part']]} loses {run['drop_share']:.1%} of its voltage"
+                  for run in row["runs"] if run.get("verdict") == "high"]
+    for row in made["air"]:
+        if row["verdict"] == "rules":
+            lines.append(f"  AIR      {row['name']}: run `franklin-environments rules` first")
+        elif row["verdict"] == "low":
+            lines.append(f"  AIR      {row['name']}: about {row['now']['flow_m3_s']:.3f} m3/s now, "
+                         f"needs {row['needs_m3_s']:.3f}")
+    if len(lines) == 1:
+        lines.append("  Nothing needs attention.")
+    count = len(made["missing"])
+    lines.append(f"  {count or 'No'} {'fact is' if count == 1 else 'facts are'} "
+                 "missing from the file")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="franklin-environments", description="Living digital twins of real places.")
+    does = parser.add_subparsers(dest="command", required=True)
+    does.add_parser("examples", help="list the example places")
+    does.add_parser("rules", help="show Franklin's operating rules and how to accept them")
+    check = does.add_parser("check", help="what needs attention, and every number behind it")
+    check.add_argument("place", help="a place file, or the name of an example")
+    check.add_argument("--json", action="store_true", help="print the whole record")
+    check.add_argument("--on", type=date.fromisoformat, help="as of this date (YYYY-MM-DD)")
+    cause = does.add_parser("cause", help="find what a set of faults has in common")
+    cause.add_argument("place")
+    cause.add_argument("--failed", nargs="+", required=True, metavar="PART")
+    cause.add_argument("--working", nargs="*", default=[], metavar="PART")
+    sim = does.add_parser("export", help="save a MuJoCo scene for robots (needs Node)")
+    sim.add_argument("place")
+    sim.add_argument("output", type=Path, help="the zip to write")
+    serve = does.add_parser("serve", help="open the viewer on this computer")
+    serve.add_argument("place", nargs="?", default="house")
+    serve.add_argument("--port", type=int, default=8790)
+    args = parser.parse_args(argv)
+    try:
+        return run(args)
+    except (ValueError, OSError, RuntimeError) as error:
+        print(f"franklin-environments: {error}", file=sys.stderr)
+        return 1
+
+
+def run(args: argparse.Namespace) -> int:
+    if args.command == "examples":
+        for name, path in examples().items():
+            print(f"{name:12} {load(path).name}")
+        return 0
+    if args.command == "rules":
+        rules = harness_instructions_payload()
+        print(rules["instructions"])
+        print("\nTo accept them for this shell:\n"
+              f"  export FRANKLIN_HARNESS_ACK={rules['content_sha256'][:16]}")
+        return 0
+    place = opened(args.place)
+    if args.command == "check":
+        made = report(place, args.on)
+        print(json.dumps(made, indent=1) if args.json else words(place, made))
+    elif args.command == "cause":
+        print(json.dumps(find_cause(place, args.failed, args.working), indent=1))
+    elif args.command == "export":
+        from .export import simulator
+
+        args.output.write_bytes(simulator(place))
+        print(f"{args.output}: {args.output.stat().st_size / 1e6:.1f} MB. "
+              "Unzip it and open home.xml in MuJoCo 3 or later.")
+    elif args.command == "serve":
+        from .server import serve
+
+        serve(place, args.port)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

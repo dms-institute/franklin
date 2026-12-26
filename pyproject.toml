@@ -30,6 +30,10 @@ neuro = ["numpy>=1.26", "scipy>=1.11"]
 # Franklin Interface lives under modules/interface as franklin_interface.
 # Transducer-search extra; Core must not import it.
 interface = ["numpy>=1.26"]
+# Franklin Environments lives under modules/environments as franklin_environments:
+# living digital twins of real places, on Franklin Classical, whose package loads
+# MuJoCo. Core must not import it.
+environments = ["numpy>=1.26", "scipy>=1.11", "mujoco==3.10.0"]
 dev = [
   "pytest>=8.3,<9",
   "pytest-cov>=6,<7",
@@ -42,14 +46,16 @@ franklin-mcp = "physical_agent.mcp_server:main"
 fel = "physical_agent.fel.cli:main"
 franklin-bio = "franklin_bio.cli:main"
 franklin-interface = "franklin_interface.cli:main"
+franklin-environments = "franklin_environments.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "modules/environments"]
 
 [tool.setuptools.package-data]
+franklin_environments = ["examples/*.json", "web/*"]
 physical_agent = [
   "tutorials/*.frag",
   "tutorials/service-bay.json",

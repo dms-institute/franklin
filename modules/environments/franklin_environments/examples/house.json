@@ -1,0 +1,701 @@
+{
+ "schema": "franklin.environments.place.v1",
+ "name": "Example house",
+ "source": "Made up for this example. No real home was measured, and every load, cable, fan and filter value is synthetic.",
+ "ceiling_m": 2.6,
+ "rooms": [
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "use": "kitchen",
+   "box": [
+    0.0,
+    0.0,
+    4.6,
+    4.6
+   ],
+   "storage": [
+    {
+     "id": "fridge",
+     "name": "Fridge",
+     "kind": "fridge",
+     "box": [
+      4.0,
+      0.0,
+      20.0,
+      16.0
+     ]
+    },
+    {
+     "id": "pantry",
+     "name": "Pantry",
+     "kind": "pantry",
+     "box": [
+      74.0,
+      0.0,
+      22.0,
+      14.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "living",
+   "name": "Living room",
+   "use": "living",
+   "box": [
+    4.6,
+    0.0,
+    5.8,
+    4.6
+   ],
+   "storage": [
+    {
+     "id": "books",
+     "name": "Bookcase",
+     "kind": "cabinet",
+     "box": [
+      6.0,
+      0.0,
+      30.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garage",
+   "name": "Garage",
+   "use": "garage",
+   "box": [
+    10.4,
+    0.0,
+    3.8,
+    8.4
+   ],
+   "floor": "stone",
+   "storage": [
+    {
+     "id": "tools",
+     "name": "Tool chest",
+     "kind": "drawers",
+     "box": [
+      8.0,
+      0.0,
+      40.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedroom",
+   "name": "Bedroom",
+   "use": "bed",
+   "box": [
+    0.0,
+    4.6,
+    4.2,
+    3.8
+   ],
+   "storage": [
+    {
+     "id": "wardrobe",
+     "name": "Wardrobe",
+     "kind": "cabinet",
+     "box": [
+      4.0,
+      82.0,
+      42.0,
+      16.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bath",
+   "name": "Bathroom",
+   "use": "bath",
+   "box": [
+    4.2,
+    4.6,
+    2.8,
+    3.8
+   ],
+   "floor": "tile"
+  },
+  {
+   "id": "laundry",
+   "name": "Laundry",
+   "use": "laundry",
+   "box": [
+    7.0,
+    4.6,
+    3.4,
+    3.8
+   ],
+   "floor": "tile"
+  },
+  {
+   "id": "garden",
+   "name": "Garden",
+   "use": "yard",
+   "box": [
+    0.0,
+    8.4,
+    14.2,
+    3.8
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "panel",
+   "name": "Breaker panel",
+   "kind": "panel",
+   "room": "garage",
+   "at": [
+    92.0,
+    70.0
+   ]
+  },
+  {
+   "id": "b-kitchen",
+   "name": "Kitchen outlets breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    74.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 120.0,
+   "rating_a": 20.0
+  },
+  {
+   "id": "b-lights",
+   "name": "Lights breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    78.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 120.0,
+   "rating_a": 15.0
+  },
+  {
+   "id": "b-rooms",
+   "name": "Living and bedroom breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    82.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 120.0,
+   "rating_a": 15.0
+  },
+  {
+   "id": "b-laundry",
+   "name": "Laundry breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    86.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 120.0,
+   "rating_a": 20.0
+  },
+  {
+   "id": "b-heater",
+   "name": "Water heater breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    90.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 240.0,
+   "rating_a": 30.0
+  },
+  {
+   "id": "b-furnace",
+   "name": "Furnace breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    92.0,
+    94.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 120.0,
+   "rating_a": 15.0
+  },
+  {
+   "id": "b-ac",
+   "name": "Air conditioner breaker",
+   "kind": "breaker",
+   "room": "garage",
+   "at": [
+    88.0,
+    97.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 240.0,
+   "rating_a": 40.0
+  },
+  {
+   "id": "l-kitchen",
+   "name": "Kitchen light",
+   "kind": "light",
+   "room": "kitchen",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "detail": "LED, E26 base",
+   "watts": 12.0,
+   "run_m": 14.0,
+   "awg": 14
+  },
+  {
+   "id": "l-living",
+   "name": "Living room light",
+   "kind": "light",
+   "room": "living",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "detail": "LED, E26 base",
+   "watts": 18.0,
+   "run_m": 11.0,
+   "awg": 14
+  },
+  {
+   "id": "l-bedroom",
+   "name": "Bedroom light",
+   "kind": "light",
+   "room": "bedroom",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "state": "broken",
+   "detail": "LED, E26 base. Went out this week",
+   "watts": 9.0,
+   "run_m": 16.0,
+   "awg": 14
+  },
+  {
+   "id": "l-bath",
+   "name": "Bathroom light",
+   "kind": "light",
+   "room": "bath",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 9.0,
+   "run_m": 12.0,
+   "awg": 14
+  },
+  {
+   "id": "o-kitchen",
+   "name": "Kettle and toaster outlet",
+   "kind": "outlet",
+   "room": "kitchen",
+   "at": [
+    62.0,
+    14.0
+   ],
+   "fed_by": [
+    "b-kitchen"
+   ],
+   "watts": 1500.0,
+   "run_m": 15.0,
+   "awg": 12
+  },
+  {
+   "id": "a-fridge",
+   "name": "Fridge supply",
+   "kind": "appliance",
+   "room": "kitchen",
+   "at": [
+    14.0,
+    12.0
+   ],
+   "fed_by": [
+    "b-kitchen"
+   ],
+   "watts": 400.0,
+   "run_m": 17.0,
+   "awg": 12
+  },
+  {
+   "id": "o-living",
+   "name": "Living room outlet",
+   "kind": "outlet",
+   "room": "living",
+   "at": [
+    92.0,
+    34.0
+   ],
+   "fed_by": [
+    "b-rooms"
+   ],
+   "watts": 320.0,
+   "run_m": 10.0,
+   "awg": 14
+  },
+  {
+   "id": "o-bedroom",
+   "name": "Bedroom heater outlet",
+   "kind": "outlet",
+   "room": "bedroom",
+   "at": [
+    92.0,
+    20.0
+   ],
+   "fed_by": [
+    "b-rooms"
+   ],
+   "detail": "A 1.3 kW space heater is used here",
+   "watts": 1300.0,
+   "run_m": 22.0,
+   "awg": 14
+  },
+  {
+   "id": "s-living",
+   "name": "Living room smoke alarm",
+   "kind": "alarm",
+   "room": "living",
+   "at": [
+    20.0,
+    30.0
+   ],
+   "fed_by": [
+    "b-rooms"
+   ],
+   "every_days": 182,
+   "serviced": "2026-10-02",
+   "watts": 1.0
+  },
+  {
+   "id": "s-bedroom",
+   "name": "Bedroom smoke alarm",
+   "kind": "alarm",
+   "room": "bedroom",
+   "at": [
+    16.0,
+    30.0
+   ],
+   "fed_by": [
+    "b-rooms"
+   ],
+   "every_days": 182,
+   "serviced": "2026-06-20",
+   "watts": 1.0
+  },
+  {
+   "id": "main",
+   "name": "Main water valve",
+   "kind": "main",
+   "room": "laundry",
+   "at": [
+    36.0,
+    92.0
+   ],
+   "detail": "Lever, quarter turn",
+   "every_days": 365,
+   "serviced": "2026-08-20"
+  },
+  {
+   "id": "heater",
+   "name": "Water heater",
+   "kind": "heater",
+   "room": "laundry",
+   "at": [
+    86.0,
+    40.0
+   ],
+   "fed_by": [
+    "b-heater",
+    "main"
+   ],
+   "detail": "50 gallon, electric",
+   "every_days": 365,
+   "serviced": "2026-05-30",
+   "watts": 4500.0,
+   "run_m": 9.0,
+   "awg": 10
+  },
+  {
+   "id": "washer",
+   "name": "Washing machine",
+   "kind": "washer",
+   "room": "laundry",
+   "at": [
+    22.0,
+    40.0
+   ],
+   "fed_by": [
+    "b-laundry",
+    "main"
+   ],
+   "watts": 900.0,
+   "run_m": 8.0,
+   "awg": 12
+  },
+  {
+   "id": "k-sink",
+   "name": "Kitchen sink",
+   "kind": "sink",
+   "room": "kitchen",
+   "at": [
+    40.0,
+    14.0
+   ],
+   "fed_by": [
+    "main"
+   ]
+  },
+  {
+   "id": "k-hot",
+   "name": "Kitchen hot tap",
+   "kind": "tap",
+   "room": "kitchen",
+   "at": [
+    46.0,
+    20.0
+   ],
+   "fed_by": [
+    "heater"
+   ]
+  },
+  {
+   "id": "k-filter",
+   "name": "Fridge water filter",
+   "kind": "waterfilter",
+   "room": "kitchen",
+   "at": [
+    17.0,
+    24.0
+   ],
+   "fed_by": [
+    "main"
+   ],
+   "every_days": 182,
+   "serviced": "2026-07-28"
+  },
+  {
+   "id": "b-sink",
+   "name": "Bathroom sink",
+   "kind": "sink",
+   "room": "bath",
+   "at": [
+    70.0,
+    28.0
+   ],
+   "fed_by": [
+    "main"
+   ]
+  },
+  {
+   "id": "toilet",
+   "name": "Toilet",
+   "kind": "toilet",
+   "room": "bath",
+   "at": [
+    20.0,
+    30.0
+   ],
+   "fed_by": [
+    "main"
+   ]
+  },
+  {
+   "id": "shower",
+   "name": "Shower",
+   "kind": "shower",
+   "room": "bath",
+   "at": [
+    45.0,
+    70.0
+   ],
+   "fed_by": [
+    "heater",
+    "main"
+   ]
+  },
+  {
+   "id": "g-tap",
+   "name": "Garden tap",
+   "kind": "tap",
+   "room": "garden",
+   "at": [
+    9.0,
+    12.0
+   ],
+   "fed_by": [
+    "main"
+   ],
+   "every_days": 365,
+   "serviced": "2026-10-25"
+  },
+  {
+   "id": "furnace",
+   "name": "Furnace",
+   "kind": "furnace",
+   "room": "laundry",
+   "at": [
+    84.0,
+    82.0
+   ],
+   "fed_by": [
+    "b-furnace"
+   ],
+   "every_days": 365,
+   "serviced": "2026-09-16",
+   "watts": 420.0,
+   "run_m": 7.0,
+   "awg": 14
+  },
+  {
+   "id": "filter",
+   "name": "Furnace filter",
+   "kind": "filter",
+   "room": "laundry",
+   "at": [
+    66.0,
+    84.0
+   ],
+   "fed_by": [
+    "furnace"
+   ],
+   "detail": "16 x 25 x 1 in, MERV 8",
+   "every_days": 90,
+   "serviced": "2026-09-12"
+  },
+  {
+   "id": "v-living",
+   "name": "Living room vent",
+   "kind": "vent",
+   "room": "living",
+   "at": [
+    42.0,
+    92.0
+   ],
+   "fed_by": [
+    "furnace"
+   ]
+  },
+  {
+   "id": "v-bedroom",
+   "name": "Bedroom vent",
+   "kind": "vent",
+   "room": "bedroom",
+   "at": [
+    42.0,
+    92.0
+   ],
+   "fed_by": [
+    "furnace"
+   ]
+  },
+  {
+   "id": "thermostat",
+   "name": "Thermostat",
+   "kind": "thermostat",
+   "room": "living",
+   "at": [
+    95.0,
+    12.0
+   ],
+   "fed_by": [
+    "furnace"
+   ]
+  },
+  {
+   "id": "ac",
+   "name": "Air conditioner",
+   "kind": "ac",
+   "room": "garden",
+   "at": [
+    91.0,
+    30.0
+   ],
+   "fed_by": [
+    "b-ac"
+   ],
+   "every_days": 365,
+   "serviced": "2026-05-14",
+   "watts": 3400.0,
+   "run_m": 12.0,
+   "awg": 8
+  }
+ ],
+ "air": [
+  {
+   "id": "heating",
+   "name": "Heating air",
+   "source": "Synthetic blower and duct values for this example",
+   "fan": "furnace",
+   "filter": "filter",
+   "curve": [
+    {
+     "flow_m3_s": 0.0,
+     "pressure_pa": 300.0,
+     "input_power_w": 250.0
+    },
+    {
+     "flow_m3_s": 0.5,
+     "pressure_pa": 180.0,
+     "input_power_w": 400.0
+    },
+    {
+     "flow_m3_s": 0.75,
+     "pressure_pa": 0.0,
+     "input_power_w": 430.0
+    }
+   ],
+   "inlet_loss": 60.0,
+   "duct_loss": 200.0,
+   "filter_loss_clean": 83.0,
+   "filter_loss_due": 413.0,
+   "needs_m3_s": 0.5
+  }
+ ]
+}

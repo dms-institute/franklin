@@ -4,6 +4,15 @@
 
 Keep contact postprocessing independent of the generic termination rule. Compare loading curves without assigning strength or dissipation from a topology name.
 
+## Franklin Environments is a module on Franklin Classical
+
+Keep places in an optional top-level package, like Bio and Nano, and never import
+it from Core. Use Franklin Classical for the physics instead of a second set of
+formulas, so airflow stays behind the harness gate: without acceptance it is
+reported as missing. Store one plain place file and work everything else out from
+it. Keep the viewer's server stateless and bound to this computer. An age-based
+filter reading is an estimate, never a computed or measured value.
+
 ## Franklin Classical operating models
 
 Use a fixed-speed fan map with quadratic path losses for the vacuum benchmark.

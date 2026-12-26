@@ -1,0 +1,892 @@
+{
+ "schema": "franklin.environments.place.v1",
+ "name": "Example workshop",
+ "source": "Made up for this example. No real building was measured, and every load, cable, fan and filter value is synthetic.",
+ "ceiling_m": 3.0,
+ "rooms": [
+  {
+   "id": "reception",
+   "name": "Reception",
+   "use": "living",
+   "box": [
+    0.0,
+    0.0,
+    6.0,
+    6.0
+   ],
+   "storage": [
+    {
+     "id": "display",
+     "name": "Display shelves",
+     "kind": "cabinet",
+     "box": [
+      6.0,
+      0.0,
+      40.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "name": "Open office",
+   "use": "office",
+   "box": [
+    6.0,
+    0.0,
+    8.0,
+    6.0
+   ],
+   "storage": [
+    {
+     "id": "files",
+     "name": "Files",
+     "kind": "cabinet",
+     "box": [
+      8.0,
+      86.0,
+      30.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "meeting",
+   "name": "Meeting room",
+   "use": "dining",
+   "box": [
+    14.0,
+    0.0,
+    6.0,
+    6.0
+   ]
+  },
+  {
+   "id": "servers",
+   "name": "Server room",
+   "box": [
+    20.0,
+    0.0,
+    4.0,
+    6.0
+   ],
+   "floor": "stone",
+   "storage": [
+    {
+     "id": "rack",
+     "name": "Server rack",
+     "kind": "cabinet",
+     "box": [
+      20.0,
+      0.0,
+      60.0,
+      18.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Machine shop",
+   "box": [
+    0.0,
+    6.0,
+    10.0,
+    8.0
+   ],
+   "floor": "stone",
+   "storage": [
+    {
+     "id": "stock",
+     "name": "Stock rack",
+     "kind": "cabinet",
+     "box": [
+      4.0,
+      0.0,
+      34.0,
+      8.0
+     ]
+    },
+    {
+     "id": "fasteners",
+     "name": "Fastener drawers",
+     "kind": "drawers",
+     "box": [
+      44.0,
+      0.0,
+      22.0,
+      8.0
+     ]
+    },
+    {
+     "id": "scrap",
+     "name": "Offcuts",
+     "kind": "box",
+     "box": [
+      80.0,
+      0.0,
+      14.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bay",
+   "name": "Vehicle bay",
+   "use": "garage",
+   "box": [
+    10.0,
+    6.0,
+    5.0,
+    8.0
+   ],
+   "floor": "stone",
+   "storage": [
+    {
+     "id": "bay-tools",
+     "name": "Tool chest",
+     "kind": "drawers",
+     "box": [
+      6.0,
+      0.0,
+      34.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchenette",
+   "use": "kitchen",
+   "box": [
+    15.0,
+    6.0,
+    5.0,
+    4.6
+   ],
+   "floor": "tile",
+   "storage": [
+    {
+     "id": "k-fridge",
+     "name": "Fridge",
+     "kind": "fridge",
+     "box": [
+      4.0,
+      0.0,
+      18.0,
+      16.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wc",
+   "name": "Washroom",
+   "use": "bath",
+   "box": [
+    20.0,
+    6.0,
+    4.0,
+    4.6
+   ],
+   "floor": "tile"
+  },
+  {
+   "id": "plant",
+   "name": "Plant room",
+   "use": "laundry",
+   "box": [
+    15.0,
+    10.6,
+    9.0,
+    3.4
+   ],
+   "floor": "stone"
+  },
+  {
+   "id": "yard",
+   "name": "Yard",
+   "use": "yard",
+   "box": [
+    0.0,
+    14.0,
+    24.0,
+    3.6
+   ],
+   "floor": "stone"
+  }
+ ],
+ "parts": [
+  {
+   "id": "grid",
+   "name": "Grid supply",
+   "kind": "supply",
+   "room": "yard",
+   "at": [
+    96.0,
+    20.0
+   ]
+  },
+  {
+   "id": "panel",
+   "name": "Main panel",
+   "kind": "panel",
+   "room": "plant",
+   "at": [
+    94.0,
+    30.0
+   ],
+   "fed_by": [
+    "grid"
+   ]
+  },
+  {
+   "id": "b-mill",
+   "name": "Milling machine breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    36.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 32.0
+  },
+  {
+   "id": "b-comp",
+   "name": "Compressor breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    42.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-servers",
+   "name": "Server room breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    48.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-office",
+   "name": "Office outlets breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    54.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-lights",
+   "name": "Lights breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    60.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 10.0
+  },
+  {
+   "id": "b-air",
+   "name": "Air handling breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    66.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-kitchen",
+   "name": "Kitchenette breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    72.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 16.0
+  },
+  {
+   "id": "b-door",
+   "name": "Bay door breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    78.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 10.0
+  },
+  {
+   "id": "b-pump",
+   "name": "Pumps breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    84.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 10.0
+  },
+  {
+   "id": "b-charger",
+   "name": "Vehicle charger breaker",
+   "kind": "breaker",
+   "room": "plant",
+   "at": [
+    94.0,
+    90.0
+   ],
+   "fed_by": [
+    "panel"
+   ],
+   "volts": 230.0,
+   "rating_a": 32.0
+  },
+  {
+   "id": "mill",
+   "name": "Milling machine",
+   "kind": "machine",
+   "room": "shop",
+   "at": [
+    30.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-mill",
+    "air-line"
+   ],
+   "detail": "Needs shop air for its tool changer",
+   "every_days": 180,
+   "serviced": "2026-08-11",
+   "watts": 5200.0,
+   "run_m": 24.0,
+   "awg": 8
+  },
+  {
+   "id": "lathe",
+   "name": "Lathe",
+   "kind": "machine",
+   "room": "shop",
+   "at": [
+    62.0,
+    58.0
+   ],
+   "fed_by": [
+    "b-mill"
+   ],
+   "every_days": 180,
+   "serviced": "2026-07-02",
+   "watts": 1500.0,
+   "run_m": 21.0,
+   "awg": 8
+  },
+  {
+   "id": "compressor",
+   "name": "Air compressor",
+   "kind": "compressor",
+   "room": "plant",
+   "at": [
+    12.0,
+    30.0
+   ],
+   "fed_by": [
+    "b-comp"
+   ],
+   "every_days": 90,
+   "serviced": "2026-10-30",
+   "watts": 2200.0,
+   "run_m": 10.0,
+   "awg": 12
+  },
+  {
+   "id": "air-line",
+   "name": "Shop air line",
+   "kind": "vent",
+   "room": "shop",
+   "at": [
+    90.0,
+    30.0
+   ],
+   "fed_by": [
+    "compressor"
+   ]
+  },
+  {
+   "id": "ups",
+   "name": "Backup battery",
+   "kind": "battery",
+   "room": "servers",
+   "at": [
+    80.0,
+    60.0
+   ],
+   "fed_by": [
+    "b-servers"
+   ],
+   "every_days": 365,
+   "serviced": "2026-02-10",
+   "watts": 150.0,
+   "run_m": 14.0,
+   "awg": 12
+  },
+  {
+   "id": "rack-a",
+   "name": "File server",
+   "kind": "server",
+   "room": "servers",
+   "at": [
+    36.0,
+    24.0
+   ],
+   "fed_by": [
+    "ups"
+   ],
+   "watts": 650.0
+  },
+  {
+   "id": "network",
+   "name": "Network switch",
+   "kind": "server",
+   "room": "servers",
+   "at": [
+    60.0,
+    24.0
+   ],
+   "fed_by": [
+    "ups"
+   ],
+   "watts": 120.0
+  },
+  {
+   "id": "desks",
+   "name": "Office desks outlets",
+   "kind": "outlet",
+   "room": "office",
+   "at": [
+    50.0,
+    20.0
+   ],
+   "fed_by": [
+    "b-office"
+   ],
+   "watts": 1400.0,
+   "run_m": 26.0,
+   "awg": 12
+  },
+  {
+   "id": "display-tv",
+   "name": "Meeting room screen",
+   "kind": "appliance",
+   "room": "meeting",
+   "at": [
+    50.0,
+    8.0
+   ],
+   "fed_by": [
+    "b-office"
+   ],
+   "watts": 180.0,
+   "run_m": 24.0,
+   "awg": 12
+  },
+  {
+   "id": "l-office",
+   "name": "Office lights",
+   "kind": "light",
+   "room": "office",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 160.0,
+   "run_m": 24.0,
+   "awg": 14
+  },
+  {
+   "id": "l-shop",
+   "name": "Shop lights",
+   "kind": "light",
+   "room": "shop",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 420.0,
+   "run_m": 30.0,
+   "awg": 14
+  },
+  {
+   "id": "l-reception",
+   "name": "Reception lights",
+   "kind": "light",
+   "room": "reception",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 60.0,
+   "run_m": 34.0,
+   "awg": 14
+  },
+  {
+   "id": "l-meeting",
+   "name": "Meeting room lights",
+   "kind": "light",
+   "room": "meeting",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 60.0,
+   "run_m": 22.0,
+   "awg": 14
+  },
+  {
+   "id": "l-bay",
+   "name": "Bay lights",
+   "kind": "light",
+   "room": "bay",
+   "at": [
+    50.0,
+    50.0
+   ],
+   "fed_by": [
+    "b-lights"
+   ],
+   "watts": 120.0,
+   "run_m": 18.0,
+   "awg": 14
+  },
+  {
+   "id": "cam",
+   "name": "Yard camera",
+   "kind": "camera",
+   "room": "yard",
+   "at": [
+    50.0,
+    12.0
+   ],
+   "fed_by": [
+    "network"
+   ],
+   "watts": 12.0
+  },
+  {
+   "id": "ahu",
+   "name": "Air handler",
+   "kind": "airhandler",
+   "room": "plant",
+   "at": [
+    40.0,
+    70.0
+   ],
+   "fed_by": [
+    "b-air"
+   ],
+   "every_days": 365,
+   "serviced": "2026-04-22",
+   "watts": 1100.0,
+   "run_m": 8.0,
+   "awg": 12
+  },
+  {
+   "id": "f-ahu",
+   "name": "Air handler filter",
+   "kind": "filter",
+   "room": "plant",
+   "at": [
+    52.0,
+    70.0
+   ],
+   "fed_by": [
+    "ahu"
+   ],
+   "detail": "Pleated, 2 per change",
+   "every_days": 120,
+   "serviced": "2026-08-20"
+  },
+  {
+   "id": "v-office",
+   "name": "Office supply air",
+   "kind": "vent",
+   "room": "office",
+   "at": [
+    80.0,
+    40.0
+   ],
+   "fed_by": [
+    "ahu"
+   ]
+  },
+  {
+   "id": "v-shop",
+   "name": "Shop supply air",
+   "kind": "vent",
+   "room": "shop",
+   "at": [
+    76.0,
+    16.0
+   ],
+   "fed_by": [
+    "ahu"
+   ]
+  },
+  {
+   "id": "v-servers",
+   "name": "Server room cooling",
+   "kind": "vent",
+   "room": "servers",
+   "at": [
+    50.0,
+    80.0
+   ],
+   "fed_by": [
+    "ahu"
+   ]
+  },
+  {
+   "id": "water",
+   "name": "Water main",
+   "kind": "main",
+   "room": "plant",
+   "at": [
+    28.0,
+    90.0
+   ],
+   "every_days": 365,
+   "serviced": "2026-03-03"
+  },
+  {
+   "id": "boost",
+   "name": "Water pump",
+   "kind": "pump",
+   "room": "plant",
+   "at": [
+    22.0,
+    60.0
+   ],
+   "fed_by": [
+    "water",
+    "b-pump"
+   ],
+   "every_days": 365,
+   "watts": 550.0,
+   "run_m": 7.0,
+   "awg": 14
+  },
+  {
+   "id": "wh",
+   "name": "Water heater",
+   "kind": "heater",
+   "room": "plant",
+   "at": [
+    66.0,
+    40.0
+   ],
+   "fed_by": [
+    "boost",
+    "b-kitchen"
+   ],
+   "watts": 2000.0,
+   "run_m": 6.0,
+   "awg": 12
+  },
+  {
+   "id": "k-sink",
+   "name": "Kitchenette sink",
+   "kind": "sink",
+   "room": "kitchen",
+   "at": [
+    40.0,
+    14.0
+   ],
+   "fed_by": [
+    "boost"
+   ]
+  },
+  {
+   "id": "wc-sink",
+   "name": "Washroom sink",
+   "kind": "sink",
+   "room": "wc",
+   "at": [
+    70.0,
+    28.0
+   ],
+   "fed_by": [
+    "wh"
+   ]
+  },
+  {
+   "id": "wc-toilet",
+   "name": "Washroom toilet",
+   "kind": "toilet",
+   "room": "wc",
+   "at": [
+    20.0,
+    30.0
+   ],
+   "fed_by": [
+    "boost"
+   ]
+  },
+  {
+   "id": "sprinkler",
+   "name": "Sprinkler riser",
+   "kind": "sprinkler",
+   "room": "plant",
+   "at": [
+    8.0,
+    80.0
+   ],
+   "fed_by": [
+    "water"
+   ],
+   "every_days": 90,
+   "serviced": "2026-10-01"
+  },
+  {
+   "id": "k-kettle",
+   "name": "Kettle outlet",
+   "kind": "outlet",
+   "room": "kitchen",
+   "at": [
+    62.0,
+    14.0
+   ],
+   "fed_by": [
+    "b-kitchen"
+   ],
+   "watts": 1800.0,
+   "run_m": 9.0,
+   "awg": 12
+  },
+  {
+   "id": "bay-door",
+   "name": "Bay door",
+   "kind": "door",
+   "room": "bay",
+   "at": [
+    50.0,
+    92.0
+   ],
+   "fed_by": [
+    "b-door"
+   ],
+   "every_days": 180,
+   "serviced": "2026-09-05",
+   "watts": 400.0,
+   "run_m": 16.0,
+   "awg": 14
+  },
+  {
+   "id": "charger",
+   "name": "Vehicle charger",
+   "kind": "charger",
+   "room": "bay",
+   "at": [
+    90.0,
+    60.0
+   ],
+   "fed_by": [
+    "b-charger"
+   ],
+   "detail": "The rating plate has not been read yet"
+  }
+ ],
+ "air": [
+  {
+   "id": "ventilation",
+   "name": "Ventilation",
+   "source": "Synthetic fan and duct values for this example",
+   "fan": "ahu",
+   "filter": "f-ahu",
+   "curve": [
+    {
+     "flow_m3_s": 0.0,
+     "pressure_pa": 620.0,
+     "input_power_w": 520.0
+    },
+    {
+     "flow_m3_s": 0.9,
+     "pressure_pa": 430.0,
+     "input_power_w": 1020.0
+    },
+    {
+     "flow_m3_s": 1.5,
+     "pressure_pa": 0.0,
+     "input_power_w": 1100.0
+    }
+   ],
+   "inlet_loss": 60.0,
+   "duct_loss": 190.0,
+   "filter_loss_clean": 50.0,
+   "filter_loss_due": 190.0,
+   "needs_m3_s": 0.95
+  }
+ ]
+}
