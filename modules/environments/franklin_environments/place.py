@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -69,6 +70,37 @@ class Room(Record):
     paint: Annotated[str, Field(pattern=r"^#[0-9a-f]{6}$")] | None = None
     # True when the openings and things in it were read from a scan. Nothing is then invented.
     scanned: bool = False
+    # The corners of a room that is not a plain rectangle, in order around it. The box is then
+    # the rectangle around them.
+    outline: Annotated[tuple[tuple[Metres, Metres], ...], Field(max_length=40)] = ()
+    level: Annotated[int, Field(ge=-5, le=20)] = 0
+
+    @model_validator(mode="after")
+    def check_outline(self) -> Room:
+        if not self.outline:
+            return self
+        if len(self.outline) < 3 or _crossed(self.outline):
+            raise ValueError(f"{self.id}: an outline goes around the room once, corner by corner")
+        xs, zs = zip(*self.outline, strict=True)
+        around = (min(xs), min(zs), max(xs) - min(xs), max(zs) - min(zs))
+        if any(abs(a - b) > 0.02 for a, b in zip(around, self.box, strict=True)):
+            raise ValueError(f"{self.id}: the box must be the rectangle around the outline: "
+                             f"{[round(v, 3) for v in around]}")
+        return self
+
+    def corners(self) -> list[tuple[float, float]]:
+        if self.outline:
+            return list(self.outline)
+        x, z, w, d = self.box
+        return [(x, z), (x + w, z), (x + w, z + d), (x, z + d)]
+
+    def holds(self, x: float, z: float) -> bool:
+        """True when a point of the plan lies in this room."""
+        inside, corners = False, self.corners()
+        for (ax, az), (bx, bz) in zip(corners, corners[1:] + corners[:1], strict=True):
+            if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax:
+                inside = not inside
+        return inside
 
 
 class Part(Record):
@@ -138,6 +170,8 @@ class Opening(Record):
     hinge: Literal["a", "b"] | None = None
     into: Literal[-1, 1] | None = None
     swing: Annotated[float, Field(ge=0, le=3.2)] | None = None
+    id: Id | None = None
+    level: Annotated[int, Field(ge=-5, le=20)] = 0
 
     @model_validator(mode="after")
     def check_size(self) -> Opening:
@@ -172,6 +206,39 @@ class Thing(Record):
         return self
 
 
+class Sheet(Record):
+    """A printed sheet that still hangs or lies where a scan found it, so that a camera can find
+    its own position from it. `rotation` (w, x, y, z) turns the sheet's axes into the place's:
+    on the sheet x goes right and y up, and z comes out of the paper."""
+
+    id: Annotated[int, Field(ge=1, le=200)]
+    position: tuple[Metres, Metres, Metres]
+    rotation: tuple[float, float, float, float]
+    square_m: Annotated[float, Field(ge=0.01, le=2)]
+    sd_m: Annotated[float, Field(ge=0, le=1)] | None = None
+
+
+class Level(Record):
+    """The height of a floor above the floor of level 0."""
+
+    level: Annotated[int, Field(ge=-5, le=20)]
+    name: Name
+    y: Metres
+
+
+class Stairs(Record):
+    """A way between two levels. The feet are where someone stands before the first step and
+    after the last one."""
+
+    id: Id
+    name: Name
+    kind: Literal["stairs", "ramp", "lift"] = "stairs"
+    rooms: tuple[Id, Id]
+    feet: tuple[tuple[Metres, Metres], tuple[Metres, Metres]]
+    width_m: Size
+    steps: Annotated[int, Field(gt=0, le=100)] | None = None
+
+
 class Place(Record):
     schema_: Literal["franklin.environments.place.v1"] = Field(alias="schema")
     name: Name
@@ -182,6 +249,19 @@ class Place(Record):
     air: tuple[AirSystem, ...] = ()
     openings: Annotated[tuple[Opening, ...], Field(max_length=500)] = ()
     things: Annotated[tuple[Thing, ...], Field(max_length=2000)] = ()
+    sheets: Annotated[tuple[Sheet, ...], Field(max_length=200)] = ()
+    levels: Annotated[tuple[Level, ...], Field(max_length=26)] = ()
+    stairs: Annotated[tuple[Stairs, ...], Field(max_length=60)] = ()
+
+    def ground(self, level: int) -> float:
+        """The height of a level's floor."""
+        return next((one.y for one in self.levels if one.level == level), 0.0)
+
+    def room_at(self, x: float, y: float, z: float) -> Room | None:
+        """The room that holds a point: of the rooms there, the highest whose floor is below."""
+        inside = [room for room in self.rooms
+                  if room.holds(x, z) and self.ground(room.level) <= y + 0.3]
+        return max(inside, key=lambda room: self.ground(room.level), default=None)
 
     @model_validator(mode="after")
     def check_links(self) -> Place:
@@ -189,14 +269,27 @@ class Place(Record):
         parts = {part.id: part for part in self.parts}
         kept = [unit.id for room in self.rooms for unit in room.storage]
         for label, ids in (("room", rooms), ("part", [p.id for p in self.parts]),
-                           ("storage", kept), ("air system", [a.id for a in self.air])):
+                           ("storage", kept), ("air system", [a.id for a in self.air]),
+                           ("opening", [o.id for o in self.openings if o.id]),
+                           ("sheet", [str(s.id) for s in self.sheets]),
+                           ("stairs", [s.id for s in self.stairs]),
+                           ("level", [str(one.level) for one in self.levels])):
             twice = sorted({one for one in ids if ids.count(one) > 1})
             if twice:
                 raise ValueError(f"{label} ids used twice: {', '.join(twice)}")
         for a, first in enumerate(self.rooms):
             for second in self.rooms[a + 1:]:
-                if _overlap(first.box, second.box):
+                if first.level == second.level and _rooms_overlap(first, second):
                     raise ValueError(f"{first.name} and {second.name} overlap")
+        heights = {one.level for one in self.levels}
+        lone = sorted({room.level for room in self.rooms} - heights - {0})
+        if lone:
+            raise ValueError(f"levels: give the height of level {', '.join(map(str, lone))}")
+        for way in self.stairs:
+            for end, foot in zip(way.rooms, way.feet, strict=True):
+                room = next((one for one in self.rooms if one.id == end), None)
+                if room is None or not room.holds(*foot):
+                    raise ValueError(f"{way.id}: its foot is not in the room {end!r}")
         for part in self.parts:
             if part.room not in rooms:
                 raise ValueError(f"{part.id} is in an unknown room {part.room!r}")
@@ -222,6 +315,32 @@ class Place(Record):
 def _overlap(a: tuple[float, ...], b: tuple[float, ...], slack: float = 0.05) -> bool:
     return (min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]) > slack
             and min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > slack)
+
+
+def _crossed(corners: tuple[tuple[float, float], ...]) -> bool:
+    """True when two sides of an outline cross each other."""
+    def side(a, b, c) -> float:  # noqa: ANN001
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    lines = list(zip(corners, corners[1:] + corners[:1], strict=True))
+    return any(side(a, b, c) * side(a, b, d) < -1e-9 and side(c, d, a) * side(c, d, b) < -1e-9
+               for i, (a, b) in enumerate(lines) for c, d in lines[i + 1:])
+
+
+def _rooms_overlap(one: Room, two: Room) -> bool:
+    """Rectangles are compared as they are. An outline is compared through points inside it."""
+    if not _overlap(one.box, two.box):
+        return False
+    if not one.outline and not two.outline:
+        return True
+    x0, z0 = max(one.box[0], two.box[0]) + 0.05, max(one.box[1], two.box[1]) + 0.05
+    x1 = min(one.box[0] + one.box[2], two.box[0] + two.box[2]) - 0.05
+    z1 = min(one.box[1] + one.box[3], two.box[1] + two.box[3]) - 0.05
+    across, down = (max(2, min(60, int((b - a) / 0.1) + 1)) for a, b in ((x0, x1), (z0, z1)))
+    spots = ((x0 + (x1 - x0) * i / (across - 1), z0 + (z1 - z0) * j / (down - 1))
+             for i in range(across) for j in range(down))
+    # A single shared point can be rounding along a slanted wall. Several are an overlap.
+    return sum(one.holds(*spot) and two.holds(*spot) for spot in spots) > 3
 
 
 def _refuse_loops(parts: dict[str, Part]) -> None:
@@ -264,3 +383,13 @@ def load(path: str | Path) -> Place:
 def save(place: Place, path: str | Path) -> None:
     text = json.dumps(place.as_dict(), indent=1, ensure_ascii=False)
     Path(path).write_text(text + "\n", encoding="utf-8")
+
+
+def write_private(path: Path, text: str) -> None:
+    """Write a file whole, readable by its owner only."""
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    part = path.with_name(path.name + ".part")
+    part.unlink(missing_ok=True)
+    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+        file.write(text)
+    part.replace(path)

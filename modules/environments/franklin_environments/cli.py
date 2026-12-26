@@ -74,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     sim = does.add_parser("export", help="save a MuJoCo scene for robots (needs Node)")
     sim.add_argument("place")
     sim.add_argument("output", type=Path, help="the zip to write")
+    sim.add_argument("--memory", type=Path, metavar="FILE",
+                     help="a memory file of this place: also put its loose things in the scene")
     serve = does.add_parser("serve", help="open the app on this computer")
     serve.add_argument("place", nargs="?")
     serve.add_argument("--port", type=int, default=8790)
@@ -86,6 +88,12 @@ def main(argv: list[str] | None = None) -> int:
                        "has a separate scan, and none of them sees your places")
     serve.add_argument("--keep", type=Path, metavar="FOLDER",
                        help="keep the phones' code and measured places in this folder")
+    serve.add_argument("--memory", type=Path, metavar="FOLDER",
+                       help="remember the loose things of the place in this folder, and answer "
+                       "/api/memory/... Not together with --open")
+    tried = does.add_parser("trial", help="test the memory in simulated flats (needs MuJoCo)")
+    tried.add_argument("--flats", type=int, default=3)
+    tried.add_argument("--no-depth", action="store_true", help="a camera without depth")
     args = parser.parse_args(argv)
     try:
         return run(args)
@@ -110,7 +118,16 @@ def run(args: argparse.Namespace) -> int:
 
         keep = args.keep.expanduser().resolve() if args.keep else None
         place = opened(args.place) if args.place else (keep and latest(keep)) or opened("house")
-        serve(place, args.port, args.phone, args.address, keep, args.open)
+        memory = args.memory.expanduser().resolve() if args.memory else None
+        serve(place, args.port, args.phone, args.address, keep, args.open, memory)
+        return 0
+    if args.command == "trial":
+        import os
+
+        os.environ.setdefault("MUJOCO_GL", "egl")
+        from .trial import main as trial
+
+        print(json.dumps(trial(args.flats, not args.no_depth), indent=1))
         return 0
     place = opened(args.place)
     if args.command == "check":
@@ -121,7 +138,14 @@ def run(args: argparse.Namespace) -> int:
     elif args.command == "export":
         from .export import simulator
 
-        args.output.write_bytes(simulator(place))
+        memory = None
+        if args.memory:
+            from .memory import Memory
+
+            if not args.memory.is_file():
+                raise ValueError(f"there is no file {args.memory}")
+            memory = Memory(place, args.memory)
+        args.output.write_bytes(simulator(place, memory))
         print(f"{args.output}: {args.output.stat().st_size / 1e6:.1f} MB. "
               "Unzip it and open home.xml in MuJoCo 3 or later.")
     return 0

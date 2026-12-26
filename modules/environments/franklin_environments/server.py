@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import gzip
 import json
-import os
 import re
 import secrets
 import socket
@@ -20,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 from physical_agent.harness_gate import acknowledge_harness, harness_instructions_payload
 
 from .drawing import drawing
-from .place import KINDS, Place, load, parse
+from .place import KINDS, Place, load, parse, write_private
 from .report import report
 from .systems import find_cause
 
@@ -48,6 +47,10 @@ HEADERS = {
 
 
 CODE = "abcdefghjkmnpqrstuvwxyz23456789"  # Letters and digits that are hard to mix up.
+
+
+PRIVATE = ("A list of someone's belongings is private. Keep the memory of a place on a server "
+           "without an open address.")
 
 
 class Guests:
@@ -91,6 +94,7 @@ class Access:
         self.home: set[str] = set()  # this computer's own names, with the port
         self.open: set[str] = set()  # names that anyone may use, without a code
         self.guests = Guests()
+        self.memory: Any = None  # the loose things of the place, when started with a folder
         self.away: dict[str, str] = {}  # other names the app answers to: name and full address
         self.code = self._kept() or self._fresh()
         self.shared: ThreadingHTTPServer | None = None
@@ -106,7 +110,7 @@ class Access:
     def _fresh(self) -> str:
         code = "".join(secrets.choice(CODE) for _ in range(12))
         if self.keep:
-            _write(self.keep / "code", code + "\n")
+            write_private(self.keep / "code", code + "\n")
         return code
 
     def share(self, handler: type[Handler], port: int = 0) -> None:
@@ -136,6 +140,8 @@ class Access:
         if parts.scheme != "https" or not re.fullmatch(r"[A-Za-z0-9.-]+(:\d+)?", parts.netloc) \
                 or parts.path or parts.query:
             raise ValueError("Give an address like https://my-computer.example.ts.net")
+        if anyone and self.memory:
+            raise ValueError(PRIVATE)
         with self.lock:
             self.away[parts.netloc.lower()] = f"https://{parts.netloc.lower()}"
             if anyone:
@@ -148,16 +154,6 @@ class Access:
             return {"on": bool(self.shared), "code": self.code, "addresses": [
                 {"address": one, "secure": one.startswith("https:"),
                  "square": _square(f"{one}/#code={self.code}")} for one in links]}
-
-
-def _write(path: Path, text: str) -> None:
-    """Write a file whole, readable by its owner only."""
-    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    part = path.with_name(path.name + ".part")
-    part.unlink(missing_ok=True)
-    with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
-        file.write(text)
-    part.replace(path)
 
 
 def _shown() -> Place:
@@ -304,6 +300,7 @@ class Handler(BaseHTTPRequestHandler):
             guest = self.guest()
             place = _shown() if guest else self.first
             self.give(view(place) | {"keeps": bool(self.access.keep) and not guest,
+                                     "remembers": bool(self.access.memory) and not guest,
                                      "guest": guest})
         elif route == "/api/examples":
             self.give([{"id": key, "name": load(path).name} for key, path in examples().items()])
@@ -341,8 +338,10 @@ class Handler(BaseHTTPRequestHandler):
             stamp = int(time.time() * 1000)
             while (path := self.access.keep / f"place-{stamp}.json").exists():
                 stamp += 1
-            _write(path, json.dumps(place.as_dict(), indent=1) + "\n")
+            write_private(path, json.dumps(place.as_dict(), indent=1) + "\n")
             type(self).first = place
+            if self.access.memory:
+                self.access.memory.turn_to(place)
         self.give({"kept": True})
 
     def found(self) -> dict[str, Any]:
@@ -396,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
                                     asked.get("live") == "1")
                 self.give(made)
                 return
-            asked = json.loads(body)
+            asked = json.loads(body, parse_constant=_no_number)
             if not isinstance(asked, dict):
                 raise ValueError("Send a JSON object.")
             self.act(route, asked)
@@ -404,8 +403,17 @@ class Handler(BaseHTTPRequestHandler):
             self.give({"error": str(error) or "That could not be read."}, 400)
 
     def act(self, route: str, asked: dict[str, Any]) -> None:
-        if self.guest() and route in ("/api/place", "/api/rules"):
+        if self.guest() and (route in ("/api/place", "/api/rules")
+                             or route.startswith("/api/memory")):
             self.refuse("Only the owner of the computer can do this.", 403)
+        elif route.startswith("/api/memory/"):
+            what, service = route.removeprefix("/api/memory/"), self.access.memory
+            if not service:
+                self.give({"error": "This was started without --memory."}, 404)
+            elif what not in service.does:
+                self.give({"error": f"Ask for one of {', '.join(service.does)}."}, 404)
+            else:
+                self.give(service.ask(what, asked))
         elif route == "/api/view":
             self.give(view(parse(asked)))
         elif route == "/api/place":
@@ -448,14 +456,23 @@ class Handler(BaseHTTPRequestHandler):
             self.give({"error": "There is nothing here."}, 404)
 
 
+def _no_number(word: str) -> None:
+    raise ValueError(f"{word} is not a number that can be used.")
+
+
 def _names(value: Any) -> list[str]:
     if not isinstance(value, list) or not all(isinstance(one, str) for one in value):
         raise ValueError("Name parts in a list.")
     return value
 
 
-def make(place: Place, port: int, keep: Path | None = None) -> ThreadingHTTPServer:
+def make(place: Place, port: int, keep: Path | None = None,
+         memory: Path | None = None) -> ThreadingHTTPServer:
     access = Access(keep)
+    if memory:
+        from .service import Service
+
+        access.memory = Service(memory, place)
     handler = type("PlaceHandler", (Handler,), {"first": place, "access": access, "scan": []})
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     port = server.server_address[1]
@@ -464,8 +481,11 @@ def make(place: Place, port: int, keep: Path | None = None) -> ThreadingHTTPServ
 
 
 def serve(place: Place, port: int, phone: bool = False, address: str | None = None,
-          keep: Path | None = None, anyone: list[str] | None = None) -> None:
-    server = make(place, port, keep)
+          keep: Path | None = None, anyone: list[str] | None = None,
+          memory: Path | None = None) -> None:
+    if anyone and memory:
+        raise ValueError(PRIVATE)
+    server = make(place, port, keep, memory)
     handler = server.RequestHandlerClass
     access: Access = handler.access
     print(f"{place.name}: http://127.0.0.1:{server.server_address[1]}  (Ctrl+C to stop)")

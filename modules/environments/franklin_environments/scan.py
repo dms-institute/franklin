@@ -804,6 +804,11 @@ class Scan:
                               "b": round(o["b"] - (top if o["axis"] == "x" else left), 3)}
                          for o in openings],
             "parts": parts,
+            "sheets": [{"id": s, "square_m": self.square_m,
+                        "position": [round(float(v), 4) for v in t - (left, ground, top)],
+                        "rotation": _quaternion(r),
+                        "sd_m": round(solved.between(min(where), s), 4)}
+                       for s, (r, t) in sorted(where.items())],
         }
         return {"place": made, "notes": notes, "error_px": round(solved.error_px, 2),
                 "skew_deg": round(skew, 1), "doubt": doubt,
@@ -944,6 +949,14 @@ class Scan:
                 tone = np.median(np.array(tones), axis=0) ** (1 / 2.2) * 255
                 out[room] = "#" + "".join(f"{round(float(v)):02x}" for v in tone)
         return out
+
+
+def _quaternion(turn: np.ndarray) -> list[float]:
+    """A turn as w, x, y, z."""
+    way = cv2.Rodrigues(turn)[0].ravel()
+    angle = float(np.linalg.norm(way))
+    axis = way / angle if angle > 1e-9 else np.zeros(3)
+    return [round(float(v), 6) for v in (np.cos(angle / 2), *(axis * np.sin(angle / 2)))]
 
 
 def _join(rooms: dict[str, dict[str, float]]) -> None:
