@@ -15,15 +15,29 @@ from typing import Any
 import cv2
 import numpy as np
 
-from .memory import GONE, LATELY, Memory, group
+from .memory import GONE, LATELY, Memory, _alike, _area, group
 from .place import Place
 from .scan import corners_of, detect
+from .sight import Wall, _crosses, opening_ids, walls
 
 CORNER_PX = 0.5  # Standard error of a corner in a sharp picture. A worse fit raises it.
 MAP_M, MAP_DEG = 0.01, 0.5  # Standard error of a sheet's place on the map, when not stated.
 BAD_PX = 4.0  # Corners farther off than this do not fit the map.
 LOST_M, LOST_DEG = 0.6, 20.0  # An answer less certain than this is no answer.
-STEADY_H = 24.0  # Things that move more often than this are no landmarks.
+STEADY_H = 24.0  # Only stable landmarks can update a running pose.
+UP_SD = 0.035  # Standard error, in radians, of the way up that an accelerometer tells.
+UNLIKE = -4.0  # Things whose looks fit worse than this (a logarithm) are not taken for one.
+UNKNOWN = 0.005  # Sightings per cubic metre of things nobody knows, or misread ones.
+VIEW_M3 = 20.0  # The space in which a camera finds things.
+AGREE = 3  # A start from nothing needs this many things: two may agree by chance after a move.
+CLEAR = 0.97  # It must be this certain,
+START_M = 0.25  # and known this well.
+SAME_M, SAME_TURN = 0.3, 0.3  # Two answers nearer than this are one.
+ODD = -3.5  # How much (a logarithm) a sighting behind a wall speaks against a position.
+PAIRS, TRIES = 120, 400
+RECENT, RECENT_M = 30, 0.35  # How many sightings are kept while lost, and how vague they may be.
+NOTHING = {"name": None, "size": None, "tone": None, "look": None}
+FEW = "Too few known things are in the picture to tell where this is."
 
 
 @dataclass(frozen=True)
@@ -200,58 +214,217 @@ def _apart(one: Pose, two: Pose) -> float:
 
 
 def from_things(memory: Memory, seen: list[dict[str, Any]], now: float,
-                near: Pose | None = None) -> tuple[Pose | None, list[str], str]:
+                near: Pose | None = None, up: Any = None) -> tuple[Pose | None, list[str], str]:
     """The camera's position from known things around it. `seen` has a kind, `from_camera` in
-    metres and `sd_m` for each. Without an earlier guess, three things must agree, and only one
-    position may explain them."""
+    metres and `sd_m` for each, and `size` and `tone` where known. Without an earlier guess, three
+    things must agree, and only one position may explain them. `up` says which way is up for the
+    camera (right, down and ahead, as an accelerometer tells it) and rules out many wrong ones."""
     with memory.lock:
-        marks = [(t["id"], group(t["kind"]), np.array(t["position"]), max(0.02, t["sd_m"]))
-                 for t in memory.things.values()
-                 if t["position"] and not t["gone"] and memory._certainty(t, now) >= LATELY
-                 and memory._usual_h(t) >= STEADY_H and memory._there(t, now) > GONE]
+        marks, known, there = [], [], []
+        steady = set()
+        for t in memory.things.values():
+            if not t["position"] or t["gone"] or memory._there(t, now) <= GONE:
+                continue
+            certainty = memory._certainty(t, now)
+            if certainty < LATELY:
+                continue
+            if memory._usual_h(t) >= STEADY_H:
+                steady.add(t["id"])
+            elif (near is not None or certainty < 0.8 or t["moved"]
+                  or not t["last_seen"] or now - t["last_seen"] > 900):
+                continue
+            # A recently seen loose item can complete a triangle with two stable anchors.
+            marks.append((t["id"], group(t["kind"]), np.array(t["position"]), max(0.02, t["sd_m"])))
+            known.append(dict(t))
+            there.append(certainty)
         place = memory.place
+    seen = [one for one in seen if one.get("from_camera") is not None]
     rows = [(group(one["kind"]), np.array(one["from_camera"], float), float(one.get("sd_m", 0.05)))
-            for one in seen if one.get("from_camera") is not None]
-    pairs = [(i, j) for i, (kind, _, _) in enumerate(rows)
-             for j, mark in enumerate(marks) if mark[1] == kind]
+            for one in seen]
     if near is not None:
         best, used = _near(near, rows, marks)
         return (best, used, "") if used else (None, [], "No known thing is in the picture.")
-    best: tuple[int, float, Pose | None, list] = (0, 1e9, None, [])
-    rivals: list[tuple[int, np.ndarray]] = []
-    if len(pairs) > 60:
-        pairs = pairs[:60]
-    for three in itertools.combinations(pairs, 3):
-        if len({i for i, _ in three}) < 3 or len({j for _, j in three}) < 3:
+    if not rows or not marks:
+        return None, [], FEW
+    likes = np.array([[_alike(t, NOTHING | one) if row[0] == mark[1] else -100.0
+                       for t, mark in zip(known, marks, strict=True)]
+                      for one, row in zip(seen, rows, strict=True)])
+    likes[likes < UNLIKE] = -np.inf
+    if up is not None:
+        up = np.array(up, float)
+        up = up / np.linalg.norm(up)
+    return _from_nothing(place, rows, marks, likes, np.array(there), steady,
+                         [t["on"] or t["inside"] or "" for t in known],
+                         [not one.get("earlier") for one in seen], up)
+
+
+def _from_nothing(place: Place, rows: list, marks: list, likes: np.ndarray, there: np.ndarray,
+                  steady: set[str], rests: list[str], here: list[bool], up: np.ndarray | None
+                  ) -> tuple[Pose | None, list[str], str]:
+    """The one position that explains the sightings clearly better than any other does, and
+    better than that these are things nobody knows."""
+    pairs = sorted(np.argwhere(np.isfinite(likes)).tolist(), key=lambda p: -likes[*p])[:PAIRS]
+    need = 2 if up is not None else 3
+    if len({i for i, _ in pairs}) < AGREE or len({j for _, j in pairs}) < AGREE:
+        return None, [], FEW
+    first, second = np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
+    at = np.array([rows[i][1] for i in first])
+    spots = np.array([marks[j][2] for j in second])
+    sd = np.array([math.hypot(rows[i][2], marks[j][3]) for i, j in pairs])
+    # Two pairs go together when their things lie as far apart in the picture as on the map.
+    slack = 3 * np.hypot(sd[:, None], sd[None])
+    gaps = np.linalg.norm(at[:, None] - at[None], axis=2)
+    fits = (first[:, None] != first[None]) & (second[:, None] != second[None]) & (
+        np.abs(gaps - np.linalg.norm(spots[:, None] - spots[None], axis=2)) < slack)
+    if up is not None:
+        rise = at @ up
+        fits &= np.abs((rise[:, None] - rise[None]) - (spots[:, None, 1] - spots[None, :, 1])) < (
+            slack + 3 * UP_SD * gaps)
+    good = likes[first, second]
+    # What it says that a known thing is in the picture: the thing may stand where it was, or have
+    # been moved with its looks unchanged, or be one that nobody knows.
+    looks = np.exp(np.minimum(likes, 50.0))
+    tells = there * looks / ((1 - there) * looks / VIEW_M3 + UNKNOWN)
+    room = max(4.0, sum(_area(r.corners()) for r in place.rooms)) * 1.5
+    sets = []
+    for a, b in np.argwhere(np.triu(fits)):
+        if up is not None:
+            sets.append((good[a] + good[b], (a, b)))
+        else:
+            sets += [(good[a] + good[b] + good[c], (a, b, c))
+                     for c in np.flatnonzero(fits[a] & fits[b]) if c > b]
+    sets.sort(key=lambda one: -one[0])
+    solid = walls(place, dict.fromkeys(opening_ids(place), "open"))  # A door may be open by now.
+    ways: list[tuple[float, Pose, dict[int, int]]] = []
+    tried = 0
+    for _, chosen in sets:
+        taken = {(int(first[p]), int(second[p])) for p in chosen}
+        if any(taken <= set(way.items()) for _, _, way in ways):
             continue
-        a = np.array([rows[i][1] for i, _ in three])
-        b = np.array([marks[j][2] for _, j in three])
-        slack = 3 * max(math.hypot(rows[i][2], marks[j][3]) for i, j in three)
-        sides = [np.linalg.norm(p - p[[1, 2, 0]], axis=1) for p in (a, b)]
-        if np.abs(sides[0] - sides[1]).max() > slack * 1.5:
+        tried += 1
+        if tried > TRIES:
+            break
+        a, b = at[list(chosen)], spots[list(chosen)]
+        turn = _upright(a, b, up) if up is not None else _level(a, b)
+        if turn is None:
             continue
-        # Three things in one line leave the turn about that line open.
-        if np.linalg.norm(np.cross(b[1] - b[0], b[2] - b[0])) < 0.15:
-            continue
-        turn = _kabsch(a, b)
-        at = b.mean(0) - turn.T @ a.mean(0)
-        start = Pose(at, turn, np.diag([0.3 ** 2] * 3 + [0.2 ** 2] * 3))
+        start = Pose(b.mean(0) - turn.T @ a.mean(0), turn, np.eye(6))
         if turn[1] @ [0, -1, 0] < 0.3 or not _possible(place, start):
             continue  # Upside down, or outside every room.
-        pose, used = _near(start, rows, marks, loose=True)
-        if len(used) < 3:
-            continue
-        rivals.append((len(used), pose.at))
-        error = float(np.trace(pose.doubt[:3, :3]))
-        if (len(used), -error) > (best[0], -best[1]):
-            best = (len(used), error, pose, used)
-    if best[2] is None:
-        return None, [], "Too few known things are in the picture to tell where this is."
-    if any(count >= best[0] and np.linalg.norm(at - best[2].at) > 0.5 for count, at in rivals):
-        return None, [], "The things in the picture fit more than one position."
-    if best[0] == 3 and len(rows) > 5:
-        return None, [], "Too few of the things in the picture are where they were known."
-    return best[2], best[3], ""
+        way = _explained(start, rows, marks, tells, room, up, place)
+        if way and len(way[2]) >= need:
+            odd = _nowhere(place, solid, way[1], [row[1] for row in rows], here)
+            ways.append((way[0] + odd * ODD, *way[1:]))
+    if not ways:
+        return None, [], FEW
+    ways.sort(key=lambda one: -one[0])
+    # The chances of all other places add up. One place found twice counts once.
+    places: list[tuple[float, Pose]] = []
+    for score, pose, _ in ways:
+        if not any(np.linalg.norm(pose.at - p.at) < SAME_M and np.linalg.norm(
+                _spun(p.turn, pose.turn)) < SAME_TURN for _, p in places):
+            places.append((score, pose))
+    score, pose, way = ways[0]
+    # Or no two things are where they were, and what fits here does so by chance.
+    others = sum(math.exp(s - score) for s, _ in places[1:]) + (
+        1 + float(tells.sum()) / room) * math.exp(min(50.0, -score))
+    if 1 / (1 + others) < CLEAR:
+        return None, [], ("The things in the picture fit more than one position." if score > 3
+                          else FEW)
+    if len(way) < AGREE:
+        return None, [], FEW
+    used = [marks[j][0] for j in way.values()]
+    # Loose things on one table or tray may have been moved together, so they count as one. One of
+    # which nobody knows what it stands on does not count.
+    apart = {marks[j][0] if marks[j][0] in steady else rests[j] for j in way.values()} - {""}
+    if len(steady.intersection(used)) < 2 and len(apart) < need:
+        return None, [], "Too few things that stay in place are in the picture."
+    if pose.sd_m > START_M:
+        return None, [], FEW
+    return pose, used, ""
+
+
+def _nowhere(place: Place, solid: list[Wall], pose: Pose, offs: list[np.ndarray],
+             here: list[bool]) -> int:
+    """How many of the things that were seen would be outside every room or behind a wall."""
+    spots = pose.at + np.array(offs) @ pose.turn
+    slack = 0.1 + 2 * pose.sd_m
+    inside = np.array([any((room := place.room_at(x + a, y + slack, z + b)) is not None
+                           and y < place.ground(room.level) + place.ceiling_m + slack
+                           for a in (-slack, 0, slack) for b in (-slack, 0, slack))
+                       for x, y, z in spots])
+    # A thing beside a wall may seem to be just behind it.
+    way = spots - pose.at
+    far = np.maximum(np.linalg.norm(way, axis=1), 1e-6)
+    end = np.maximum(1 - (0.2 + slack) / far, 0.0)
+    free = np.ones(len(spots), bool)
+    for wall in solid:
+        free &= ~_crosses(pose.at, way, end, wall)
+    return int((~inside | (~free & np.array(here))).sum())
+
+
+def _upright(a: np.ndarray, b: np.ndarray, up: np.ndarray) -> np.ndarray | None:
+    """The turn of a camera that knows which way is up, from two things."""
+    side = np.cross(up, [0.0, 0, 1] if abs(up[2]) < 0.9 else [1.0, 0, 0])
+    side /= np.linalg.norm(side)
+    flat = np.stack([side, up, np.cross(side, up)])  # rows: axes of a level frame
+    p, q = flat @ (a[1] - a[0]), b[1] - b[0]
+    if min(math.hypot(p[0], p[2]), math.hypot(q[0], q[2])) < 0.2:
+        return None  # One above the other: they say nothing about the direction.
+    turn = math.atan2(q[0], q[2]) - math.atan2(p[0], p[2])
+    c, s = math.cos(turn), math.sin(turn)
+    return (np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ flat).T
+
+
+def _level(a: np.ndarray, b: np.ndarray) -> np.ndarray | None:
+    # Three things in one line leave the turn about that line open.
+    if np.linalg.norm(np.cross(b[1] - b[0], b[2] - b[0])) < 0.15:
+        return None
+    return _kabsch(a, b)
+
+
+def _explained(pose: Pose, rows: list, marks: list, tells: np.ndarray, room: float,
+               up: np.ndarray | None, place: Place) -> tuple[float, Pose, dict[int, int]] | None:
+    """Improve a guess with everything that fits it, and tell how much better it explains the
+    sightings (as a logarithm) than unknown things would."""
+    offs, spots = np.array([row[1] for row in rows]), np.array([mark[2] for mark in marks])
+    sd = np.hypot(np.array([row[2] for row in rows])[:, None], [mark[3] for mark in marks])
+    base = np.log(tells + 1e-300) - 3 * np.log(sd * math.sqrt(2 * math.pi))
+    for turn in range(4):
+        reach = 6.0 if turn == 0 else 3.5  # In standard errors: wide while the guess is rough.
+        far = np.linalg.norm((pose.at + offs @ pose.turn)[:, None] - spots[None], axis=2) / sd
+        gain = np.where(far < reach, base - far ** 2 / 2, -np.inf)
+        way: dict[int, int] = {}
+        score = 0.0
+        while (best := gain.max()) > 0:
+            i, j = np.unravel_index(gain.argmax(), gain.shape)
+            way[int(i)] = int(j)
+            score += float(best)
+            gain[i], gain[:, j] = -np.inf, -np.inf
+        if len(way) < 2:
+            return None
+        info, push = np.eye(6) * 1e-3, np.zeros(6)
+        for i, j in way.items():
+            ray = pose.turn.T @ offs[i]
+            pull = np.hstack([np.eye(3), -_skew(ray)])
+            info += pull.T @ pull / sd[i, j] ** 2
+            push += pull.T @ (spots[j] - pose.at - ray) / sd[i, j] ** 2
+        if up is not None:
+            high = pose.turn.T @ up
+            pull = np.hstack([np.zeros((3, 3)), -_skew(high)])
+            info += pull.T @ pull / UP_SD ** 2
+            push += pull.T @ (np.array([0, 1.0, 0]) - high) / UP_SD ** 2
+            score += math.log(2 / UP_SD ** 2) - float(
+                np.sum((high - [0, 1, 0]) ** 2)) / 2 / UP_SD ** 2
+        doubt = np.linalg.inv(info)
+        # How much of all possible positions fits: a loose fit is found by chance more often.
+        score += 3 * math.log(2 * math.pi) + float(np.linalg.slogdet(doubt)[1]) / 2 - math.log(
+            room * 8 * math.pi ** 2)
+        step = doubt @ push
+        pose = Pose(pose.at + step[:3], pose.turn @ _spin(step[3:]).T, doubt)
+    if pose.turn[1] @ [0, -1, 0] < 0.3 or not _possible(place, pose):
+        return None
+    return score, pose, way
 
 
 def _kabsch(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -318,12 +491,16 @@ class Finder:
         self.place, self.lens, self.memory = place, lens, memory
         self.pose: Pose | None = None
         self.odd = 0
+        self.recent: list[dict[str, Any]] = []  # seen while lost, from where the camera is now
+        self.stepped = False
         self.lock = threading.Lock()
 
     def see(self, picture: np.ndarray | None = None, things: list[dict[str, Any]] | None = None,
-            now: float | None = None) -> dict[str, Any]:
+            now: float | None = None, up: Any = None) -> dict[str, Any]:
         """Find the camera from a picture (grey, or color as OpenCV reads it), from things that a
-        detector found in it, or both."""
+        detector found in it, or both. `up` is the way up as the camera feels it (right, down and
+        ahead): with it, a lost camera is found more often. While it is lost, what it saw adds up
+        from picture to picture, as long as `step` tells how it moved between them."""
         import time
 
         with self.lock:
@@ -344,22 +521,52 @@ class Finder:
                 if self.odd >= 2:
                     self.pose, pose, used = None, alone, sheets
             if pose is not None:
-                self.odd = 0
+                self.odd, self.recent = 0, []
                 self.pose = _joined(self.pose, pose)
                 return found(self.pose, "sheets", used, self.place)
             if things and self.memory is not None:
                 when = time.time() if now is None else now
-                pose, used, reason = from_things(self.memory, things, when, self.pose)
+                if self.pose is None:
+                    self._gather(things)
+                    pose, used, reason = from_things(self.memory, self.recent, when, up=up)
+                    if pose is None and len(self.recent) > len(things):
+                        pose, used, reason = from_things(self.memory, things, when, up=up)
+                else:
+                    pose, used, reason = from_things(self.memory, things, when, self.pose)
                 if pose is not None:
-                    self.pose = pose
+                    self.pose, self.recent = pose, []
                     return found(pose, "things", used, self.place)
                 why = f"{why} {reason}"
             if self.pose is None:
                 return lost(why)
             answer = found(self.pose, "steps", [], self.place)
             if answer["status"] == "lost":
-                self.pose = None
+                self.pose, self.recent = None, []
             return answer
+
+    def _gather(self, things: list[dict[str, Any]]) -> None:
+        """Add what is in this picture to what was seen since the camera got lost."""
+        if not self.stepped:
+            self.recent = []  # Nobody said how the camera moved, so earlier pictures do not help.
+        self.stepped = False
+        earlier = list(self.recent)
+        for one in things:
+            if one.get("from_camera") is None:
+                continue
+            one = NOTHING | one | {"sd_m": float(one.get("sd_m", 0.05))}
+            at, sd = np.array(one["from_camera"], float), one["sd_m"]
+            same = [old for old in earlier if group(old["kind"]) == group(one["kind"])
+                    and np.linalg.norm(at - old["from_camera"]) < 3 * math.hypot(sd, old["sd_m"])
+                    and _alike(old, one) > UNLIKE]
+            if same:
+                old = min(same, key=lambda o: np.linalg.norm(at - o["from_camera"]))
+                earlier.remove(old)
+                share = old["sd_m"] ** 2 / (old["sd_m"] ** 2 + sd ** 2)
+                old["from_camera"] = np.array(old["from_camera"]) * (1 - share) + at * share
+                old["sd_m"] = max(0.01, sd * math.sqrt(share))
+            else:
+                self.recent.append(one | {"from_camera": at})
+        self.recent = [one for one in self.recent if one["sd_m"] < RECENT_M][-RECENT:]
 
     def step(self, move: tuple[float, float, float] = (0, 0, 0),
              turn: tuple[float, float, float] = (0, 0, 0), sd_m: float = 0.02,
@@ -368,6 +575,14 @@ class Finder:
         `turn` (degrees about its own right, down and forward axes), with these errors."""
         with self.lock:
             if self.pose is None:
+                back = _spin(np.radians(np.array(turn, float))).T
+                for one in self.recent:
+                    far = float(np.linalg.norm(one["from_camera"]))
+                    one["from_camera"] = back @ (np.array(one["from_camera"]) - move)
+                    one["earlier"] = True  # A wall may stand between it and the camera by now.
+                    one["sd_m"] = math.sqrt(one["sd_m"] ** 2 + sd_m ** 2 + (
+                        math.radians(sd_deg) * far) ** 2)
+                self.stepped = True
                 return
             old = self.pose
             way = old.turn.T @ np.array(move, float)
@@ -381,7 +596,7 @@ class Finder:
     def lose(self) -> None:
         """Forget the position, for example after the camera was carried."""
         with self.lock:
-            self.pose = None
+            self.pose, self.recent, self.stepped = None, [], False
 
 
 def _joined(old: Pose | None, new: Pose) -> Pose:

@@ -12,6 +12,7 @@ import binascii
 import hashlib
 import inspect
 import json
+import math
 import threading
 import time
 from pathlib import Path
@@ -126,17 +127,20 @@ class Service:
 
     def locate(self, picture: str | None = None, fov_deg: float | None = None,
                focal_px: float | None = None, k1: float = 0.0, k2: float = 0.0,
-               things: list[dict[str, Any]] | None = None, now: float | None = None
-               ) -> dict[str, Any]:
-        """`picture` is a JPEG or PNG in base64. One camera is followed at a time."""
+               things: list[dict[str, Any]] | None = None, now: float | None = None,
+               up: Any = None) -> dict[str, Any]:
+        """`picture` is a JPEG or PNG in base64. One camera is followed at a time. `up` is the way
+        up as the camera's accelerometer feels it: right, down and ahead."""
         if picture is None and not things:
             raise ValueError("send a picture, or the things that were found in it")
+        if up is not None and (len(up) != 3 or not all(map(math.isfinite, up)) or not any(up)):
+            raise ValueError("up has three numbers, not all zero")
         image, lens = _picture(picture, fov_deg, focal_px, k1, k2) if picture is not None else (
             None, None)
-        return self._find(image, lens, things, now)
+        return self._find(image, lens, things, now, up)
 
     def _find(self, image: Any, lens: Any, things: list[dict[str, Any]] | None,
-              now: float | None) -> dict[str, Any]:
+              now: float | None, up: Any = None) -> dict[str, Any]:
         _needs_opencv()
         from .locate import Finder, Lens
 
@@ -146,7 +150,7 @@ class Service:
             elif lens:
                 self.finder.lens = lens
             finder = self.finder
-        return finder.see(image, things, now)
+        return finder.see(image, things, now, up)
 
     def step(self, move: Any = (0, 0, 0), turn: Any = (0, 0, 0), sd_m: float = 0.02,
              sd_deg: float = 1.0) -> dict[str, Any]:

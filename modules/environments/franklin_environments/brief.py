@@ -90,6 +90,8 @@ def _line(thing: dict[str, Any], rooms: bool) -> str:
         sure = "NOT SEEN LATELY, " + sure
     if thing.get("may_be"):
         sure += f", may be {' or '.join(thing['may_be'])}"
+    if thing.get("may_be_swapped_with"):
+        sure += f", looks like {' and '.join(thing['may_be_swapped_with'])} and may be swapped"
     return f"{name}: {where}, {_ago(thing['age_s'])}, {sure}{facts}"
 
 

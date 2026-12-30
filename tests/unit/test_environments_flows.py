@@ -100,11 +100,20 @@ def test_missing_facts_about_water_and_walls_are_listed_and_not_filled_in():
     assert made["physical_validation"] is False
 
 
-@pytest.mark.parametrize("name", sorted(examples()))
+@pytest.mark.parametrize("name", ["house", "workshop"])
 def test_a_file_that_says_nothing_about_pipes_or_walls_gets_no_complaint(name):
     made = report(load(examples()[name]))
     assert made["water"] == [] and made["heat"] is None
     assert not [one for one in made["missing"] if one.startswith("shell") or "pipe" in one]
+
+
+def test_townhouse_has_pressure_at_six_outlets_and_a_heat_budget():
+    made = report(load(examples()["townhouse"]))
+    assert len(made["water"]) == 6
+    assert all(row["evidence"] == "computed" and row["kpa"] > 0 for row in made["water"])
+    heat = made["heat"]
+    assert heat["watts"] > 0
+    assert heat["watts"] == pytest.approx(sum(room["watts"] for room in heat["rooms"]))
 
 
 def test_heat_loss_by_hand_for_two_rooms():

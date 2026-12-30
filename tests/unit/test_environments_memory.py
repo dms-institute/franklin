@@ -73,6 +73,39 @@ def test_never_seen_not_seen_lately_and_gone_are_three_answers():
     assert answer["position"] is None and answer["was_at"] == [2.0, 0.8, 1.0]
 
 
+def test_one_missed_look_at_an_old_position_is_no_proof_of_absence():
+    memory = Memory(flat(), now=T)
+    look(memory, T, thing())
+    look(memory, T + 6 * HOUR, at=(0.8, 1.5, 2.5))
+    once = memory.where("cup", T + 6 * HOUR + 1)
+    assert once["status"] == "not seen lately"
+    assert once["answers"][0]["looked_and_missed"] == 1
+    look(memory, T + 6 * HOUR + 2, at=(3.2, 1.5, 2.5))
+    assert memory.where("cup", T + 6 * HOUR + 3)["status"] == "gone"
+
+
+def test_weak_looks_do_not_add_up_to_gone_because_the_position_is_old():
+    memory = Memory(flat(), now=T)
+    look(memory, T, thing())
+    for i, at in enumerate([(0.8, 1.5, 2.5), (3.2, 1.5, 2.5)]):
+        look(memory, T + 24 * HOUR + i, at=at, hit_rate=0.7)
+    assert memory.where("cup", T + 24 * HOUR + 2)["status"] == "not seen lately"
+    look(memory, T + 24 * HOUR + 3, hit_rate=0.7)
+    assert memory.where("cup", T + 24 * HOUR + 4)["status"] == "gone"
+
+
+def test_a_small_step_far_from_a_thing_is_not_a_second_look():
+    memory = Memory(flat(), now=T)
+    spot = {"x": 3.5, "y": 0.8, "z": 0.5}
+    look(memory, T, thing(**spot), at=(2.0, 1.5, 2.8), to=(3.5, 0.8, 0.5))
+    for i, z in enumerate([2.6, 2.2]):
+        look(memory, T + 6 * HOUR + i, at=(0.3, 1.5, z), to=(3.5, 0.8, 0.5),
+             min_deg=0.5)
+    answer = memory.where("cup", T + 6 * HOUR + 2)
+    assert answer["status"] == "not seen lately"
+    assert answer["answers"][0]["looked_and_missed"] == 1
+
+
 def test_a_look_that_could_not_have_found_it_says_nothing():
     memory = Memory(flat(), now=T)
     look(memory, T, thing())
@@ -321,6 +354,33 @@ def test_http_finds_the_camera(served):
         {"kind": "cup", "from_camera": [0, 0.3, 1.2]}]})[0] == 200
 
 
+def test_replacement_at_the_same_spot_keeps_its_own_identity():
+    memory = Memory(flat(), now=T)
+    bowl = thing("bowl", size=(0.17, 0.07, 0.17), tone=(230, 220, 190))
+    for step in range(10):
+        memory.observe(time=T + step, seen=[bowl])
+    old = memory.where("bowl", T + 10)["answers"][0]["id"]
+    memory.tell(id=old, facts={"fragile": True}, now=T + 10)
+    cup = thing("cup", size=(0.09, 0.10, 0.09), tone=(230, 225, 210))
+    for step in range(5):
+        seen = memory.observe(time=T + 3 * HOUR + step, seen=[cup])["seen"][0]
+        assert seen["id"] != old
+    current = memory.where("cup", T + 3 * HOUR + 5)["answers"]
+    assert len(current) == 1 and "fragile" not in current[0]["facts"]
+    assert memory.where(old, T + 3 * HOUR + 5)["status"] == "not seen lately"
+
+
+@pytest.mark.parametrize("kind", ["remote", "cup"])
+def test_long_track_cannot_keep_an_unseen_portable_object_fresh(kind):
+    memory = Memory(flat(), now=T)
+    for when in [T, T + 24 * HOUR]:
+        memory.observe(time=when, seen=[thing(kind)])
+    assert memory.where(kind, T + 24 * HOUR)["status"] == "seen"
+    answer = memory.where(kind, T + 27 * HOUR)
+    assert answer["status"] == "not seen lately"
+    assert answer["answers"][0]["certainty"] < 0.5
+
+
 def test_one_look_elsewhere_does_not_make_a_new_spot_sure():
     memory = Memory(flat(), now=T)
     looks = {"kind": "cup", "size": [0.09, 0.1, 0.09], "tone": [200, 40, 40]}
@@ -381,3 +441,51 @@ def test_the_list_of_belongings_never_reaches_an_open_address(served, tmp_path):
         assert bare.RequestHandlerClass.access.memory is None
     finally:
         bare.server_close()
+
+
+WHITE, RED = (240, 240, 240), (200, 30, 30)
+
+
+def after_a_move(tone, path=None):
+    """Two cups on the table. One of them is then found in the hall."""
+    memory = Memory(flat(), path, now=T)
+    pair = (thing(x=1.6, tone=WHITE), thing(x=2.4, tone=tone))
+    made = look(memory, T, *pair)["seen"]
+    for i, at in enumerate([(2.0, 1.5, 2.8), (0.8, 1.5, 2.5), (3.2, 1.5, 2.5)]):
+        look(memory, T + 6 * HOUR + i, pair[0], at=at)
+    found = look(memory, T + 6 * HOUR + 9, thing(x=5.5, y=0.05, tone=tone), at=(6.5, 1.5, 2.5),
+                 to=(5.5, 0, 1))["seen"][0]
+    return memory, made[0]["id"], found["id"]
+
+
+def swapped(memory, key):
+    return memory.where(key, T + 7 * HOUR)["answers"][0].get("may_be_swapped_with")
+
+
+def test_after_a_move_two_things_that_look_the_same_may_be_swapped():
+    memory, still, moved = after_a_move(WHITE)
+    assert swapped(memory, still) == [moved] and swapped(memory, moved) == [still]
+    assert "may be swapped" in memory.summary(now=T + 7 * HOUR)
+    # Their looks tell a white and a red one apart.
+    memory, still, moved = after_a_move(RED)
+    assert swapped(memory, still) is None and swapped(memory, moved) is None
+
+
+def test_two_that_look_the_same_and_never_moved_are_not_swapped():
+    memory = Memory(flat(), now=T)
+    for i in range(4):
+        made = look(memory, T + i, thing(x=1.6, tone=WHITE), thing(x=2.4, tone=WHITE))["seen"]
+    assert [swapped(memory, one["id"]) for one in made] == [None, None]
+
+
+def test_a_possible_swap_is_kept_until_a_person_settles_it(tmp_path):
+    memory, still, moved = after_a_move(WHITE, tmp_path / "memory.json")
+    memory.save()
+    again = Memory(flat(), tmp_path / "memory.json", now=T + 7 * HOUR)
+    assert swapped(again, still) == [moved]
+    again.tell(id=moved, facts={"fragile": True}, now=T + 7 * HOUR)
+    assert swapped(again, still) == [moved]  # That does not say which one it is.
+    again.tell(id=moved, name="Guest cup", now=T + 7 * HOUR)
+    assert swapped(again, still) is None and swapped(again, moved) is None
+    memory.forget(moved)
+    assert swapped(memory, still) is None

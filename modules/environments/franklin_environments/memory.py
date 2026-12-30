@@ -35,8 +35,8 @@ Kind = Annotated[str, Field(min_length=1, max_length=60)]
 # for a home, not measurements. `tell(..., moves_every_h=...)` replaces one, and every move that
 # is seen makes a thing count as moved more often.
 MOVES_H: dict[str, float] = {
-    "cup": 6, "glass": 6, "bowl": 12, "plate": 12, "bottle": 12, "spoon": 6, "fork": 6,
-    "knife": 12, "phone": 2, "keys": 12, "wallet": 12, "glasses": 6, "remote": 12, "book": 48,
+    "cup": 2, "glass": 2, "bowl": 2, "plate": 2, "bottle": 2, "spoon": 2, "fork": 2,
+    "knife": 2, "phone": 2, "keys": 2, "wallet": 2, "glasses": 2, "remote": 2, "book": 48,
     "books": 240, "laptop": 12, "tablet": 12, "bag": 24, "backpack": 24, "shoes": 24,
     "jacket": 24, "towel": 24, "toy": 12, "ball": 12, "cat": 0.1, "dog": 0.1, "person": 0.02,
     "chair": 48, "office chair": 24, "stool": 48, "box": 72, "bin": 240, "plant": 1500,
@@ -62,6 +62,7 @@ FACTS: dict[str, type] = {
 STALE_S = {"hot": 3600.0, "holds_liquid": 12 * 3600.0}  # After this a fact is missing again.
 LAYERS = 1.8  # Metres of height in which loose things are found, for the size of the search.
 GONE = 0.15  # Looked for so well that the chance it is still there is below this.
+MISSED = 0.06  # And the chance that all those looks overlooked it is below this, at any age.
 LATELY = 0.5  # Below this certainty a thing counts as not seen lately.
 STAYED = 0.95  # Even just after it was seen, a thing may have been taken away.
 EVENTS, MOVES = 2000, 10
@@ -432,7 +433,8 @@ class Memory:
         if how != "same":
             thing["called"] = {}
             thing["before"] = {name: thing[name] for name in (
-                "size", "tone", "look", "rotation", "real", "eye", "gone", "missed", "looks")} | {
+                "size", "tone", "look", "rotation", "real", "eye", "gone", "missed", "looks",
+                "swapped")} | {
                     "sd_m": sd_was}
         word = group(one.kind)
         thing["called"][word] = thing["called"].get(word, 0) + 1
@@ -451,6 +453,7 @@ class Memory:
                 "out_of": rested[1], "last_seen_there": thing["last_seen"]}][-MOVES:]
             thing["moved"] += 1
             self._carry(key, np.array(thing["position"]) - np.array(was))
+            self._mix(key)
         elif thing["gone"]:
             how = "back"
         if how != "same":
@@ -493,6 +496,9 @@ class Memory:
             "position": last["from"], "on": last["off"], "inside": last["out_of"],
             "last_seen": last["last_seen_there"], "moves": thing["moves"][:-1],
             "moved": thing["moved"] - 1, "called": {}, "before": None}
+        for other in self.things.values():
+            if key in other["swapped"] and other["id"] not in thing["swapped"]:
+                other["swapped"] = [k for k in other["swapped"] if k != key]  # It never moved.
         self._event(now, new["id"], "new", to=new["position"], room=self._room(new),
                     was_taken_for=key)
         self._event(now, key, "corrected", to=thing["position"], room=self._room(thing),
@@ -533,7 +539,7 @@ class Memory:
                 "source": None, "sources": [], "real": 0.99, "eye": None, "gone": None,
                 "missed": 1.0, "looks": [], "moves": [], "moved": 0, "called": {},
                 "before": None, "facts": {},
-                "may_be": [], "known_spot": False, "moves_every_h": None,
+                "may_be": [], "swapped": [], "known_spot": False, "moves_every_h": None,
                 "piece": None}
 
     def _describe(self, thing: dict[str, Any], one: Seen, now: Observation) -> None:
@@ -588,8 +594,10 @@ class Memory:
                 continue
             # Two pictures from one spot fail for the same reason, so only the first counts. Where
             # the thing was found from that same spot, a few more count, a second apart.
+            # From afar a small step shows the same view again, so the spots must lie farther apart.
+            apart = max(0.25, 0.15 * float(np.linalg.norm(eye.at - np.array(thing["position"]))))
             near = [look for look in thing["looks"]
-                    if np.linalg.norm(eye.at - np.array(look[1])) < 0.25]
+                    if np.linalg.norm(eye.at - np.array(look[1])) < apart]
             proven = thing["eye"] is not None and np.linalg.norm(
                 eye.at - np.array(thing["eye"])) < 0.25
             if near and not (proven and len(near) < 4 and now.time - near[-1][0] >= 1):
@@ -597,7 +605,9 @@ class Memory:
             thing["looks"] = [*thing["looks"], [now.time, [round(float(v), 3) for v in eye.at]]][
                 -12:]
             thing["missed"] *= 1 - chance
-            if not thing["gone"] and self._there(thing, now.time) < GONE:
+            # Age lowers the odds, but the looks themselves must be strong evidence of absence.
+            if not thing["gone"] and len(thing["looks"]) >= 2 and thing["missed"] < MISSED and (
+                    self._there(thing, now.time) < GONE):
                 thing["gone"] = now.time
                 self._event(now.time, key, "gone", **{"from": thing["position"]},
                             room=self._room(thing))
@@ -630,6 +640,8 @@ class Memory:
         self.alias[other["id"]] = key
         for one in self.things.values():
             one["may_be"] = [k for k in one["may_be"] if k != other["id"]]
+            if other["id"] in one["swapped"]:
+                one["swapped"] = sorted({key, *one["swapped"]} - {other["id"], one["id"]})
             for link in ("on", "inside"):
                 if one[link] == other["id"]:
                     one[link] = key
@@ -644,16 +656,37 @@ class Memory:
             or name in ("on", "inside")}
         thing |= keep | {"gone": None, "may_be": [], "name": thing["name"] or other["name"],
                          "facts": other["facts"] | thing["facts"],
-                         "sources": sorted({*thing["sources"], *other["sources"]})}
+                         "sources": sorted({*thing["sources"], *other["sources"]}),
+                         "swapped": sorted({*thing["swapped"], *other["swapped"]})}
         self._event(now, key, "moved", **{"from": was}, to=thing["position"],
                     room=self._room(thing), was_called=other["id"], same=round(chance, 2))
         self._separate(key)
+        self._mix(key)
 
     def _separate(self, key: str) -> None:
         """A thing was just seen, so nothing else can be the same one."""
         for other in self.things.values():
             if key in other["may_be"]:
                 other["may_be"] = [k for k in other["may_be"] if k != key]
+
+    def _mix(self, key: str) -> None:
+        """A thing moved. No picture can tell it from another one that looks just the same, so
+        either may now stand where the other is thought to be, until a person says which is
+        which."""
+        thing = self.things[key]
+        for other in self.things.values():
+            # A given name says who a thing was, not what it looks like. Two things of which no
+            # look is known cannot be told apart either.
+            if other is not thing and other["position"] and group(other["kind"]) == group(
+                    thing["kind"]) and _alike(thing | {"name": None}, other) >= 0:
+                thing["swapped"] = sorted({*thing["swapped"], other["id"]})
+                other["swapped"] = sorted({*other["swapped"], key})
+
+    def _told_apart(self, key: str) -> None:
+        """A person said that this is the one, so it was not swapped with another."""
+        self.things[key]["swapped"] = []
+        for other in self.things.values():
+            other["swapped"] = [k for k in other["swapped"] if k != key]
 
     # Being told
 
@@ -715,6 +748,8 @@ class Memory:
                 else:
                     thing["on"], thing["inside"] = self._rests(thing, check)
                 self._separate(thing["id"])
+            if (name or position is not None) and source == "person":
+                self._told_apart(thing["id"])
             for fact, value in facts.items():
                 thing["facts"][fact] = {"value": value, "source": source, "time": now}
             self._event(now, thing["id"], "told", source=source,
@@ -737,6 +772,7 @@ class Memory:
                 self.alias = {k: v for k, v in self.alias.items() if v != key}
                 for other in self.things.values():
                     other["may_be"] = [k for k in other["may_be"] if k != key]
+                    other["swapped"] = [k for k in other["swapped"] if k != key]
                     for link in ("on", "inside"):
                         if other[link] == key:
                             other[link] = None
@@ -896,6 +932,8 @@ class Memory:
             out["looked_and_missed"] = len(thing["looks"])
         if thing["may_be"]:
             out["may_be"] = list(thing["may_be"])
+        if thing["swapped"]:
+            out["may_be_swapped_with"] = list(thing["swapped"])
         return out
 
     def _status(self, thing: dict[str, Any], now: float) -> str:
@@ -912,7 +950,9 @@ class Memory:
             return 0.0
         usual = 3600 * self._usual_h(thing)
         watched = max(0.0, (thing["last_seen"] or 0) - (thing["first_seen"] or 0))
-        base = usual + watched
+        # Time between two sightings can include long gaps with no camera coverage.
+        # Bound its contribution so an old track cannot stay fresh indefinitely.
+        base = usual + min(watched, usual * 0.25)
         old = max(0.0, now - (thing["last_seen"] or 0))
         stayed = STAYED * (base / (base + old)) ** (1 + thing["moved"])
         return stayed * thing["missed"] / (stayed * thing["missed"] + 1 - stayed)
@@ -1026,11 +1066,16 @@ def _alike(thing: dict[str, Any], one: Seen | dict[str, Any]) -> float:
     if thing["name"] and other["name"]:
         return 8.0 if thing["name"].casefold() == other["name"].casefold() else -100.0
     score = 0.0
-    if group(thing["kind"]) != group(other["kind"]):
+    different_kind = group(thing["kind"]) != group(other["kind"])
+    if different_kind:
         score -= 4.0  # A detector sometimes gives a thing another word.
     if thing["size"] and other["size"]:
         # The same thing measured twice differs by about 15 %, two of a kind by about 30 %.
         off = np.log(np.sort(thing["size"]) / np.sort(other["size"]))
+        # A replacement can occupy the same spot. When both the label and shape
+        # disagree, proximity alone must not transfer the old identity and facts.
+        if different_kind and np.linalg.norm(off) > 0.6:
+            return -100.0
         score += float(np.clip((math.log(0.3 / 0.15) - off ** 2 * (
             1 / 0.15 ** 2 - 1 / 0.3 ** 2) / 4).sum() / 2, -6, 1.5))
     if thing["look"] and other["look"] and len(thing["look"]) == len(other["look"]):

@@ -104,9 +104,90 @@ Room sizes from pictures come with a "give or take" estimate from the calculatio
 
 Rooms, doors and furniture read from a scan are recognized by software and need checking. The robot scene's shapes, weights and friction are typical values, not measurements of your things.
 
-## Not there yet
+## Robot memory
 
-Live sensor readings, water pressure, heat loss, several floors, rooms that are not rectangular, furniture from pictures, and moving walls in the viewer.
+Start a private instance with `franklin-environments serve my-place.json --memory ~/.local/state/franklin-places`.
+Use the loopback address on the robot host. The server rejects combining memory with
+`--open`. Keep the folder and any scene exports private. Use one writer per memory file.
+
+For an embedded robot, use the Python API directly. This example uses a synthetic sighting
+and an in-memory store. Replace the coordinates and camera calibration with measured values.
+
+```python
+from pathlib import Path
+from time import time
+from franklin_environments.memory import Memory
+from franklin_environments.place import load
+
+memory = Memory(load(Path("my-place.json")))
+when = time()
+result = memory.observe(
+    time=when,
+    camera={"position": [2, 1.5, 2.8], "forward": [0, -0.7, -1.8],
+            "sd_m": 0.02, "sd_deg": 0.5},
+    view={"fov_deg": [70, 55], "finds": ["cup"], "hit_rate": 0.8},
+    seen=[{"kind": "cup", "position": [2, 0.8, 1], "size": [0.08, 0.1, 0.08]}],
+)
+cup_id = result["seen"][0]["id"]
+print(memory.where(cup_id))
+print(memory.near([2, 0.8, 1], within_m=0.5))
+print(memory.changes(since=when - 1))
+```
+
+For a separate robot process, POST JSON to `http://127.0.0.1:8790/api/memory/<method>`
+with `Content-Type: application/json`. Send the Python keyword arguments as one JSON object.
+
+| Method | Example body |
+| --- | --- |
+| `observe` | `{"seen":[{"kind":"cup","position":[2,0.8,1]}]}` |
+| `where` | `{"what":"cup"}` |
+| `near` | `{"spot":[2,0.8,1],"within_m":0.5}` |
+| `changes` | `{"since":1800000000}` |
+| `summary` | `{"around":"cup-1","most":800}` |
+| `floor` | `{"width_m":0.5,"height_m":1.2}` |
+| `route` | `{"start":[1,0,2.5],"to":"hall","width_m":0.5}` |
+
+Times are Unix seconds. Positions are centres in metres with Y up. For camera-relative
+observations use `from_camera` in metres right, down and forward with a camera pose.
+Omit `view` when coverage is unknown. A missed detection then carries no evidence of absence.
+Use `where(what, now=None)` with an ID, name or kind. Check each answer's `age_s`,
+`certainty` and `status` before using a historical position. Possible states are `seen`,
+`not seen lately`, `gone` and `never seen`. Recheck the target before handling it.
+For frequently handled objects such as cups and remotes, the default movement
+interval is two hours. This is a working assumption. Set a per-item estimate
+with `memory.tell(id=cup_id, moves_every_h=1)`. A long observation history adds
+at most 25% to the interval. A stale position alone never proves absence.
+An item is reported `gone` only after at least two separate looks missed it
+and the chance that they all overlooked it is under 6%, however old the position is.
+Looks from almost the same viewpoint count as one, and the needed spacing grows with distance.
+`changes(since)` excludes events exactly at the cutoff. If `complete` is false, refresh
+from `all` because older events have expired.
+
+Use `locate` for camera pose and check for tracking loss. Without sheets or a prior pose,
+the camera needs a unique fit to at least three known things. Two must be of a kind that
+stays in place, or the three must stand on different things.
+A loose object can help if it has no recorded moves, was seen within 15 minutes
+and has certainty of at least 0.8. Send `up`, the way up as the camera's accelerometer feels it
+(right, down, ahead), and a lost camera is found more often. If one picture is not enough, move
+on, report each move with `step` and send the next picture: what was seen adds up.
+A start is reported only if it is at least 97% certain and its standard error is under 25 cm.
+
+Two things that look the same cannot be told apart by sight. After one of them may have moved,
+both answers carry `may_be_swapped_with`. Their positions still hold; which is which does not.
+`tell` with an id and a name or position settles it. The optional local detector
+can be installed with `franklin-environments recognise --get`. The [detector manifest](franklin_environments/recognise.py)
+identifies the COCO weights and checksum. Use `recognise` for one picture or `survey`
+for a recording. Review uncertain detections with `questions` and `answer`.
+The [service methods](franklin_environments/service.py) specify the full JSON fields.
+To include loose things in MuJoCo, run
+`franklin-environments export my-place.json scene.zip --memory path/to/memory-file.json`.
+
+## Building and sensor example
+
+Run `franklin-environments serve townhouse` for a synthetic multi-level place with
+stairs, irregular rooms, editable walls, sensors, water pressure and heat loss.
+Send readings to `/api/readings` using the [sensor examples](../../tests/unit/test_environments_flows.py).
+The estimates and robot trials are simulations. Physical validation remains outstanding.
 
 ## Built on it
 

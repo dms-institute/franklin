@@ -467,7 +467,7 @@ def run(seed: int, depth: bool = True, hours: float = 3.0) -> dict[str, Any]:
     walker.finder.lose()
     end = walker.walk(end + hours * 3600)
     after = _placed(walker, end)
-    noticed, confident, hidden_ok, twins, wrong = 0, 0, 0, 0, []
+    noticed, confident, hidden_ok, twins, said, wrong = 0, 0, 0, 0, 0, []
     for i in chosen:
         body = flat.bodies[i]
         mine = [t for t in memory.all(end) if walker.body(t["id"]) is body]
@@ -478,6 +478,7 @@ def run(seed: int, depth: bool = True, hours: float = 3.0) -> dict[str, Any]:
             _twins(body, b) and not b.hidden and math.dist(t["position"], b.at) < 0.3
             for b in flat.bodies)]
         twins += bool(other)
+        said += bool(other) and all(t.get("may_be_swapped_with") for t in other)
         stale = [t for t in stale if t not in other]
         confident += bool(stale)
         wrong += [{"kind": body.kind, "hidden": body.hidden, "on": t["on"], "is_on": body.on,
@@ -493,13 +494,16 @@ def run(seed: int, depth: bool = True, hours: float = 3.0) -> dict[str, Any]:
         else:
             noticed += any(t["position"] and math.dist(t["position"], body.at) < 0.3 and (
                 t["moves"]) for t in mine) and i in known
+    flagged = [t for t in memory.all(end) if t.get("may_be_swapped_with")]
     seen_moved = [i for i in chosen if not flat.bodies[i].hidden and i in known]
     flat.close()
     return {"seed": seed, "things": len(flat.bodies), "known_after_first_walk": len(known),
             "first": first, "after": after, "moved": len(chosen),
             "moved_and_known_and_in_sight": len(seen_moved), "noticed": noticed,
             "taken_out_of_sight": HIDDEN, "of_these_not_confidently_wrong": hidden_ok,
-            "confidently_wrong_after": confident, "a_twin_taken_for_it": twins, "wrong": wrong,
+            "confidently_wrong_after": confident, "a_twin_taken_for_it": twins,
+            "of_these_said_to_be_uncertain": said, "said_to_be_uncertain_in_all": len(flagged),
+            "wrong": wrong,
             "matches": walker.right + walker.wrong, "wrong_matches": walker.wrong,
             "of_these_between_twins": walker.twins, "gone": walker.gone,
             "gone_wrong": walker.false_gone,
@@ -589,8 +593,9 @@ def total(rows: list[dict[str, Any]], bare: list[dict[str, Any]]) -> dict[str, A
         **{key: add(key) for key in (
             "known_after_first_walk", "moved", "moved_and_known_and_in_sight", "noticed",
             "taken_out_of_sight", "of_these_not_confidently_wrong", "confidently_wrong_after",
-            "a_twin_taken_for_it", "matches", "wrong_matches", "of_these_between_twins", "gone",
-            "gone_wrong", "pictures", "lost")},
+            "a_twin_taken_for_it", "of_these_said_to_be_uncertain",
+            "said_to_be_uncertain_in_all", "matches", "wrong_matches",
+            "of_these_between_twins", "gone", "gone_wrong", "pictures", "lost")},
         "duplicates_after": sum(row["after"]["duplicates"] for row in rows),
         "not_real_after": sum(row["after"]["not_real"] for row in rows),
         "sure_but_over_30_cm_off": sum(row["after"]["sure_but_over_30_cm_off"] for row in rows),
