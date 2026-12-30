@@ -62,7 +62,7 @@
     give(made.blob, `${slug(data.place.name)}-simulator.zip`); say(`Saved: ${plural(made.doors, "door")}, ${plural(made.drawers, "drawer")}, ${plural(made.loose, "loose thing")}, ${(made.blob.size / 1e6).toFixed(1)} MB`);
   });
 
-  // A scan is read in this page by the same code Franklin Home uses, and becomes a place file.
+  // A scan is read in this page and becomes a place file.
   const readScan = (file) => new Promise((done, fail) => {
     const worker = new Worker("/scan-read.js"), end = (act) => { worker.terminate(); act(); };
     worker.onerror = () => end(() => fail(new Error("This scan could not be read.")));

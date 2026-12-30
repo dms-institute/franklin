@@ -14,7 +14,6 @@
 - `franklin-environments` CLI (`examples`, `rules`, `check`, `cause`, `export`, `serve`), a local 3D viewer that reads place files and 3D scans, and MuJoCo scene export.
 - Room measuring from phone pictures of printed AprilTag sheets (`scan.py`, OpenCV): room sizes, doors, windows and parts by tapping, and wall colors. The viewer is an installable web app; phones connect with a code, and the last view opens offline. A phone opens on one Record button; the sheet numbers tell the rooms, and the result follows on its own. `serve --keep FOLDER` keeps the code and measured places. Parts can be added, moved, changed and removed in the viewer.
 - Tested in a headless browser with rendered pictures of a made-up two-room flat: room sizes within 5 cm, door within 2 cm. Not tested in a real room or on a real phone.
-- Franklin Home is the first app that uses the engine. It stays a separate project and carries its own copy of the drawing files.
 - Several floors, slanted walls, stairs, water pressure at outlets, heat loss, and sensor readings that are sent in.
 - Robot memory: remembers loose things, finds the camera from sheets or known things, and says when look-alikes may be swapped. A lost camera adds up several pictures. Tested only in simulation.
 - Equation-defined shapes touch exactly in MuJoCo (`hardware/shape_contact.py`, needs a C++ compiler). `franklin_environments/shapes/` is an experimental made-up room built from them. The photoreal view stays the main view.

@@ -197,7 +197,7 @@ The estimates and robot trials are simulations. Physical validation remains outs
 
 ## Built on it
 
-Franklin Home, a private home dashboard for things, food, repairs and service, was the first app and shares the drawing, scan and simulator code.
+Franklin Environments is an engine for any small building. Other apps can use its drawing, scan and simulator code.
 
 ## Tests
 
