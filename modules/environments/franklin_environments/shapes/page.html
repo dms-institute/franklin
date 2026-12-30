@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Franklin shape room</title>
+<style>
+:root{--ink:#f3efe6;--dim:#f3efe6b8;--pane:#1d1a16d9;--line:#f3efe62e;--on:#d9a65b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1d1a16;color:var(--ink);font:15px/1.45 system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:7px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--line)}button[aria-pressed=true]{background:var(--on);color:#1d1a16}button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#tools{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;background:var(--pane);border-radius:11px;max-width:calc(100vw - 24px);overflow-x:auto}
+#tools i{flex:0 0 1px;background:var(--line);margin:6px 5px}
+#top{position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+#top>*{background:var(--pane);border-radius:8px}#rate{padding:7px 12px;font-variant-numeric:tabular-nums}#about{pointer-events:auto}
+#say{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--pane);border-radius:8px;padding:8px 14px;max-width:calc(100vw - 32px)}#say:empty{display:none}
+#panel{position:fixed;top:64px;right:14px;width:min(370px,calc(100vw - 28px));max-height:calc(100vh - 160px);overflow:auto;background:var(--pane);border-radius:11px;padding:16px 18px}
+#panel h1{font-size:18px;margin:0 0 8px}#panel h2{font-size:15px;margin:16px 0 4px}#panel p{margin:0 0 8px;color:var(--dim)}#panel dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0}#panel dd{margin:0;color:var(--dim)}
+#wait{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#1d1a16;text-align:center;padding:24px}#wait[hidden],#panel[hidden]{display:none}#wait div{height:3px;width:220px;background:var(--line);margin:auto}#bar{display:block;height:100%;background:var(--on);transform:scaleX(0);transform-origin:left}
+#pad{position:fixed;left:18px;bottom:86px;width:104px;height:104px;border-radius:50%;background:#1d1a1666;border:1px solid var(--line);touch-action:none;display:none;place-content:center}#pad span{width:42px;height:42px;border-radius:50%;background:var(--ink);opacity:.75}
+@media(pointer:coarse){#pad{display:grid}#say{bottom:206px}}
+@media(max-width:760px){#tools{left:12px;right:12px;transform:none}}
+</style></head><body>
+<canvas id="view" aria-label="A room you can walk through"></canvas>
+<div id="top"><span id="rate">Starting</span><button id="about" aria-expanded="false">About this room</button></div>
+<div id="say" role="status"></div><div id="pad" aria-hidden="true"><span></span></div>
+<nav id="tools" aria-label="Tools"><button data-tool="look">Look</button><button data-tool="cut">Cut a hole</button><button data-tool="ball">Drop the ball</button><button id="mend">Mend table</button><i></i><button id="door">Door</button><button id="drawer">Drawer</button><button id="arm">Play robot</button></nav>
+<aside id="panel" hidden><h1>A made-up room</h1>
+<p>Drag to look. Walk with W A S D or the arrow keys. Q and E turn.</p>
+<p>Everything here is a formula, with no triangle models. The picture, the walls you bump into and the table the ball rolls on all read the same formula.</p>
+<h2>What is worked out, and what is not</h2>
+<p>The ball is simulated in this page. Its bounce and grip are chosen values. The robot is a recording of a MuJoCo run. The curtains sway for looks only: no air is simulated. Soft light was worked out beforehand, so it does not change when you cut a hole; direct sun does.</p>
+<h2>Objects</h2><dl id="list"></dl></aside>
+<div id="wait"><p id="note">Preparing the shapes for your graphics chip</p><div><span id="bar"></span></div></div>
+<!--CODE-->
+</body></html>

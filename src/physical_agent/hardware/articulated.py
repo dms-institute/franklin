@@ -374,8 +374,13 @@ def compile_articulated(
     samples: int = 8_000,
     enforce_closures: bool = True,
     max_closure_residual_m: float = 1e-3,
+    true_shapes: bool = False,
 ) -> tuple[str, CompileReport, dict[str, np.ndarray]]:
     """Compile the assembly as a tree of bodies with real joints.
+
+    With ``true_shapes``, parts defined by an equation touch the world as that
+    equation (:mod:`.shape_contact`) instead of as the box around them. Needs a
+    C++ compiler, and the model only loads in a process that compiled it.
 
     Closure mates become MuJoCo ``connect`` equality constraints when
     ``enforce_closures`` is true and the kinematic residual is within
@@ -419,6 +424,11 @@ def compile_articulated(
     joint_names: list[str] = []
     local_frames: dict[str, np.ndarray] = {}
     notes: list[str] = []
+    shapes = None
+    if true_shapes:
+        from .shape_contact import Shapes
+
+        shapes = Shapes()
     try:
         from .robotics import get_drives
 
@@ -652,7 +662,8 @@ def compile_articulated(
             # which is what it is meant to be about.
             if not getattr(solid, "collides", True):
                 continue
-            xmls, substitution = _geom_xml(solid, Transform.from_matrix(local), counter[0])
+            xmls, substitution = _geom_xml(
+                solid, Transform.from_matrix(local), counter[0], shapes)
             for xml in xmls:
                 xml = xml.replace(
                     'condim="4" friction="0.9 0.02 0.001"/>',
@@ -787,7 +798,7 @@ def compile_articulated(
   <compiler angle="radian"/>
   <option timestep="0.002" gravity="{_gravity}" integrator="implicitfast"
           cone="elliptic" impratio="10" iterations="100"/>
-{world_assets}  <worldbody>
+{shapes.blocks() if shapes else ""}{world_assets}  <worldbody>
     <light name="key" pos="0 -1 2" dir="0 0.4 -1"/>
 {floor}{body_xml}
   </worldbody>
