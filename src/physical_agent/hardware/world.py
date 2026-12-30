@@ -43,7 +43,7 @@ import json
 import math
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from .terrain import (
     Heightfield, TerrainLayer, field_summary, heightfield_mesh,
@@ -55,7 +55,7 @@ SCHEMA_VERSION = "1.1"
 #: What a generated world can be made of. Deliberately the shapes MuJoCo
 #: collides natively and cheaply: the point of a procedural world is to run
 #: thousands of them, and a mesh or a plugin per rock defeats that.
-WorldShape = Literal["box", "sphere", "capsule", "cylinder", "plane", "ellipsoid"]
+WorldShape = Literal["box", "sphere", "capsule", "cylinder", "plane", "ellipsoid", "equation"]
 
 #: Every world the generator will build. Named in one place so the GUI, the
 #: MCP surface and the error message for an unknown kind cannot drift apart —
@@ -133,6 +133,24 @@ class WorldGeom(BaseModel):
     euler_xyz_rad: tuple[float, float, float] = (0.0, 0.0, 0.0)
     surface: str = "concrete"
     rgba: tuple[float, float, float, float] = (0.30, 0.32, 0.36, 1.0)
+    #: For ``shape="equation"``: a recipe from :mod:`.implicit`, in metres. Contact
+    #: is worked out from the equation itself (:mod:`.shape_contact`), so a mug
+    #: is hollow and has a handle. ``size_m`` is ignored.
+    recipe: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def _recipe_goes_with_equation(self) -> WorldGeom:
+        if (self.shape == "equation") != (self.recipe is not None):
+            raise ValueError('shape="equation" and a recipe go together')
+        return self
+
+    @model_serializer(mode="wrap")
+    def _leave_out_no_recipe(self, handler: Any) -> dict[str, Any]:
+        # Worlds saved before recipes existed keep the digest they were saved with.
+        payload = handler(self)
+        if payload.get("recipe") is None:
+            payload.pop("recipe", None)
+        return payload
 
     @property
     def friction(self) -> float:
@@ -506,8 +524,27 @@ def _geom_xml(geom: WorldGeom, *, indent: str = "    ",
     )
 
 
+def _shapes() -> Any:
+    from .shape_contact import Shapes
+
+    return Shapes(prefix="world_")
+
+
+def _equation_xml(geom: WorldGeom, shapes: Any, *, indent: str = "    ") -> str:
+    """An equation-defined geom, in its own frame when it has a place."""
+
+    look = (f'mass="0" condim="4" friction="{geom.friction:.4g} 0.02 0.001" '
+            f'rgba="{" ".join(f"{v:.3g}" for v in geom.rgba)}"')
+    pos = " ".join(f"{v:.9g}" for v in geom.position_m)
+    quat = " ".join(f"{v:.9g}" for v in _euler_to_quat(geom.euler_xyz_rad))
+    # A frame, not a body: the geom still belongs to the world, which is how
+    # a report tells what a machine is standing on.
+    return (f'{indent}<frame pos="{pos}" quat="{quat}">'
+            f"{shapes.geom(geom.recipe, look, geom.name)}</frame>")
+
+
 def world_assets_mjcf(world: World) -> str:
-    """The world's ``<asset>`` block, or an empty string.
+    """The blocks the world needs outside ``<worldbody>``, or an empty string.
 
     Separate from :func:`world_mjcf` because MJCF puts assets outside
     ``<worldbody>``. A caller that splices only the body content and forgets
@@ -516,9 +553,13 @@ def world_assets_mjcf(world: World) -> str:
     is the exact bug this module exists to stop reporting.
     """
 
+    shapes = _shapes()
+    for geom in [*world.geoms, *(prop.geom for prop in world.props)]:
+        if geom.recipe is not None:
+            shapes.geom(geom.recipe)
     if world.heightfield is None:
-        return ""
-    return ("  <asset>\n" + hfield_asset_xml(world.heightfield, indent="    ")
+        return shapes.blocks()
+    return (shapes.blocks() + "  <asset>\n" + hfield_asset_xml(world.heightfield, indent="    ")
             + "\n  </asset>\n")
 
 
@@ -544,13 +585,28 @@ def world_mjcf(world: World) -> str:
     parameter the world declares.
     """
 
-    lines = [_geom_xml(geom) for geom in world.geoms]
+    shapes = _shapes()
+    lines = [_equation_xml(geom, shapes) if geom.recipe is not None else _geom_xml(geom)
+             for geom in world.geoms]
     if world.heightfield is not None:
         lines.append(_hfield_geom_xml(world.heightfield))
     for prop in world.props:
         geom = prop.geom
         pos = " ".join(f"{value:.6g}" for value in geom.position_m)
         body = geom.model_copy(update={"position_m": (0.0, 0.0, 0.0)})
+        if geom.recipe is not None:
+            from .shape_contact import inertial
+
+            flat = body.model_copy(update={"euler_xyz_rad": (0.0, 0.0, 0.0)})
+            quat = " ".join(f"{v:.9g}" for v in _euler_to_quat(geom.euler_xyz_rad))
+            lines.append(
+                f'    <body name="{geom.name}" pos="{pos}" quat="{quat}">\n'
+                f'      <freejoint name="{geom.name}_free"/>\n'
+                f"      {inertial(geom.recipe, mass_kg=prop.mass_kg)}\n"
+                + _equation_xml(flat, shapes, indent="      ")
+                + "\n    </body>"
+            )
+            continue
         lines.append(
             f'    <body name="{geom.name}" pos="{pos}">\n'
             f'      <freejoint name="{geom.name}_free"/>\n'
@@ -671,14 +727,16 @@ def record_episode(model: Any, data: Any, world: World, assembly_id: str, *,
 
 
 @gated("world.build_model")
-def build_model(assembly: Any, world: World, *, float_base: bool = True) -> Any:
+def build_model(assembly: Any, world: World, *, float_base: bool = True,
+                true_shapes: bool = False) -> Any:
     """Compile an assembly into a world. One place, so callers agree."""
 
     import mujoco
 
     from .articulated import compile_articulated
 
-    xml = compile_articulated(assembly, float_base=float_base, world=world)[0]
+    xml = compile_articulated(assembly, float_base=float_base, world=world,
+                              true_shapes=true_shapes)[0]
     return mujoco.MjModel.from_xml_string(xml)
 
 
@@ -776,7 +834,8 @@ def replay(record: EpisodeRecord, assembly: Any, *,
 
 @gated("world.evaluate")
 def evaluate(assembly: Any, world: World, *, duration_s: float = 2.0,
-             settle_tolerance_m: float = 0.06) -> dict[str, Any]:
+             settle_tolerance_m: float = 0.06,
+             true_shapes: bool = False) -> dict[str, Any]:
     """Drop a machine into a world and report what the world did to it.
 
     Uncontrolled: no balance controller, no gait. That is deliberate for a
@@ -789,7 +848,7 @@ def evaluate(assembly: Any, world: World, *, duration_s: float = 2.0,
     import mujoco
     import numpy as np
 
-    model = build_model(assembly, world)
+    model = build_model(assembly, world, true_shapes=true_shapes)
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
     record = record_episode(model, data, world, getattr(assembly, "id", "?"),
@@ -1021,6 +1080,14 @@ def _geom_solid(geom: WorldGeom, *, extent_m: float) -> Any:
     if geom.shape in ("cylinder", "capsule"):
         return Solid(shape="cylinder", radius_m=float(geom.size_m[0]),
                      height_m=float(geom.size_m[1]) * 2.0, transform=transform)
+    if geom.recipe is not None:
+        from .implicit import from_recipe
+
+        field = from_recipe(geom.recipe)
+        size = max(b - a for a, b in zip(field.lower, field.upper, strict=True))
+        # Only the drawing is triangles; contact never uses them.
+        return Solid(shape="mesh", recipe=geom.recipe, resolution_m=size / 60.0,
+                     transform=transform)
     return None
 
 

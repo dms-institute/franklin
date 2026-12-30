@@ -55,6 +55,7 @@ SUPPORTED = frozenset({
     "union", "intersection", "difference",
     "smooth_union", "smooth_intersection", "smooth_difference",
     "shell", "offset", "translate", "rotate", "scale", "mirror",
+    "repeat", "polar", "waves", "warp", "loft", "taper",
 })
 
 
@@ -72,7 +73,7 @@ class _Emitter:
     def _point(self, expr_x: str, expr_y: str, expr_z: str) -> str:
         name = self._tmp("p")
         self.lines.append(
-            f"  const double {name}[3] = {{{expr_x}, {expr_y}, {expr_z}}};")
+            f"  const T {name}[3] = {{{expr_x}, {expr_y}, {expr_z}}};")
         return name
 
     # -- primitives ---------------------------------------------------- #
@@ -81,7 +82,7 @@ class _Emitter:
         cx, cy, cz = (float(v) for v in r["centre"])
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = sqrt(({p}[0]-({cx!r}))*({p}[0]-({cx!r})) + "
+            f"  const T {v} = sqrt(({p}[0]-({cx!r}))*({p}[0]-({cx!r})) + "
             f"({p}[1]-({cy!r}))*({p}[1]-({cy!r})) + "
             f"({p}[2]-({cz!r}))*({p}[2]-({cz!r}))) - {float(r['radius_m'])!r};")
         return v
@@ -91,13 +92,13 @@ class _Emitter:
         """|p-c| - half, then the exact-outside / negative-inside combination."""
         q = self._tmp("q")
         self.lines.append(
-            f"  const double {q}[3] = {{"
+            f"  const T {q}[3] = {{"
             f"fabs({p}[0]-({centre[0]!r})) - {half[0]!r}, "
             f"fabs({p}[1]-({centre[1]!r})) - {half[1]!r}, "
             f"fabs({p}[2]-({centre[2]!r})) - {half[2]!r}}};")
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = sqrt("
+            f"  const T {v} = sqrt("
             f"fmax({q}[0],0.0)*fmax({q}[0],0.0) + "
             f"fmax({q}[1],0.0)*fmax({q}[1],0.0) + "
             f"fmax({q}[2],0.0)*fmax({q}[2],0.0)) + "
@@ -115,7 +116,7 @@ class _Emitter:
         centre = tuple(float(v) for v in r["centre"])
         inner = self._box_core(p, half, centre)  # type: ignore[arg-type]
         v = self._tmp()
-        self.lines.append(f"  const double {v} = {inner} - {radius!r};")
+        self.lines.append(f"  const T {v} = {inner} - {radius!r};")
         return v
 
     def _cylinder(self, r: dict[str, Any], p: str) -> str:
@@ -127,18 +128,18 @@ class _Emitter:
         half = float(r["height_m"]) / 2.0
         rad = self._tmp("rad")
         self.lines.append(
-            f"  const double {rad} = sqrt("
+            f"  const T {rad} = sqrt("
             f"({p}[{lateral[0]}]-({centre[lateral[0]]!r}))*"
             f"({p}[{lateral[0]}]-({centre[lateral[0]]!r})) + "
             f"({p}[{lateral[1]}]-({centre[lateral[1]]!r}))*"
             f"({p}[{lateral[1]}]-({centre[lateral[1]]!r}))) - {radius!r};")
         ax = self._tmp("ax")
         self.lines.append(
-            f"  const double {ax} = fabs({p}[{index}]-({centre[index]!r})) "
+            f"  const T {ax} = fabs({p}[{index}]-({centre[index]!r})) "
             f"- {half!r};")
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = sqrt(fmax({rad},0.0)*fmax({rad},0.0) + "
+            f"  const T {v} = sqrt(fmax({rad},0.0)*fmax({rad},0.0) + "
             f"fmax({ax},0.0)*fmax({ax},0.0)) + fmin(fmax({rad},{ax}), 0.0);")
         return v
 
@@ -149,13 +150,13 @@ class _Emitter:
         length_sq = sum(s * s for s in span) or 1.0
         t = self._tmp("t")
         self.lines.append(
-            f"  double {t} = ((({p}[0]-({a[0]!r}))*({span[0]!r}) + "
+            f"  T {t} = ((({p}[0]-({a[0]!r}))*({span[0]!r}) + "
             f"({p}[1]-({a[1]!r}))*({span[1]!r}) + "
             f"({p}[2]-({a[2]!r}))*({span[2]!r})) / {length_sq!r});")
         self.lines.append(f"  {t} = fmin(fmax({t}, 0.0), 1.0);")
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = sqrt("
+            f"  const T {v} = sqrt("
             + " + ".join(
                 f"(({p}[{i}]-({a[i]!r})) - {t}*({span[i]!r}))*"
                 f"(({p}[{i}]-({a[i]!r})) - {t}*({span[i]!r}))"
@@ -168,12 +169,12 @@ class _Emitter:
         major, minor = float(r["major_m"]), float(r["minor_m"])
         rad = self._tmp("rad")
         self.lines.append(
-            f"  const double {rad} = sqrt("
+            f"  const T {rad} = sqrt("
             f"({p}[0]-({c[0]!r}))*({p}[0]-({c[0]!r})) + "
             f"({p}[1]-({c[1]!r}))*({p}[1]-({c[1]!r}))) - {major!r};")
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = sqrt({rad}*{rad} + "
+            f"  const T {v} = sqrt({rad}*{rad} + "
             f"({p}[2]-({c[2]!r}))*({p}[2]-({c[2]!r}))) - {minor!r};")
         return v
 
@@ -182,7 +183,7 @@ class _Emitter:
         n = n / (float(np.linalg.norm(n)) or 1.0)
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = {p}[0]*({float(n[0])!r}) + "
+            f"  const T {v} = {p}[0]*({float(n[0])!r}) + "
             f"{p}[1]*({float(n[1])!r}) + {p}[2]*({float(n[2])!r}) "
             f"- {float(r.get('offset_m', 0.0))!r};")
         return v
@@ -193,11 +194,11 @@ class _Emitter:
         """Matches ``_smooth_min``: h = clip(.5+.5(b-a)/k); b(1-h)+ah - kh(1-h)."""
         h = self._tmp("h")
         self.lines.append(
-            f"  double {h} = 0.5 + 0.5*(({b}) - ({a})) / {blend!r};")
+            f"  T {h} = 0.5 + 0.5*(({b}) - ({a})) / {blend!r};")
         self.lines.append(f"  {h} = fmin(fmax({h}, 0.0), 1.0);")
         v = self._tmp()
         self.lines.append(
-            f"  const double {v} = ({b})*(1.0-{h}) + ({a})*{h} "
+            f"  const T {v} = ({b})*(1.0-{h}) + ({a})*{h} "
             f"- {blend!r}*{h}*(1.0-{h});")
         return v
 
@@ -228,20 +229,20 @@ class _Emitter:
                 v = self._tmp()
                 if op == "union":
                     self.lines.append(
-                        f"  const double {v} = fmin({acc}, {nxt});")
+                        f"  const T {v} = fmin({acc}, {nxt});")
                 elif op == "intersection":
                     self.lines.append(
-                        f"  const double {v} = fmax({acc}, {nxt});")
+                        f"  const T {v} = fmax({acc}, {nxt});")
                 elif op == "smooth_union":
                     v = self._smooth_min(acc, nxt, float(recipe["blend_m"]))
                 else:
                     # smooth intersection is -smooth_min(-a, -b)
                     na, nb = self._tmp(), self._tmp()
-                    self.lines.append(f"  const double {na} = -({acc});")
-                    self.lines.append(f"  const double {nb} = -({nxt});")
+                    self.lines.append(f"  const T {na} = -({acc});")
+                    self.lines.append(f"  const T {nb} = -({nxt});")
                     inner = self._smooth_min(na, nb, float(recipe["blend_m"]))
                     v = self._tmp()
-                    self.lines.append(f"  const double {v} = -({inner});")
+                    self.lines.append(f"  const T {v} = -({inner});")
                 acc = v
             return acc
 
@@ -252,14 +253,14 @@ class _Emitter:
                 if op == "difference":
                     v = self._tmp()
                     self.lines.append(
-                        f"  const double {v} = fmax({acc}, -({nxt}));")
+                        f"  const T {v} = fmax({acc}, -({nxt}));")
                 else:
                     na, nb = self._tmp(), self._tmp()
-                    self.lines.append(f"  const double {na} = -({acc});")
-                    self.lines.append(f"  const double {nb} = {nxt};")
+                    self.lines.append(f"  const T {na} = -({acc});")
+                    self.lines.append(f"  const T {nb} = {nxt};")
                     inner = self._smooth_min(na, nb, float(recipe["blend_m"]))
                     v = self._tmp()
-                    self.lines.append(f"  const double {v} = -({inner});")
+                    self.lines.append(f"  const T {v} = -({inner});")
                 acc = v
             return acc
 
@@ -268,7 +269,7 @@ class _Emitter:
             inner = self.emit(recipe["of"], p)
             v = self._tmp()
             self.lines.append(
-                f"  const double {v} = fabs({inner}) "
+                f"  const T {v} = fabs({inner}) "
                 f"- {float(recipe['wall_m']) / 2.0!r};")
             return v
 
@@ -276,7 +277,7 @@ class _Emitter:
             inner = self.emit(recipe["of"], p)
             v = self._tmp()
             self.lines.append(
-                f"  const double {v} = {inner} - {float(recipe['distance_m'])!r};")
+                f"  const T {v} = {inner} - {float(recipe['distance_m'])!r};")
             return v
 
         if op == "translate":
@@ -314,7 +315,7 @@ class _Emitter:
                             f"{p}[2]/({f[2]!r})")
             inner = self.emit(recipe["of"], q)
             v = self._tmp()
-            self.lines.append(f"  const double {v} = {inner} * {smallest!r};")
+            self.lines.append(f"  const T {v} = {inner} * {smallest!r};")
             return v
 
         if op == "mirror":
@@ -322,6 +323,82 @@ class _Emitter:
             parts = [f"{p}[0]", f"{p}[1]", f"{p}[2]"]
             parts[index] = f"fabs({p}[{index}])"
             q = self._point(*parts)
+            return self.emit(recipe["of"], q)
+
+        if op == "repeat":
+            axes = []
+            for i in range(3):
+                step, count = float(recipe["spacing"][i]), int(recipe["counts"][i])
+                if step == 0.0 or count == 1:
+                    axes.append(f"{p}[{i}]")
+                    continue
+                half = 0.5 if count % 2 == 0 else 0.0
+                limit = (count - 1) / 2.0
+                axes.append(f"{p}[{i}] - {step!r}*fmin(fmax(floor({p}[{i}]/{step!r}"
+                            f" + {0.5 - half!r}) + {half!r}, {-limit!r}), {limit!r})")
+            return self.emit(recipe["of"], self._point(*axes))
+
+        if op == "loft":
+            spine, radii = recipe["spine"], recipe["radii_m"]
+            parts = [{"op": "capsule", "start": spine[i], "end": spine[i + 1],
+                      "radius_m": (radii[i] + radii[i + 1]) / 2.0}
+                     for i in range(len(spine) - 1)]
+            if len(parts) == 1:
+                return self.emit(parts[0], p)
+            blend = float(recipe.get("blend_m", 0.0))
+            return self.emit({"op": "smooth_union" if blend > 0 else "union",
+                              "of": parts, "blend_m": blend}, p)
+
+        if op == "taper":
+            index = {"x": 0, "y": 1, "z": 2}[recipe["along"]]
+            base = from_recipe(recipe["of"])
+            low = float(base.lower[index])
+            span = (float(base.upper[index]) - low) or 1.0
+            start, end = float(recipe["start"]), float(recipe["end"])
+            k = self._tmp("k")
+            self.lines.append(f"  const T {k} = {start!r} + {end - start!r}*"
+                              f"fmin(fmax(({p}[{index}] - ({low!r}))/{span!r}, 0.0), 1.0);")
+            inner = self.emit(recipe["of"], self._point(
+                *(f"{p}[{i}]" if i == index else f"{p}[{i}]/{k}" for i in range(3))))
+            v = self._tmp()
+            self.lines.append(f"  const T {v} = {inner}*fmin({k}, 1.0);")
+            return v
+
+        if op == "polar":
+            sector = 2.0 * math.pi / int(recipe["count"])
+            t, c, s = self._tmp("t"), self._tmp("c"), self._tmp("s")
+            self.lines.append(f"  const T {t} = floor(atan2({p}[1], {p}[0])"
+                              f"/{sector!r} + 0.5)*{sector!r};")
+            self.lines.append(f"  const T {c} = cos({t}), {s} = sin({t});")
+            q = self._point(f"{c}*{p}[0] + {s}*{p}[1]", f"{c}*{p}[1] - {s}*{p}[0]",
+                            f"{p}[2]")
+            return self.emit(recipe["of"], q)
+
+        def phase(k: list[float]) -> str:
+            return (f"sin(({float(k[0])!r})*{p}[0] + ({float(k[1])!r})*{p}[1] + "
+                    f"({float(k[2])!r})*{p}[2] + ({float(k[3])!r}))")
+
+        if op == "waves":
+            inner = self.emit(recipe["of"], p)
+            v = self._tmp()
+            self.lines.append(f"  T {v} = {inner};")
+            rows = [[float(x) for x in term] for term in recipe["terms"]]
+            if rows:
+                table = self._tmp("w")
+                columns = ", ".join("{" + ", ".join(repr(row[i]) for row in rows) + "}"
+                                    for i in range(5))
+                self.lines.append(f"  static const double {table}[5][{len(rows)}] = {{{columns}}};")
+                self.lines.append(f"  {v} -= waves({table}[0], {len(rows)}, {p});")
+            return v
+
+        if op == "warp":
+            q = self._tmp("p")
+            self.lines.append(f"  T {q}[3] = {{{p}[0], {p}[1], {p}[2]}};")
+            for term in recipe["terms"]:
+                w = self._tmp("w")
+                self.lines.append(f"  const T {w} = {phase(term[3:])};")
+                self.lines.extend(f"  {q}[{i}] += ({float(term[i])!r})*{w};"
+                                  for i in range(3) if term[i])
             return self.emit(recipe["of"], q)
 
         raise ValueError(f"unreachable: {op!r} is in SUPPORTED but unhandled")
@@ -334,10 +411,101 @@ _TEMPLATE = """// Generated by Franklin from an equation-defined shape.
 #include <mujoco/mjplugin.h>
 #include <mujoco/mujoco.h>
 
-double {symbol}_field(const double p0[3]) {{
+// A sum of a*sin(k.p + s), several waves at a time, with its slope on request.
+// The series are good to about 1e-9 of each wave's height.
+#if defined(__x86_64__) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((target_clones("arch=haswell", "avx", "default")))
+#endif
+static double wave_sum(const double* w, int n, double x, double y, double z, double* g) {{
+  double f = 0, u = 0, v = 0, q = 0;
+  const double *a = w, *i = w + n, *j = w + 2*n, *k = w + 3*n, *s = w + 4*n;
+#pragma omp simd reduction(+:f,u,v,q)
+  for (int m = 0; m < n; m++) {{
+    const double t = i[m]*x + j[m]*y + k[m]*z + s[m], h = floor(t*0.3183098861837907 + 0.5);
+    const double r = (t - h*3.141592653589793) - h*1.2246467991473532e-16, e = r*r;
+    const double c = a[m]*(1 - 2*(h - 2*floor(0.5*h)));
+    f += c*r*(1 + e*(-1.0/6 + e*(1.0/120 + e*(-1.0/5040 + e*(1.0/362880 + e*(-1.0/39916800 + e*(1.0/6227020800.0)))))));
+    const double o = c*(1 + e*(-1.0/2 + e*(1.0/24 + e*(-1.0/720 + e*(1.0/40320 + e*(-1.0/3628800 + e*(1.0/479001600.0
+         + e*(-1.0/87178291200.0))))))));
+    u += o*i[m]; v += o*j[m]; q += o*k[m];
+  }}
+  if (g) {{ g[0] = u; g[1] = v; g[2] = q; }}
+  return f;
+}}
+static inline double waves(const double* w, int n, const double p[3]) {{ return wave_sum(w, n, p[0], p[1], p[2], NULL); }}
+
+// Compiled as C++ the equation is written once and worked out twice: with plain
+// numbers for the distance, and with numbers that carry their own slope for the
+// exact direction. A machine with only a C compiler gets the direction by
+// stepping either side instead, which is about four times slower.
+#ifdef __cplusplus
+struct Sloped {{ double v, x, y, z; Sloped() {{}} Sloped(double a) : v(a), x(0), y(0), z(0) {{}}
+  Sloped(double a, double b, double c, double d) : v(a), x(b), y(c), z(d) {{}} }};
+typedef const Sloped& In;
+static inline Sloped times(In a, double v, double k) {{ return Sloped(v, a.x*k, a.y*k, a.z*k); }}
+static inline Sloped operator+(In a, In b) {{ return Sloped(a.v+b.v, a.x+b.x, a.y+b.y, a.z+b.z); }}
+static inline Sloped operator-(In a, In b) {{ return Sloped(a.v-b.v, a.x-b.x, a.y-b.y, a.z-b.z); }}
+static inline Sloped operator*(In a, In b) {{ return Sloped(a.v*b.v, a.x*b.v+a.v*b.x, a.y*b.v+a.v*b.y, a.z*b.v+a.v*b.z); }}
+static inline Sloped operator+(In a, double b) {{ return Sloped(a.v+b, a.x, a.y, a.z); }}
+static inline Sloped operator+(double b, In a) {{ return a + b; }}
+static inline Sloped operator-(In a, double b) {{ return a + -b; }}
+static inline Sloped operator-(In a) {{ return times(a, -a.v, -1); }}
+static inline Sloped operator-(double b, In a) {{ return times(a, b - a.v, -1); }}
+static inline Sloped operator*(In a, double b) {{ return times(a, a.v*b, b); }}
+static inline Sloped operator*(double b, In a) {{ return a * b; }}
+static inline Sloped operator/(In a, double b) {{ return times(a, a.v/b, 1/b); }}
+static inline Sloped operator/(In a, In b) {{ const double q = a.v/b.v, k = 1/b.v; return Sloped(q, (a.x-q*b.x)*k, (a.y-q*b.y)*k, (a.z-q*b.z)*k); }}
+static inline Sloped& operator+=(Sloped& a, In b) {{ return a = a + b; }}
+static inline Sloped& operator-=(Sloped& a, In b) {{ return a = a - b; }}
+static inline Sloped sqrt(In a) {{ const double r = ::sqrt(a.v); return times(a, r, r > 0 ? 0.5/r : 0); }}
+static inline Sloped fabs(In a) {{ return a.v < 0 ? -a : a; }}
+static inline Sloped fmin(In a, In b) {{ return b.v < a.v ? b : a; }}
+static inline Sloped fmax(In a, In b) {{ return b.v > a.v ? b : a; }}
+static inline Sloped fmin(In a, double b) {{ return b < a.v ? Sloped(b) : a; }}
+static inline Sloped fmax(In a, double b) {{ return b > a.v ? Sloped(b) : a; }}
+static inline Sloped sin(In a) {{ return times(a, ::sin(a.v), ::cos(a.v)); }}
+static inline Sloped cos(In a) {{ return times(a, ::cos(a.v), -::sin(a.v)); }}
+static inline Sloped floor(In a) {{ return Sloped(::floor(a.v)); }}
+static inline Sloped atan2(In a, In b) {{ const double k = a.v*a.v + b.v*b.v, i = k > 0 ? 1/k : 0;
+  return Sloped(::atan2(a.v, b.v), (a.x*b.v-b.x*a.v)*i, (a.y*b.v-b.y*a.v)*i, (a.z*b.v-b.z*a.v)*i); }}
+static inline Sloped waves(const double* w, int n, const Sloped p[3]) {{
+  double g[3]; const double f = wave_sum(w, n, p[0].v, p[1].v, p[2].v, g);
+  return Sloped(f, g[0]*p[0].x + g[1]*p[1].x + g[2]*p[2].x, g[0]*p[0].y + g[1]*p[1].y + g[2]*p[2].y,
+                g[0]*p[0].z + g[1]*p[1].z + g[2]*p[2].z);
+}}
+template <class T>
+#else
+typedef double T;
+#endif
+static T shape(const T p0[3]) {{
 {body}
   return {result};
 }}
+
+#ifdef __cplusplus
+extern "C" {{
+#endif
+double {symbol}_field(const double p0[3]) {{ return shape(p0); }}
+
+double {symbol}_slope(const double p0[3], double g[3]) {{
+#ifdef __cplusplus
+  const Sloped p[3] = {{Sloped(p0[0], 1, 0, 0), Sloped(p0[1], 0, 1, 0), Sloped(p0[2], 0, 0, 1)}};
+  const Sloped f = shape(p);
+  g[0] = f.x; g[1] = f.y; g[2] = f.z;
+  return f.v;
+#else
+  const double h = 1e-6;
+  for (int i = 0; i < 3; i++) {{
+    double a[3] = {{p0[0], p0[1], p0[2]}}, b[3] = {{p0[0], p0[1], p0[2]}};
+    a[i] += h; b[i] -= h;
+    g[i] = (shape(a) - shape(b)) / (2.0*h);
+  }}
+  return shape(p0);
+#endif
+}}
+#ifdef __cplusplus
+}}
+#endif
 
 static mjtNum sdf_distance(const mjtNum point[3], const mjData* d, int inst) {{
   (void)d; (void)inst;
@@ -351,18 +519,13 @@ static mjtNum sdf_staticdistance(const mjtNum point[3], const mjtNum* attr) {{
   return {symbol}_field(p);
 }}
 
-// Central differences, matching implicit.gradient so the two implementations
-// agree on the contact normal and not merely on the distance.
 static void sdf_gradient(mjtNum g[3], const mjtNum point[3],
                          const mjData* d, int inst) {{
   (void)d; (void)inst;
-  const double h = 1e-6;
-  for (int i = 0; i < 3; i++) {{
-    double a[3] = {{point[0], point[1], point[2]}};
-    double b[3] = {{point[0], point[1], point[2]}};
-    a[i] += h; b[i] -= h;
-    g[i] = ({symbol}_field(a) - {symbol}_field(b)) / (2.0*h);
-  }}
+  const double p[3] = {{point[0], point[1], point[2]}};
+  double slope[3];
+  {symbol}_slope(p, slope);
+  g[0] = slope[0]; g[1] = slope[1]; g[2] = slope[2];
 }}
 
 static void sdf_attribute(mjtNum attr[], const char* name[],
@@ -446,7 +609,8 @@ def build(field: Field, *, name: str, directory: str | Path | None = None,
 
     import mujoco
 
-    cc = compiler or shutil.which("cc") or shutil.which("gcc")
+    cxx = None if compiler else shutil.which("c++") or shutil.which("g++")
+    cc = compiler or cxx or shutil.which("cc") or shutil.which("gcc")
     if cc is None:
         return {"schema": "franklin.sdf_plugin.build.v1", "ok": False,
                 "detail": "no C compiler found; install cc or gcc"}
@@ -464,7 +628,8 @@ def build(field: Field, *, name: str, directory: str | Path | None = None,
     if not candidates:
         return {"schema": "franklin.sdf_plugin.build.v1", "ok": False,
                 "detail": "no libmujoco shared object found beside the module"}
-    command = [cc, "-O2", "-fPIC", "-shared", "-o", str(library), str(source),
+    command = [cc, "-O3", "-fno-math-errno", "-fopenmp-simd", "-fPIC", "-shared", "-o", str(library),
+               *(["-x", "c++", str(source), "-x", "none"] if cxx else [str(source)]),
                f"-I{include}", str(candidates[-1]), "-lm",
                f"-Wl,-rpath,{Path(mujoco.__file__).parent}"]
     proc = subprocess.run(command, capture_output=True, text=True, timeout=180)

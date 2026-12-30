@@ -109,7 +109,7 @@ class SolidMesh(BaseModel):
 
 
 def voxel_mesh(
-    solids: list[Any],
+    solids: list[Any] | Any,
     *,
     voxel_m: float,
     max_elements: int = 240_000,
@@ -124,15 +124,24 @@ def voxel_mesh(
     so subtractive primitives are voids here too: a bracket's bolt holes are
     holes in the mesh, not solid material with a hole drawn on it.
 
+    A distance field from :mod:`implicit` can be given in place of the list:
+    then a cell is material where the field is negative at its centre, so the
+    strength check reads the same recipe as the picture and the contact.
+
     When ``return_grid`` is True, also return the occupancy mask and voxel
     indexing used by stress-driven topology thinning.
     """
 
-    from .massprops import _sample_box, _union_mask
+    from .implicit import Field as DistanceField
+    from .massprops import _sample_box, _union_mask, union_volume_m3
 
     if voxel_m <= 0:
         raise ValueError("voxel size must be positive")
-    low, high = _sample_box(solids)
+    is_field = isinstance(solids, DistanceField)
+    if is_field:
+        low, high = np.asarray(solids.lower, float), np.asarray(solids.upper, float)
+    else:
+        low, high = _sample_box(solids)
     span = high - low
     counts = np.maximum(np.ceil(span / voxel_m).astype(int), 1)
     estimated = int(np.prod(counts)) * len(KUHN_TETS)
@@ -149,7 +158,8 @@ def voxel_mesh(
         low[axis] + (np.arange(counts[axis]) + 0.5) * voxel_m for axis in range(3)
     ]
     grid = np.stack(np.meshgrid(*centres, indexing="ij"), axis=-1).reshape(-1, 3)
-    occupied = _union_mask(solids, grid).reshape(counts)
+    inside = solids.evaluate(grid) < 0.0 if is_field else _union_mask(solids, grid)
+    occupied = inside.reshape(counts)
     filled = int(occupied.sum())
     if filled == 0:
         raise ValueError(
@@ -184,9 +194,12 @@ def voxel_mesh(
     element_array = np.asarray(elements, dtype=int)
     mesh_volume = filled * voxel_m**3
 
-    from .massprops import union_volume_m3
-
-    geometry_volume = union_volume_m3(solids, samples=60_000)
+    if is_field:
+        # Seeded, so the same recipe always reports the same volume.
+        spots = low + span * np.random.default_rng(0).random((200_000, 3))
+        geometry_volume = float((solids.evaluate(spots) < 0.0).mean() * np.prod(span))
+    else:
+        geometry_volume = union_volume_m3(solids, samples=60_000)
     summary = SolidMesh(
         node_count=len(node_array),
         element_count=len(element_array),
@@ -255,7 +268,7 @@ def _strain_displacement(gradients: np.ndarray) -> np.ndarray:
 
 @gated("fea_solid.solve_solid")
 def solve_solid(
-    solids: list[Any],
+    solids: list[Any] | Any,
     material: str,
     *,
     voxel_m: float,

@@ -222,9 +222,13 @@ def _tube_annulus_geoms(
 
 
 def _geom_xml(
-    solid: Solid, world: Transform, index: int
+    solid: Solid, world: Transform, index: int, shapes: Any = None
 ) -> tuple[list[str], str]:
-    """Emit one or more MJCF geoms; return XML list and substitution label."""
+    """Emit one or more MJCF geoms; return XML list and substitution label.
+
+    With ``shapes`` (a :class:`.shape_contact.Shapes`), a part defined by an
+    equation collides as that equation rather than as the box around it.
+    """
 
     placed = world.compose(solid.transform)
     matrix = placed.matrix
@@ -235,6 +239,13 @@ def _geom_xml(
     )
 
     substitution = ""
+    if (shapes is not None and solid.shape == "mesh" and solid.recipe
+            and solid.recipe.get("op") != "kernel_loft"):
+        pos = " ".join(f"{v:.9g}" for v in position)
+        turn = " ".join(f"{v:.9g}" for v in quat)
+        geoms = shapes.geom(solid.recipe, f'mass="0" condim="4" friction="0.9 0.02 0.001" '
+                                          f'rgba="{rgba} 1"', f"g{index}")
+        return [f'<frame pos="{pos}" quat="{turn}">{geoms}</frame>'], ""
     if solid.shape == "mesh":
         # MuJoCo takes mesh assets, but only ever collides their convex hull, so
         # a sculpted part with any concavity would collide as something it is

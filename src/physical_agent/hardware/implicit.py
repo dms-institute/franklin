@@ -587,7 +587,9 @@ def repeat(base: Field, spacing: Vector3, counts: tuple[int, int, int]) -> Field
     n = np.asarray(counts, dtype=np.int64)
 
     def f(p: np.ndarray) -> np.ndarray:
-        cell = np.round(p / np.where(step == 0, 1.0, step))
+        # An even count has no middle copy: its copies sit at half-steps.
+        half = np.where(n % 2 == 0, 0.5, 0.0)
+        cell = np.floor(p / np.where(step == 0, 1.0, step) + 0.5 - half) + half
         limit = (n - 1) / 2.0
         cell = np.clip(cell, -limit, limit)
         cell[:, step == 0] = 0.0
@@ -600,6 +602,174 @@ def repeat(base: Field, spacing: Vector3, counts: tuple[int, int, int]) -> Field
                  {"op": "repeat", "of": base.recipe,
                   "spacing": list(spacing), "counts": list(counts)},
                  base.metric)
+
+
+def polar(base: Field, count: int) -> Field:
+    """Repeat a shape ``count`` times round the z axis.
+
+    Only the copy in the point's own sector is evaluated, which is exact when
+    the shape is a mirror image of itself across y = 0 and fits its sector:
+    then the nearest copy is always the one in this sector.
+    """
+
+    if count < 1:
+        raise ValueError("polar needs at least one copy")
+    sector = 2.0 * math.pi / count
+
+    def f(p: np.ndarray) -> np.ndarray:
+        turn = np.floor(np.arctan2(p[:, 1], p[:, 0]) / sector + 0.5) * sector
+        c, s = np.cos(turn), np.sin(turn)
+        return base.evaluate(np.stack(
+            [c * p[:, 0] + s * p[:, 1], c * p[:, 1] - s * p[:, 0], p[:, 2]], axis=1))
+
+    reach = math.hypot(max(abs(base.lower[0]), abs(base.upper[0])),
+                       max(abs(base.lower[1]), abs(base.upper[1])))
+    return Field("polar", f, (-reach, -reach, base.lower[2]),
+                 (reach, reach, base.upper[2]),
+                 {"op": "polar", "of": base.recipe, "count": int(count)}, base.metric)
+
+
+#: One wave of surface relief: height, wave numbers (rad/m) along x, y, z, phase.
+Wave = tuple[float, float, float, float, float]
+#: One wave of bending: displacement x, y, z, then wave numbers and phase.
+Bend = tuple[float, float, float, float, float, float, float]
+
+
+def _moving(recipe: dict[str, Any], rates: Sequence[float] | None,
+            count: int) -> dict[str, Any]:
+    if rates is not None:
+        if len(rates) != count:
+            raise ValueError("one rate is needed for each wave")
+        recipe["rates"] = [float(v) for v in rates]
+    return recipe
+
+
+def waves(base: Field, terms: Sequence[Wave],
+          rates: Sequence[float] | None = None) -> Field:
+    """Raise and lower a surface by a sum of sines: a Fourier series in space.
+
+    ``f(p) = base(p) - sum(a * sin(k . p + phase))``. The surface moves out by
+    the sum where the sum is positive, so carpet pile, weave and bark cost five
+    numbers per wave rather than a mesh. Exact while the relief is shallow; the
+    field is no longer metric, and :func:`slope_bound` says by how much.
+
+    ``rates`` (rad/s, one per wave) let a viewer animate the phases. It is a
+    picture of movement, not physics; the field here is always the shape at
+    time zero.
+    """
+
+    table = np.asarray(terms, dtype=np.float64).reshape(-1, 5)
+
+    def f(p: np.ndarray) -> np.ndarray:
+        out = base.evaluate(p)
+        for a, kx, ky, kz, phase in table:
+            out = out - a * np.sin(kx * p[:, 0] + ky * p[:, 1] + kz * p[:, 2] + phase)
+        return out
+
+    lower, upper = _pad(base.lower, base.upper, float(np.sum(np.abs(table[:, 0]))))
+    return Field("waves", f, lower, upper,
+                 _moving({"op": "waves", "of": base.recipe, "terms": table.tolist()},
+                         rates, len(table)), False)
+
+
+def warp(base: Field, terms: Sequence[Bend],
+         rates: Sequence[float] | None = None) -> Field:
+    """Bend a shape by moving space itself along a sum of sines.
+
+    ``waves`` can only push a surface along its own normal. This moves whole
+    regions sideways, so a flat sheet becomes a folded curtain or a leaf droops
+    while its thickness stays nearly what was asked for. ``rates`` are as in
+    :func:`waves`.
+    """
+
+    table = np.asarray(terms, dtype=np.float64).reshape(-1, 7)
+
+    def f(p: np.ndarray) -> np.ndarray:
+        q = p.copy()
+        for row in table:
+            s = np.sin(row[3] * p[:, 0] + row[4] * p[:, 1] + row[5] * p[:, 2] + row[6])
+            q += s[:, None] * row[None, :3]
+        return base.evaluate(q)
+
+    reach = np.sum(np.abs(table[:, :3]), axis=0)
+    return Field("warp", f,
+                 tuple(float(base.lower[i] - reach[i]) for i in range(3)),  # type: ignore[arg-type]
+                 tuple(float(base.upper[i] + reach[i]) for i in range(3)),  # type: ignore[arg-type]
+                 _moving({"op": "warp", "of": base.recipe, "terms": table.tolist()},
+                         rates, len(table)), False)
+
+
+def slope_bound(recipe: dict[str, Any]) -> float:
+    """The most this field can change per metre moved, from the recipe alone.
+
+    A true distance changes by at most one metre per metre. Relief and bending
+    raise that, and a ray that keeps stepping by the raw value would jump
+    through the surface. Dividing by this bound makes every step safe again.
+    For ``repeat`` and ``polar`` it holds when each copy fits its own cell and
+    mirrors itself across the cell's middle; otherwise the field jumps there.
+    """
+
+    op = recipe["op"]
+    if op in ("superquadric", "gyroid", "revolve"):
+        raise ValueError(f"no slope bound is known for {op!r}")
+    if "of" not in recipe:
+        return 1.0
+    if isinstance(recipe["of"], list):
+        return max(slope_bound(r) for r in recipe["of"])
+    inner = slope_bound(recipe["of"])
+    if op in ("taper", "twist"):
+        # These depend on how far the shape reaches from the axis, so the bound
+        # covers the shape and its own box, not points far outside it.
+        base = from_recipe(recipe["of"])
+        index = {"x": 0, "y": 1, "z": 2}[recipe["along" if op == "taper" else "axis"]]
+        reach = math.hypot(*(max(abs(base.lower[i]), abs(base.upper[i]))
+                             for i in range(3) if i != index))
+        if op == "twist":
+            return inner * (1.0 + 2.0 * math.pi * abs(recipe["turns_per_m"]) * reach)
+        span = (base.upper[index] - base.lower[index]) or 1.0
+        return inner * (1.0 + reach * abs(recipe["end"] - recipe["start"]) / span)
+    if op == "waves":
+        return inner + sum(abs(t[0]) * math.hypot(*t[1:4]) for t in recipe["terms"])
+    if op == "warp":
+        return inner * (1.0 + sum(math.hypot(*t[:3]) * math.hypot(*t[3:6])
+                                  for t in recipe["terms"]))
+    return inner
+
+
+def smoothed(recipe: dict[str, Any], *, shortest_m: float,
+             tallest_m: float) -> tuple[dict[str, Any], list[dict[str, float]]]:
+    """The shape a hand or a ball feels: relief too fine to touch is taken out.
+
+    Drops waves that are both shorter than ``shortest_m`` and lower than
+    ``tallest_m``, and returns what was dropped so the caller can account for it
+    as friction or softness instead of losing it silently.
+    """
+
+    dropped: list[dict[str, float]] = []
+
+    def walk(r: dict[str, Any]) -> dict[str, Any]:
+        out = dict(r)
+        if isinstance(r.get("of"), list):
+            out["of"] = [walk(v) for v in r["of"]]
+        elif "of" in r:
+            out["of"] = walk(r["of"])
+        if r["op"] != "waves":
+            return out
+        kept = []
+        for term in r["terms"]:
+            number = math.hypot(*term[1:4])
+            length = 2.0 * math.pi / number if number else math.inf
+            if length < shortest_m and abs(term[0]) < tallest_m:
+                dropped.append({"height_m": abs(term[0]), "length_m": length})
+            else:
+                kept.append(term)
+        if not kept:
+            return out["of"]
+        out["terms"] = kept
+        out.pop("rates", None)
+        return out
+
+    return walk(recipe), dropped
 
 
 # --------------------------------------------------------------------- #
@@ -918,7 +1088,7 @@ def check(field: Field, m: SculptMesh, *, resolution_m: float,
     if not field.metric:
         findings.append({
             "code": "non_metric_field",
-            "detail": ("a non-uniform scale, taper or twist is in this recipe, so "
+            "detail": ("a non-uniform scale, taper, twist, wave or bend is in this recipe, so "
                        "distances are no longer true millimetres. The surface is "
                        "correct; blend radii inside the deformed region are "
                        "approximate")})
@@ -1118,6 +1288,9 @@ def from_recipe(recipe: dict[str, Any]) -> Field:
         "taper": lambda b, r: taper(b, r["along"], r["start"], r["end"]),
         "twist": lambda b, r: twist(b, r["turns_per_m"], r["axis"]),
         "mirror": lambda b, r: mirror(b, r["axis"]),
+        "polar": lambda b, r: polar(b, r["count"]),
+        "waves": lambda b, r: waves(b, r["terms"], r.get("rates")),
+        "warp": lambda b, r: warp(b, r["terms"], r.get("rates")),
         "repeat": lambda b, r: repeat(b, tuple(r["spacing"]),
                                       tuple(r["counts"])),
     }
@@ -1253,6 +1426,13 @@ def ray_march(field: Field, origin: Vector3, direction: Vector3, *,
     d = np.asarray(direction, dtype=np.float64)
     d = d / (np.linalg.norm(d) or 1.0)
 
+    # Relief and bending make the field steeper than a distance, so the safe step
+    # is the value over that slope. Without a known bound, step by the value.
+    try:
+        slope = slope_bound(field.recipe)
+    except (KeyError, ValueError):
+        slope = 1.0
+
     travelled = 0.0
     for step in range(steps):
         distance = float(field.evaluate(p[None, :])[0])
@@ -1264,6 +1444,7 @@ def ray_march(field: Field, origin: Vector3, direction: Vector3, *,
         if travelled > maximum_m:
             break
         # Advancing by the distance is safe: nothing is nearer than that.
+        distance /= slope
         travelled += distance
         p = p + d * distance
     return {"hit": False, "distance_m": travelled, "steps": steps}
