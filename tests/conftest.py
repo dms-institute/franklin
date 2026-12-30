@@ -12,6 +12,9 @@ tests exercising verify(), replay_design_transcript(), etc. do not fail with
 """
 
 import os
+import re
+from importlib import metadata
+from pathlib import Path
 
 from physical_agent.harness_gate import harness_instructions_payload
 
@@ -21,3 +24,30 @@ os.environ.setdefault(
     "FRANKLIN_HARNESS_ACK",
     harness_instructions_payload()["content_sha256"][:16],
 )
+
+
+def _mujoco_mismatch() -> str:
+    """Name a MuJoCo that is not the pinned one, or return nothing.
+
+    Replay, beam and path-planning baselines compare exact floating point, and
+    another MuJoCo release fails them in ways that look like broken code.
+    """
+
+    project = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    pinned = re.search(r'"mujoco==([\d.]+)"', project.read_text(encoding="utf-8"))
+    try:
+        installed = metadata.version("mujoco")
+    except metadata.PackageNotFoundError:
+        return ""
+    if pinned is None or installed == pinned.group(1):
+        return ""
+    return (
+        f"MuJoCo {installed} is installed but this project pins {pinned.group(1)}: "
+        "simulation tests will fail for that reason alone. Run scripts/verify-local.sh."
+    )
+
+
+def pytest_terminal_summary(terminalreporter) -> None:
+    mismatch = _mujoco_mismatch()
+    if mismatch:
+        terminalreporter.write_line(f"WARNING: {mismatch}", yellow=True)

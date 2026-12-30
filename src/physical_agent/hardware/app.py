@@ -2006,12 +2006,15 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._json(self._fel_world_get(route, parse_qs(parsed.query)))
         if self._is_neural_field_route(route):
             return self._serve_neural_field(route, parsed)
-        # `/modules/...` serves a page, so an unauthenticated visitor should
+        # These routes serve pages, so an unauthenticated visitor should
         # meet the login page rather than a JSON 401 they cannot act on.
         wants_html = (
             route == "/"
             or route == "/studio"
-            or route in {"/discover", "/classical"}
+            or route in {
+                "/discover", "/classical", "/evidence", "/buildability",
+                "/fabrication", "/physics", "/connections",
+            }
             or route.startswith("/reference")
             or route.startswith("/modules/")
         )

@@ -37,6 +37,8 @@ Airflow uses Franklin Classical's gated solver. Run `franklin-environments rules
 
 ## Measure rooms with a phone
 
+**Not yet tested in a real home.** So far this has only been tried with drawn pictures of a made-up flat. Check every size with a tape measure.
+
 Plain walls give a camera nothing to hold on to, so the app prints sheets with codes on them. The black square on each sheet has a known size, which also gives the true scale. No depth sensor or graphics card is needed.
 
 1. Select **Step by step**, then print the sheets at 100%, not "fit to page". Each room has its own set, marked with the room. Do not mix sets. Measure one black square with a ruler and enter its size.
@@ -188,6 +190,10 @@ Run `franklin-environments serve townhouse` for a synthetic multi-level place wi
 stairs, irregular rooms, editable walls, sensors, water pressure and heat loss.
 Send readings to `/api/readings` using the [sensor examples](../../tests/unit/test_environments_flows.py).
 The estimates and robot trials are simulations. Physical validation remains outstanding.
+
+## Experimental: rooms made of math shapes
+
+[A small made-up room](franklin_environments/shapes/README.md) where each object is one formula, used both for the picture and for touch in MuJoCo. It looks simpler than the main view and does not replace it.
 
 ## Built on it
 

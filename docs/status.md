@@ -1,5 +1,12 @@
 # Implementation status
 
+## Main test failures (2026-12-26)
+
+- The balance controller runs faster than real time again: the contact-force solver no longer spends its time inside `np.cross`. Forces are unchanged to the last bit.
+- Camera rendering works on Linux with no display and no `MUJOCO_GL` set; it used to abort the process.
+- The Bio viewer and tissue sheet load from a public checkout. The core no longer imports Bio directly.
+- The Nano surrogate, neural-field, medium, optical and acoustoelectric files and both Nano examples are now in this repository, so the design-space search, turbidity and optical-swarm checks work. All of it is estimated; nothing here is physical validation, and there is no path that stimulates tissue.
+
 ## Franklin Environments 0.1 (2026-12-25)
 
 - Optional module `modules/environments/` (`franklin_environments`): living digital twins of real places. A place file holds rooms, working parts and what feeds each part. Core does not import it.
@@ -8,7 +15,10 @@
 - Room measuring from phone pictures of printed AprilTag sheets (`scan.py`, OpenCV): room sizes, doors, windows and parts by tapping, and wall colors. The viewer is an installable web app; phones connect with a code, and the last view opens offline. A phone opens on one Record button; the sheet numbers tell the rooms, and the result follows on its own. `serve --keep FOLDER` keeps the code and measured places. Parts can be added, moved, changed and removed in the viewer.
 - Tested in a headless browser with rendered pictures of a made-up two-room flat: room sizes within 5 cm, door within 2 cm. Not tested in a real room or on a real phone.
 - Franklin Home is the first app that uses the engine. It stays a separate project and carries its own copy of the drawing files.
-- Still missing: sensors and live feeds, water pressure and heat models, rooms that are not rectangular, and any comparison with a measured building. The two example places are synthetic. `physical_validation` stays false.
+- Several floors, slanted walls, stairs, water pressure at outlets, heat loss, and sensor readings that are sent in.
+- Robot memory: remembers loose things, finds the camera from sheets or known things, and says when look-alikes may be swapped. A lost camera adds up several pictures. Tested only in simulation.
+- Equation-defined shapes touch exactly in MuJoCo (`hardware/shape_contact.py`, needs a C++ compiler). `franklin_environments/shapes/` is an experimental made-up room built from them. The photoreal view stays the main view.
+- Still missing: a test in a real home with a real phone, and any comparison with a measured building. The example places are synthetic. `physical_validation` stays false.
 
 ## Photoreal renderer (2026-12-25)
 

@@ -6,6 +6,7 @@ import re
 from .public_hosts import PUBLIC_HOSTS, is_bio_public_host, request_hostname
 
 HUB = "https://dmsinstitute.org"
+SOURCE = "https://git.dmsinstitute.org/DMSI"
 
 
 class _PageRegions(HTMLParser):
@@ -68,7 +69,8 @@ def public_institute_links(payload: bytes, host: str | None, kind: str) -> bytes
     attribution = (
         f'<div data-dms-institute="footer" style="font-size:.75rem;line-height:1.5">'
         f'{prefix} a project of the <a href="{HUB}">Dynamical Motif Systems Institute</a>. '
-        f'<a href="{HUB}/tools/">Tools</a> · <a href="{HUB}/contact/">Contact</a></div>'
+        f'<a href="{HUB}/tools/">Tools</a> · <a href="{SOURCE}">DMSI Git</a> · '
+        f'<a href="{HUB}/contact/">Contact</a></div>'
     )
     footer_end = regions.before.get("footer")
     if footer_end is None:

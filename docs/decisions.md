@@ -21,6 +21,13 @@ the phone takes pictures and the computer does the work. Each room has its own
 sheet numbers, so a recording needs no choices. Write to disk only in a folder
 the user names, and never write pictures.
 
+## Equation-defined shapes touch by their formula
+
+Let a recipe be both the picture and the contact shape, and find contacts with
+our own finder instead of MuJoCo's general search. Triangles stay the default
+and the fallback: simple robot jobs still run faster with them. Keep the
+photoreal view as the main view of a place.
+
 ## Franklin Classical operating models
 
 Use a fixed-speed fan map with quadratic path losses for the vacuum benchmark.
@@ -2925,3 +2932,16 @@ that is not on the allow list in `hardware/app.py`, so the site cannot be
 deployed with browser files on and the lock off. Without the variable, Studio
 is unchanged. A new page or script the simulator needs must be added to the
 list. Public visitors get no hosted AI; the panel links to the local setup guide.
+
+## Nano research files are public
+
+David approved publishing the Nano surrogate, neural-field, medium and optical
+files on 2026-12-26, in support of open source mind uploading. Public code
+already imported them. He then approved the acoustoelectric check and the two Nano
+examples as well, so no Nano module file is held back.
+
+The Bio viewer page and the tissue sheet arithmetic are written for this
+repository from what the public callers need.
+
+The test summary warns when MuJoCo is not the pinned release, because another
+release fails the exact replay baselines in ways that look like broken code.

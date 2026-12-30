@@ -60,10 +60,18 @@ package-dir = {"" = "src"}
 where = ["src", "modules/environments"]
 
 [tool.setuptools.package-data]
-franklin_environments = ["examples/*.json", "web/*"]
+franklin_environments = [
+  "examples/*.json",
+  "web/*",
+  "shapes/*.js",
+  "shapes/*.mjs",
+  "shapes/*.cpp",
+  "shapes/*.html",
+]
 physical_agent = [
   "tutorials/*.frag",
   "tutorials/service-bay.json",
+  "hardware/shape_contact.cpp",
   "hardware/static/fonts/*",
   "hardware/static/site/*",
   "hardware/static/studio/*",

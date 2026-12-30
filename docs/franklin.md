@@ -56,7 +56,8 @@ evidence column, distrust it.
 ## Franklin Classical simulation
 
 Open **Analyse → Classical solvers** in Design Studio, or visit `/classical`
-on the running Studio. Choose **Vacuum rover** to inspect fan and battery
+on your local Studio (`http://127.0.0.1:8788/classical` by default). On the hosted
+physide.org these pages need sign-in, so run Studio locally to use them. Choose **Vacuum rover** to inspect fan and battery
 behavior across a duty cycle. Move the timeline slider to inspect individual
 samples and their branch currents, temperatures, and DC magnetic-field
 estimates. Choose **Drone hover** to inspect rotor disk loading, airflow,
